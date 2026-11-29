@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกคณิตศาสตร์ รวมมิตร</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกคณิตศาสตร์ รวมมิตร', icon: '⚔️', blurb: 'รวมร้อยละ มุม และไม้โปรแทรกเตอร์ ในเกมเดียว',
+  /* ชนิดโจทย์เรียงจากง่าย → ยาก (แบ่งเป็น 3 ช่วงตามจำนวนข้อ) — ดูชนิดทั้งหมดที่หัวไฟล์ duel.js */
+  tiers: [['of','frac','kind','dec'],['score','read','estimate','calc:line','calc:right'],['disc','pay','drag','calc:tri','read','whole','calc:around']]
+});
+</script>
+</body>
+</html>
