@@ -18,4 +18,6 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'mathduel.html', cover:'covers/mathduel.svg', score:false },
   { title:'ศึกจิ้มเลข', desc:'แย่งกันจิ้มเลขตามลำดับ ใครจิ้มก่อนได้เลขนั้น ใครได้มากสุดชนะ เลือกถึง 20/50/100 ได้',
     subject:'คณิตศาสตร์', grade:'ป.1–ป.6', players:2, url:'tap_race.html', cover:'covers/tap_race.svg', score:false },
+  { title:'ชักเย่อคณิตคิดเร็ว', desc:'สองทีมแข่งตอบสูตรคูณ/บวก-ลบ ตอบถูกดึงเชือกเข้าข้างตัวเอง',
+    subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'tug_math.html', cover:'covers/tug_math.svg', score:false },
 ];

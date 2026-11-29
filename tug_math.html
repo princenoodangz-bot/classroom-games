@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ชักเย่อคณิตคิดเร็ว</title>
+<link rel="stylesheet" href="duel.css">
+<style>
+#game.p2{grid-template-rows:1fr 1fr}
+.side,.side.wide{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "m";padding:36px 12px 8px;column-gap:0}
+.side.wide .hud{flex-direction:row;justify-content:space-between;font-size:calc(var(--u)*4.6)}
+.toast{top:36px}
+.main{grid-area:m;display:grid;gap:10px;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.5fr)}
+.side.wide .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.qbox{background:#fff;border-radius:calc(var(--u)*3.6);box-shadow:0 3px 0 rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.5);padding:6px;min-height:0;overflow:hidden}
+.qt{font-weight:900;font-size:calc(var(--u)*13);line-height:1}
+.ans{min-width:60%;text-align:center;font-weight:900;font-size:calc(var(--u)*10);line-height:1.2;border-bottom:calc(var(--u)*1) solid var(--c);color:var(--c);min-height:1.2em}
+.tm{width:90%;height:calc(var(--u)*2.4);background:#e5e7eb;border-radius:99px;overflow:hidden}
+.tm i{display:block;height:100%;width:100%;background:var(--c);transform-origin:left;border-radius:99px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:calc(var(--u)*1.6);min-height:0}
+.pad button{font:inherit;font-weight:800;font-size:calc(var(--u)*7.5);border-radius:calc(var(--u)*3);border:3px solid var(--c);background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation;padding:0}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.pad .ok{background:var(--c);color:#fff}
+.pad .del{background:#f3f4f6}
+.side.shake .qbox{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hud .steps{font-size:1em}
+#rope{position:fixed;left:0;right:0;top:50%;height:56px;margin-top:-28px;background:#1b2333;z-index:10;display:none;align-items:center}
+#rope .tr{position:absolute;left:4%;right:4%;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:linear-gradient(90deg,#f97316 0,#f97316 12%,#facc15 12%,#facc15 88%,#3b82f6 88%,#3b82f6 100%)}
+#rope .tk{position:absolute;top:50%;width:3px;height:18px;margin:-9px 0 0 -1px;background:#1b2333;opacity:.5}
+#rope .fl{position:absolute;top:50%;font-size:34px;transform:translate(-50%,-55%);transition:left .35s cubic-bezier(.3,1.5,.5,1);line-height:1}
+#rope .mk{position:absolute;top:50%;width:6px;height:36px;margin:-18px 0 0 -3px;background:#fff;border-radius:3px;transition:left .35s cubic-bezier(.3,1.5,.5,1)}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="rope"><div class="tr"></div><div class="mk"></div><div class="fl">🚩</div></div><div id="setup"></div>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const TEAMS = [{ k: 'blue', n: 'ทีมฟ้า', d: '🔵', pos: 2, flip: false, dir: 1 }, { k: 'orange', n: 'ทีมส้ม', d: '🟠', pos: 1, flip: true, dir: -1 }];
+const G = { mode: 'mul', tables: [2, 3, 4, 5, 6, 7, 8, 9], max: 20, steps: 7, sec: 15, tok: 0, over: true, pos: 0 };
+let S = [], AC;
+try { const c = JSON.parse(localStorage.getItem('tug_cfg')); if (c) { if (['mul', 'add'].includes(c.mode)) G.mode = c.mode; if (Array.isArray(c.tables) && c.tables.length) G.tables = c.tables.filter(x => x >= 2 && x <= 12); if ([10, 20, 50, 100].includes(c.max)) G.max = c.max; if ([5, 7, 10, 15].includes(c.steps)) G.steps = c.steps; if ([10, 15, 20, 30].includes(c.sec)) G.sec = c.sec; } } catch (e) {}
+if (!G.tables.length) G.tables = [2, 3, 4, 5, 6, 7, 8, 9];
+const save = () => { try { localStorage.setItem('tug_cfg', JSON.stringify({ mode: G.mode, tables: G.tables, max: G.max, steps: G.steps, sec: G.sec })); } catch (e) {} };
+function beep(f, d, t = 'sine', v = .1, delay = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const T = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.001, T + d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T + d); } catch (e) {} }
+const sfx = { tap: () => beep(660, .05, 'triangle', .07), ok: () => { beep(784, .1, 'triangle', .12); beep(1047, .15, 'triangle', .12, .09); }, bad: () => beep(150, .25, 'sawtooth', .1), tick: () => beep(520, .12), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .12, i * .12)) };
+const game = $('#game'), rope = $('#rope'), setupEl = $('#setup');
+const ro = new ResizeObserver(es => es.forEach(e => { const el = e.target, w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; el.style.setProperty('--u', (Math.min(w, h) / 100).toFixed(3) + 'px'); el.classList.toggle('wide', w / h > 1.25); }));
+const rnd = (a, b) => a + Math.random() * (b - a + 1) | 0;
+const pick = a => a[Math.random() * a.length | 0];
+
+function makeQ() {
+  if (G.mode === 'mul') { const a = pick(G.tables), b = rnd(2, 12), sw = Math.random() < .5; return { t: sw ? `${b} × ${a}` : `${a} × ${b}`, a: a * b }; }
+  const M = G.max;
+  if (Math.random() < .5) { const a = rnd(1, M - 1), b = rnd(1, M - a); return { t: `${a} + ${b}`, a: a + b }; }
+  const a = rnd(2, M), b = rnd(1, a - 1); return { t: `${a} − ${b}`, a: a - b };
+}
+
+function showSetup() {
+  G.tok++; G.over = true; S = []; game.innerHTML = ''; game.className = ''; rope.style.display = 'none';
+  const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
+  const small = 'style="min-width:56px;padding:8px 12px;font-size:clamp(16px,2.8vw,22px)"';
+  const tchip = n => `<button class="chip ${G.tables.includes(n) ? 'on' : ''}" data-act="t" data-v="${n}" ${small}>${n}</button>`;
+  setupEl.className = 'show';
+  setupEl.innerHTML = `<div class="sbox"><div class="sico">🪢</div><h1>ชักเย่อคณิตคิดเร็ว</h1><p class="blurb">ตอบถูกดึงเชือกไปทางทีมตัวเอง ดึงธงข้ามเส้นก่อนชนะ</p>
+    <h3>โจทย์</h3><div class="chips">${chip('mode', 'mul', 'สูตรคูณ', G.mode === 'mul')}${chip('mode', 'add', 'บวก-ลบ', G.mode === 'add')}</div>
+    ${G.mode === 'mul' ? `<h3>แม่สูตรคูณ (เลือกได้หลายแม่)</h3><div class="chips">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(tchip).join('')}</div>`
+      : `<h3>เลขสูงสุด</h3><div class="chips">${[10, 20, 50, 100].map(m => chip('max', m, m, G.max === m)).join('')}</div>`}
+    <h3>จำนวนก้าวที่ต้องดึงให้ชนะ</h3><div class="chips">${[5, 7, 10, 15].map(m => chip('steps', m, m, G.steps === m)).join('')}</div>
+    <h3>เวลาต่อข้อ (วินาที)</h3><div class="chips">${[10, 15, 20, 30].map(m => chip('sec', m, m, G.sec === m)).join('')}</div>
+    <button class="go" data-act="go">▶ เริ่มเกม!</button>
+    <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
+}
+setupEl.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; sfx.tap();
+  const a = b.dataset.act, v = +b.dataset.v;
+  if (a === 'mode') G.mode = b.dataset.v;
+  else if (a === 't') { G.tables = G.tables.includes(v) ? G.tables.filter(x => x !== v) : [...G.tables, v]; if (!G.tables.length) G.tables = [v]; }
+  else if (a === 'max') G.max = v; else if (a === 'steps') G.steps = v; else if (a === 'sec') G.sec = v;
+  else if (a === 'go') { e.preventDefault(); save(); start(); return; }
+  save(); showSetup();
+});
+
+function placeFlag() {
+  const pct = 50 + G.pos / G.steps * 46; // 4%..96%
+  $('.fl', rope).style.left = pct + '%'; $('.mk', rope).style.left = pct + '%';
+}
+function buildRope() {
+  [...rope.querySelectorAll('.tk')].forEach(x => x.remove());
+  for (let i = -G.steps; i <= G.steps; i++) { const t = document.createElement('div'); t.className = 'tk'; t.style.left = (50 + i / G.steps * 46) + '%'; rope.appendChild(t); }
+  $('.tr', rope).style.cssText = 'left:4%;right:4%;';
+  placeFlag();
+}
+
+function start() {
+  const tok = ++G.tok; G.pos = 0; G.over = true; setupEl.className = ''; game.innerHTML = ''; game.className = 'p2'; rope.style.display = 'flex'; buildRope();
+  S = TEAMS.map((T, i) => {
+    const el = document.createElement('section');
+    el.className = 'side c-' + T.k + (T.flip ? ' flip' : '');
+    el.style.gridRow = T.pos; el.style.gridColumn = 1;
+    el.innerHTML = `<header class="hud"><span class="badge">${T.d} ${T.n}</span><span class="steps"></span></header>
+      <div class="main"><div class="qbox"><div class="qt">?</div><div class="ans"></div><div class="tm"><i></i></div></div>
+      <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button class="del" data-k="del">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">✔</button></div></div>
+      <div class="toast"></div><div class="ov"></div>`;
+    game.appendChild(el);
+    const s = { i, T, el, qt: $('.qt', el), ans: $('.ans', el), tm: $('.tm i', el), steps: $('.steps', el), toastEl: $('.toast', el), ov: $('.ov', el), q: null, inp: '', dl: 0, tt: 0 };
+    $('.pad', el).addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); key(s, b.dataset.k); } });
+    s.ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.preventDefault(); sfx.tap(); if (b.dataset.act === 'again') start(); else showSetup(); });
+    ro.observe(el); return s;
+  });
+  S.forEach(hud);
+  const steps = ['3', '2', '1', 'ลุย!']; let k = 0;
+  const tick = () => {
+    if (tok !== G.tok) return;
+    if (k >= steps.length) { S.forEach(s => { s.ov.classList.remove('show'); next(s); }); G.over = false; loop(tok); return; }
+    S.forEach(s => { s.ov.innerHTML = `<div class="cd">${steps[k]}</div>`; s.ov.classList.add('show'); }); sfx.tick(); k++; setTimeout(tick, k === steps.length ? 600 : 800);
+  };
+  tick();
+}
+function hud(s) { const mine = s.T.dir * G.pos; s.steps.textContent = `ดึงแล้ว ${Math.max(0, mine)}/${G.steps}`; }
+function next(s) { s.q = makeQ(); s.inp = ''; s.qt.textContent = s.q.t + ' = ?'; s.ans.textContent = ''; s.dl = performance.now() + G.sec * 1000; }
+function toast(s, msg, cls) { clearTimeout(s.tt); s.toastEl.textContent = msg; s.toastEl.className = 'toast show ' + cls; s.tt = setTimeout(() => s.toastEl.classList.remove('show'), 1100); }
+function key(s, k) {
+  if (G.over) return; sfx.tap();
+  if (k === 'del') s.inp = s.inp.slice(0, -1);
+  else if (k === 'ok') { if (s.inp) submit(s); return; }
+  else if (s.inp.length < 4) s.inp += k;
+  s.ans.textContent = s.inp;
+}
+function submit(s) {
+  if (+s.inp === s.q.a) {
+    sfx.ok(); toast(s, '✔ ถูก! ดึง!', 'good'); G.pos += s.T.dir; placeFlag(); S.forEach(hud);
+    if (Math.abs(G.pos) >= G.steps) { finish(s); return; }
+  } else { sfx.bad(); toast(s, `✘ เฉลย ${s.q.a}`, 'badc'); s.el.classList.add('shake'); setTimeout(() => s.el.classList.remove('shake'), 350); }
+  next(s);
+}
+function loop(tok) {
+  if (tok !== G.tok || G.over) return;
+  const now = performance.now();
+  S.forEach(s => {
+    const left = s.dl - now;
+    s.tm.style.transform = `scaleX(${Math.max(0, left / (G.sec * 1000))})`;
+    if (left <= 0) { sfx.bad(); toast(s, `⏰ หมดเวลา เฉลย ${s.q.a}`, 'info'); next(s); }
+  });
+  requestAnimationFrame(() => loop(tok));
+}
+function finish(w) {
+  G.over = true; sfx.win();
+  const links = '<button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>';
+  S.forEach(s => { s.ov.innerHTML = s === w ? `<div class="ico">🏆</div><h1>${s.T.n}ชนะ!</h1><p class="rk">ดึงข้ามเส้นได้สำเร็จ</p>${links}` : `<div class="ico">👏</div><h1>${s.T.n}</h1><p class="rk">สู้ได้ดีมาก ลองอีกครั้ง!</p>${links}`; s.ov.classList.add('show'); });
+}
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+showSetup();
+})();
+</script>
+</body>
+</html>
