@@ -24,4 +24,6 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'bingo_math.html', tag:'1–2 ผู้เล่น', cover:'covers/bingo_math.svg', score:false },
   { title:'ศึกวางไม้โปรแทรกเตอร์', desc:'ย้ายและหมุนไม้โปรแทรกเตอร์ไปวัดมุมที่เห็นบนจอ แล้วตอบให้ถูกก่อนเพื่อน',
     subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'protractor_place_duel.html', cover:'covers/protractor_place_duel.svg', score:false },
+  { title:'ศึกเส้นตัดขวาง', desc:'ดูภาพเส้นขนานกับเส้นตัดขวาง ตอบมุมภายใน มุมภายนอก มุมแย้ง และมุมภายในข้างเดียวกัน',
+    subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'transversal_duel.html', cover:'covers/transversal_duel.svg', score:false },
 ];

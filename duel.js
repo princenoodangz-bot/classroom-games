@@ -90,6 +90,62 @@ function initPlace(i) {
   });
   const end = () => { mode = ''; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
+/* ---------- เส้นขนาน + เส้นตัดขวาง (มุม 1–8) ---------- */
+function transFig() {
+  const th = pick([35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145]);
+  const H = Math.random() < .5, W = H ? 100 : 110, c = Math.cos(rad(th)), sn = Math.sin(rad(th)), du = W * c / sn, uc = H ? 200 : 125;
+  const M = (u, w) => H ? [u, 65 + w] : [145 + w, u], D = (u, w) => H ? [u, w] : [w, u];
+  const V = [M(uc - du / 2, 0), M(uc + du / 2, W)], COL = ['#6f9be0', '#ef7b93'];
+  const regs = [];
+  for (let v = 0; v < 2; v++) for (const sD of [1, -1]) for (const sW of [1, -1]) {
+    const r1 = [sD, 0], r2 = [sW * c, sW * sn]; let b = [r1[0] + r2[0], r1[1] + r2[1]]; const bl = Math.hypot(b[0], b[1]); b = [b[0] / bl, b[1] / bl];
+    regs.push({ v, r1, r2, b, interior: (v === 0 && sW === 1) || (v === 1 && sW === -1), side: Math.sign(c * b[1] - sn * b[0]), size: Math.round(Math.acos(sD * sW * c) * 180 / Math.PI) });
+  }
+  [0, 1].forEach(v => {
+    const list = regs.filter(r => r.v === v); list.forEach(r => { const d = D(r.b[0], r.b[1]); r.ang = Math.atan2(d[1], d[0]); });
+    list.sort((a, b) => a.ang - b.ang); const k = rnd(0, 3);
+    list.forEach((r, i) => { r.n = v * 4 + ((i + k) % 4) + 1; });
+  });
+  let g = '';
+  const arrow = (x, y, dx, dy) => { const l = Math.hypot(dx, dy); dx /= l; dy /= l; return `<polygon points="${f1(x)},${f1(y)} ${f1(x - 11 * dx + 5 * dy)},${f1(y - 11 * dy - 5 * dx)} ${f1(x - 11 * dx - 5 * dy)},${f1(y - 11 * dy + 5 * dx)}" fill="#4b5272"/>`; };
+  const ul = H ? [30, 370] : [10, 240];
+  [0, 1].forEach(v => { const a = M(ul[0], v * W), b = M(ul[1], v * W), d = D(1, 0);
+    g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#4b5272" stroke-width="3"/>` + arrow(a[0], a[1], -d[0], -d[1]) + arrow(b[0], b[1], d[0], d[1]); });
+  const e = H ? 50 : 40, ta = M(V[0] && (uc - du / 2) - e * c, -e * sn), tb = M(uc + du / 2 + e * c, W + e * sn), td = D(c, sn);
+  g += `<line x1="${f1(ta[0])}" y1="${f1(ta[1])}" x2="${f1(tb[0])}" y2="${f1(tb[1])}" stroke="#8fc9a9" stroke-width="3"/>` + arrow(ta[0], ta[1], -td[0], -td[1]) + arrow(tb[0], tb[1], td[0], td[1]);
+  regs.forEach(r => {
+    const p = V[r.v], d1 = D(r.r1[0], r.r1[1]), d2 = D(r.r2[0], r.r2[1]), db = D(r.b[0], r.b[1]), R = 19, L = 31;
+    const a1 = [p[0] + R * d1[0], p[1] + R * d1[1]], a2 = [p[0] + R * d2[0], p[1] + R * d2[1]], sw = d1[0] * d2[1] - d1[1] * d2[0] > 0 ? 1 : 0;
+    g += `<path d="M${f1(a1[0])} ${f1(a1[1])}A${R} ${R} 0 0 ${sw} ${f1(a2[0])} ${f1(a2[1])}" fill="none" stroke="${COL[r.v]}" stroke-width="2.5"/>` +
+      `<text x="${f1(p[0] + L * db[0])}" y="${f1(p[1] + L * db[1])}" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="800" fill="${COL[r.v]}" style="paint-order:stroke;stroke:#fbfaff;stroke-width:3px">${r.n}</text>`;
+  });
+  g += V.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#4b5272"/>`).join('');
+  return { svg: `<svg viewBox="0 0 400 250"><rect x="1" y="1" width="398" height="248" rx="14" fill="#fbfaff" stroke="#e3dcf3" stroke-width="2"/>${g}</svg>`, regs };
+}
+const byN = (F, n) => F.regs.find(r => r.n === n);
+function relOf(a, b) {
+  if (a.v === b.v) return 'same';
+  if (a.interior && b.interior) return a.side !== b.side ? 'altin' : 'coin';
+  if (!a.interior && !b.interior && a.side !== b.side) return 'altout';
+  return 'none';
+}
+const REL_TXT = { altin: 'มุมแย้งภายใน', altout: 'มุมแย้งภายนอก', coin: 'มุมภายในข้างเดียวกัน', none: 'ไม่ใช่ทั้งสามแบบ' };
+function pairsOf(F, rel) { const out = []; F.regs.filter(r => r.v === 0).forEach(a => F.regs.filter(r => r.v === 1).forEach(b => { if (relOf(a, b) === rel) out.push([a, b]); })); return out; }
+function transQ(kind) {
+  const F = transFig(), two = (txt, ok, wrong, text) => { const arr = shuffle([ok, wrong]); return { kind: 'choice', time: 25, vis: F.svg, text, choices: arr, correct: arr.indexOf(ok), aclass: 'two' }; };
+  if (kind === 'io') { const r = pick(F.regs); return two('', r.interior ? 'มุมภายใน' : 'มุมภายนอก', r.interior ? 'มุมภายนอก' : 'มุมภายใน', `มุม ${r.n} เป็นมุมภายในหรือมุมภายนอก?<small>มุมภายใน = อยู่ระหว่างเส้นขนานทั้งสอง</small>`); }
+  if (kind === 'side') {
+    const a = pick(F.regs); let b; do { b = pick(F.regs); } while (b === a);
+    const same = a.side === b.side; return two('', same ? 'ข้างเดียวกัน' : 'คนละข้าง', same ? 'คนละข้าง' : 'ข้างเดียวกัน', `มุม ${a.n} กับมุม ${b.n}<br>อยู่ข้างเดียวกันหรือคนละข้างของเส้นตัดขวาง?`);
+  }
+  if (kind === 'rel') {
+    const rel = pick(['altin', 'altout', 'coin', 'none']), [a, b] = pick(pairsOf(F, rel)), order = shuffle(['altin', 'altout', 'coin', 'none']);
+    return { kind: 'choice', time: 30, vis: F.svg, text: `มุม ${a.n} กับมุม ${b.n} เป็นมุมอะไร?`, choices: order.map(k => REL_TXT[k]), correct: order.indexOf(rel), aclass: 'sm' };
+  }
+  const rel = pick(['altin', 'altout', 'coin']), good = pick(pairsOf(F, rel)), bad = shuffle([].concat(...['altin', 'altout', 'coin', 'none'].filter(k => k !== rel).map(k => pairsOf(F, k)))).slice(0, 3);
+  const list = shuffle([good, ...bad]), fm = p => `มุม ${p[0].n} กับ ${p[1].n}`;
+  return { kind: 'choice', time: 30, vis: F.svg, text: `คู่ไหนเป็น${REL_TXT[rel]}?`, choices: list.map(fm), correct: list.indexOf(good), aclass: 'sm' };
+}
 function kindSVG(ang) {
   const cx = 200, cy = 170, L = 140, r = 44, rot = rnd(-20, 20), flip = Math.random() < .5;
   const ex = cx + L * Math.cos(rad(ang)), ey = cy - L * Math.sin(rad(ang));
@@ -182,6 +238,7 @@ function buildQ(type) {
         opts: { extra: [180 - ang, ang + 10, ang - 10], step: 5, min: 5, max: 175 }, fmt: v => v + '°' });
       q.init = i => initPlace(i); return q;
     }
+    case 'trans': return transQ(arg || pick(['io', 'side', 'rel', 'find']));
     case 'drag': {
       const easy = arg && arg.includes('easy');
       const ang = pick(easy ? [30, 40, 50, 60, 70, 80, 100, 110, 120, 130, 140, 150] : [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160]);
@@ -305,7 +362,7 @@ function renderSide(i) {
   s.toastEl.classList.remove('show');
   s.el.classList.toggle('nq', !q.text);
   s.v.innerHTML = q.vis; s.q.innerHTML = q.text;
-  s.a.className = 'a' + (q.kind === 'drag' ? ' one' : ''); s.a.innerHTML = '';
+  s.a.className = 'a' + (q.kind === 'drag' ? ' one' : '') + (q.aclass ? ' ' + q.aclass : ''); s.a.innerHTML = '';
   if (q.kind === 'choice') {
     if (q.init) q.init(i);
     q.choices.forEach((c, idx) => { const b = document.createElement('button'); b.textContent = c; b.addEventListener('pointerdown', e => { e.preventDefault(); answer(i, idx, b); }); s.a.appendChild(b); });
@@ -394,5 +451,5 @@ function endGame() {
   });
 }
 
-window.Duel = { init, _dbg: () => ({ G, S, buildQ }) }; /* _dbg ใช้ตอนทดสอบ */
+window.Duel = { init, _dbg: () => ({ G, S, buildQ, transFig, relOf, pairsOf }) }; /* _dbg ใช้ตอนทดสอบ */
 })();

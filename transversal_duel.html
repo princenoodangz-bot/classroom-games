@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกเส้นขนาน เส้นตัดขวาง</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกเส้นขนาน เส้นตัดขวาง', icon: '🔀', blurb: 'ดูภาพเส้นตัดขวาง แล้วตอบว่ามุมไหนเป็นมุมภายใน มุมภายนอก มุมแย้ง',
+  /* ชนิดโจทย์เรียงจากง่าย → ยาก (แบ่งเป็น 3 ช่วงตามจำนวนข้อ) — ดูชนิดทั้งหมดที่หัวไฟล์ duel.js */
+  tiers: [['trans:io','trans:side'],['trans:rel','trans:find','trans:io'],['trans:rel','trans:find']]
+});
+</script>
+</body>
+</html>
