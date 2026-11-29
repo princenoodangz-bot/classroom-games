@@ -36,35 +36,35 @@ const PROT = (() => {
     }
   }
   const { cx, cy, R } = PC;
-  return `<path d="M${cx - R - 6} ${cy + 18}V${cy}A${R + 6} ${R + 6} 0 0 1 ${cx + R + 6} ${cy}V${cy + 18}Z" fill="#dcecff" stroke="#3b82c4" stroke-width="2"/>` +
-    `<path d="${tS}" stroke="#334155" stroke-width=".8" fill="none"/><path d="${tM}" stroke="#334155" stroke-width="1.2" fill="none"/><path d="${tL}" stroke="#0f172a" stroke-width="1.6" fill="none"/>` +
-    `<line x1="${cx - R - 6}" y1="${cy}" x2="${cx + R + 6}" y2="${cy}" stroke="#3b82c4" stroke-width="1.5"/>` + lab +
-    `<circle cx="${cx}" cy="${cy}" r="4" fill="#0f172a"/>`;
+  return `<path d="M${cx - R - 6} ${cy + 18}V${cy}A${R + 6} ${R + 6} 0 0 1 ${cx + R + 6} ${cy}V${cy + 18}Z" fill="#dcecff" stroke="#7aa7e8" stroke-width="2"/>` +
+    `<path d="${tS}" stroke="#5b6482" stroke-width=".8" fill="none"/><path d="${tM}" stroke="#5b6482" stroke-width="1.2" fill="none"/><path d="${tL}" stroke="#4b5272" stroke-width="1.6" fill="none"/>` +
+    `<line x1="${cx - R - 6}" y1="${cy}" x2="${cx + R + 6}" y2="${cy}" stroke="#7aa7e8" stroke-width="1.5"/>` + lab +
+    `<circle cx="${cx}" cy="${cy}" r="4" fill="#4b5272"/>`;
 })();
 function readSVG(ang, base) {
   const phi = base === 'R' ? ang : 180 - ang, bd = base === 'R' ? 0 : 180, sweep = base === 'R' ? 0 : 1;
   const [bx, by] = pt(PC.L, bd), [rx, ry] = pt(PC.L, phi), [ax, ay] = pt(24, bd), [ex, ey] = pt(24, phi);
-  return `<svg viewBox="0 0 400 232">${PROT}<path d="M${f1(ax)} ${f1(ay)}A24 24 0 0 ${sweep} ${f1(ex)} ${f1(ey)}" fill="none" stroke="#e11d48" stroke-width="3"/>` +
-    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(bx)}" y2="${f1(by)}" stroke="#111" stroke-width="4" stroke-linecap="round"/>` +
-    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(rx)}" y2="${f1(ry)}" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 400 232">${PROT}<path d="M${f1(ax)} ${f1(ay)}A24 24 0 0 ${sweep} ${f1(ex)} ${f1(ey)}" fill="none" stroke="#ef7b93" stroke-width="3"/>` +
+    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(bx)}" y2="${f1(by)}" stroke="#5b6482" stroke-width="4" stroke-linecap="round"/>` +
+    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(rx)}" y2="${f1(ry)}" stroke="#ef7b93" stroke-width="4" stroke-linecap="round"/></svg>`;
 }
 function dragSVG(base) {
   const bd = base === 'R' ? 0 : 180, [bx, by] = pt(PC.L, bd), [rx, ry] = pt(PC.L, 90);
   return `<svg viewBox="0 0 400 232">${PROT}` +
-    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(bx)}" y2="${f1(by)}" stroke="#111" stroke-width="4" stroke-linecap="round"/>` +
-    `<line class="ray" x1="${PC.cx}" y1="${PC.cy}" x2="${f1(rx)}" y2="${f1(ry)}" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>` +
-    `<circle class="hd" cx="${f1(rx)}" cy="${f1(ry)}" r="15" fill="#e11d48" fill-opacity=".85" stroke="#fff" stroke-width="3"/></svg>`;
+    `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(bx)}" y2="${f1(by)}" stroke="#5b6482" stroke-width="4" stroke-linecap="round"/>` +
+    `<line class="ray" x1="${PC.cx}" y1="${PC.cy}" x2="${f1(rx)}" y2="${f1(ry)}" stroke="#ef7b93" stroke-width="4" stroke-linecap="round"/>` +
+    `<circle class="hd" cx="${f1(rx)}" cy="${f1(ry)}" r="15" fill="#ef7b93" fill-opacity=".85" stroke="#fff" stroke-width="3"/></svg>`;
 }
 function kindSVG(ang) {
   const cx = 200, cy = 170, L = 140, r = 44, rot = rnd(-20, 20), flip = Math.random() < .5;
   const ex = cx + L * Math.cos(rad(ang)), ey = cy - L * Math.sin(rad(ang));
   const ax = cx + r * Math.cos(rad(ang)), ay = cy - r * Math.sin(rad(ang));
-  const mark = ang === 90 ? `<path d="M${cx + 28} ${cy}V${cy - 28}H${cx}" fill="none" stroke="#e11d48" stroke-width="4"/>`
-    : `<path d="M${cx + r} ${cy}A${r} ${r} 0 0 0 ${f1(ax)} ${f1(ay)}" fill="none" stroke="#e11d48" stroke-width="4"/>`;
+  const mark = ang === 90 ? `<path d="M${cx + 28} ${cy}V${cy - 28}H${cx}" fill="none" stroke="#ef7b93" stroke-width="4"/>`
+    : `<path d="M${cx + r} ${cy}A${r} ${r} 0 0 0 ${f1(ax)} ${f1(ay)}" fill="none" stroke="#ef7b93" stroke-width="4"/>`;
   return `<svg viewBox="0 0 400 235"><g transform="${flip ? 'translate(400 0) scale(-1 1) ' : ''}rotate(${rot} ${cx} ${cy})">` +
-    `<line x1="${cx}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="#1b2333" stroke-width="6" stroke-linecap="round"/>` +
-    `<line x1="${cx}" y1="${cy}" x2="${f1(ex)}" y2="${f1(ey)}" stroke="#1b2333" stroke-width="6" stroke-linecap="round"/>${mark}` +
-    `<circle cx="${cx}" cy="${cy}" r="7" fill="#2563eb"/></g></svg>`;
+    `<line x1="${cx}" y1="${cy}" x2="${cx + L}" y2="${cy}" stroke="#4b5272" stroke-width="6" stroke-linecap="round"/>` +
+    `<line x1="${cx}" y1="${cy}" x2="${f1(ex)}" y2="${f1(ey)}" stroke="#4b5272" stroke-width="6" stroke-linecap="round"/>${mark}` +
+    `<circle cx="${cx}" cy="${cy}" r="7" fill="#6f9be0"/></g></svg>`;
 }
 
 /* ---------- สร้างโจทย์ ---------- */
@@ -244,7 +244,7 @@ function hideOv() { S.forEach(s => s.ov.classList.remove('show')); }
 function startGame() {
   G.plan = makePlan(G.rounds, G.cfg.tiers); G.score = Array(G.n).fill(0); G.idx = 0; G.tok++;
   setupEl.className = ''; buildPanels(); hud();
-  fill.style.width = '100%'; fill.style.background = '#facc15';
+  fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0; const tok = G.tok;
   const tick = () => {
     if (tok !== G.tok) return;
@@ -272,7 +272,7 @@ function renderSide(i) {
 }
 function startTimer(sec) {
   cancelAnimationFrame(G.raf); G.t0 = performance.now(); G.dur = sec * 1000;
-  const f = () => { const r = Math.max(0, 1 - (performance.now() - G.t0) / G.dur); fill.style.width = (r * 100) + '%'; fill.style.background = r < .25 ? '#ef4444' : r < .5 ? '#fb923c' : '#facc15';
+  const f = () => { const r = Math.max(0, 1 - (performance.now() - G.t0) / G.dur); fill.style.width = (r * 100) + '%'; fill.style.background = r < .25 ? '#f08a8a' : r < .5 ? '#f5b184' : '#ffd77a';
     if (r <= 0) { timeUp(); return; } G.raf = requestAnimationFrame(f); };
   G.raf = requestAnimationFrame(f);
 }
@@ -306,7 +306,7 @@ function reveal() {
     else {
       const svg = $('svg', s.v); if (!svg) return;
       const [x, y] = pt(PC.L, q.base === 'R' ? q.target : 180 - q.target);
-      svg.insertAdjacentHTML('beforeend', `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(x)}" y2="${f1(y)}" stroke="#16a34a" stroke-width="5" stroke-linecap="round"/><text x="200" y="228" text-anchor="middle" font-size="20" font-weight="800" fill="#16a34a">คำตอบ ${q.target}°</text>`);
+      svg.insertAdjacentHTML('beforeend', `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(x)}" y2="${f1(y)}" stroke="#6fc79a" stroke-width="5" stroke-linecap="round"/><text x="200" y="228" text-anchor="middle" font-size="20" font-weight="800" fill="#6fc79a">คำตอบ ${q.target}°</text>`);
     }
   });
 }
@@ -330,7 +330,7 @@ function initDrag(i) {
 
 /* ---------- จบเกม ---------- */
 function endGame() {
-  G.tok++; sfx.end(); fill.style.width = '100%'; fill.style.background = '#facc15';
+  G.tok++; sfx.end(); fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const sc = G.score;
   S.forEach((s, i) => {
     const rank = 1 + sc.filter(x => x > sc[i]).length, tie = sc.filter(x => x === sc[i]).length > 1;

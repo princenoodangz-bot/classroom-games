@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
 <rect width="400" height="150" fill="#ffe3bf"/><rect y="150" width="400" height="150" fill="#cfe0ff"/>
 <g font-family="sans-serif" font-weight="800" font-size="34" text-anchor="middle">
-<g transform="rotate(180 200 150)" fill="#ea7a0c"><text x="90" y="215">7</text><text x="150" y="250">3</text><text x="215" y="212">12</text><text x="285" y="248">5</text><text x="330" y="212">9</text></g>
-<g fill="#2563eb"><text x="70" y="212">4</text><text x="140" y="250">11</text><text x="205" y="210">1</text><text x="270" y="250">8</text><text x="335" y="212">6</text></g></g>
-<rect y="142" width="400" height="16" fill="#1b2333"/><rect x="30" y="146" width="340" height="8" rx="4" fill="#facc15"/>
-<circle cx="200" cy="150" r="24" fill="#1b2333"/><text x="200" y="159" font-size="24" text-anchor="middle" font-weight="800" fill="#fff" font-family="sans-serif">VS</text>
+<g transform="rotate(180 200 150)" fill="#f0956a"><text x="90" y="215">7</text><text x="150" y="250">3</text><text x="215" y="212">12</text><text x="285" y="248">5</text><text x="330" y="212">9</text></g>
+<g fill="#6f9be0"><text x="70" y="212">4</text><text x="140" y="250">11</text><text x="205" y="210">1</text><text x="270" y="250">8</text><text x="335" y="212">6</text></g></g>
+<rect y="142" width="400" height="16" fill="#8d86b8"/><rect x="30" y="146" width="340" height="8" rx="4" fill="#ffe29a"/>
+<circle cx="200" cy="150" r="24" fill="#8d86b8"/><text x="200" y="159" font-size="24" text-anchor="middle" font-weight="800" fill="#fff" font-family="sans-serif">VS</text>
 </svg>

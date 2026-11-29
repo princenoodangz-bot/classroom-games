@@ -25,25 +25,25 @@ input.nm{font:inherit;font-weight:800;font-size:clamp(16px,2.8vw,22px);width:100
 .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:calc(var(--u)*1.6);min-height:0}
 .pad button{font:inherit;font-weight:800;font-size:calc(var(--u)*7.5);border-radius:calc(var(--u)*3);border:3px solid var(--c);background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.18);touch-action:manipulation;padding:0}
 .pad button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
-.pad .ok{background:var(--c);color:#fff}
+.pad .ok{background:var(--c);color:var(--on)}
 .pad .del{background:#f3f4f6}
 .side.shake .qbox{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .hud .steps{font-size:1em}
-#rope{position:fixed;left:0;right:0;top:50%;height:120px;margin-top:-60px;background:linear-gradient(#bfe3ff,#e6f4ff);border-top:4px solid #1b2333;border-bottom:4px solid #1b2333;z-index:10;display:none;overflow:hidden}
+#rope{position:fixed;left:0;right:0;top:50%;height:120px;margin-top:-60px;background:linear-gradient(#bfe3ff,#e6f4ff);border-top:4px solid #cfc6ea;border-bottom:4px solid #cfc6ea;z-index:10;display:none;overflow:hidden}
 #rope .ln{position:absolute;left:0;right:0;top:62%;height:8px;background:repeating-linear-gradient(90deg,#8b5a2b 0 10px,#6d4420 10px 14px);transition:none}
 #rope .cl{position:absolute;left:50%;top:6px;bottom:6px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 #rope .grp{position:absolute;bottom:0;width:22%;height:100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
 #rope .grp svg{width:100%;height:100%}
 #rope .gb{right:3%}#rope .ga{left:3%}
-#rope .kn{position:absolute;top:62%;width:14px;height:26px;margin:-9px 0 0 -7px;background:#ef4444;border-radius:4px;transition:left .45s cubic-bezier(.3,1.4,.5,1);z-index:2}
-#rope .gr{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#7cc04a,#5a9a35)}
+#rope .kn{position:absolute;top:62%;width:14px;height:26px;margin:-9px 0 0 -7px;background:#f48a8a;border-radius:4px;transition:left .45s cubic-bezier(.3,1.4,.5,1);z-index:2}
+#rope .gr{position:absolute;left:0;right:0;bottom:0;height:20%;background:linear-gradient(#b9e3a0,#9fd488)}
 </style>
 </head>
 <body>
 <div id="game"></div><svg width="0" height="0" style="position:absolute"><defs>
 <g id="man"><ellipse cx="0" cy="92" rx="26" ry="5" fill="rgba(0,0,0,.18)"/>
-<path d="M-8 60 L-22 92 M8 60 L18 92" stroke="#1e3a8a" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M-8 60 L-22 92 M8 60 L18 92" stroke="#7385b8" stroke-width="11" stroke-linecap="round" fill="none"/>
 <path d="M-22 92 h-9 M18 92 h9" stroke="#111" stroke-width="7" stroke-linecap="round"/>
 <rect x="-14" y="30" width="28" height="34" rx="9" fill="var(--sh,#3b82f6)"/>
 <path d="M-6 36 L-30 52 M6 36 L-26 54" stroke="var(--sh,#3b82f6)" stroke-width="9" stroke-linecap="round" fill="none"/>
@@ -51,8 +51,8 @@ input.nm{font:inherit;font-weight:800;font-size:clamp(16px,2.8vw,22px);width:100
 <circle cx="0" cy="18" r="13" fill="#ffd2a8"/><path d="M-13 15 a13 13 0 0 1 26 0 z" fill="var(--sh,#3b82f6)"/><path d="M-13 15 h-9" stroke="var(--sh,#3b82f6)" stroke-width="5" stroke-linecap="round"/>
 <circle cx="-5" cy="20" r="1.8" fill="#222"/><path d="M-6 26 q4 3 8 0" stroke="#7a3b1d" stroke-width="1.8" fill="none"/></g></defs></svg>
 <div id="rope"><div class="gr"></div><div class="cl"></div><div class="ln"></div>
-<div class="grp ga" id="grpO"><svg viewBox="0 0 160 110" style="--sh:#f97316"><g transform="translate(110 4) scale(-1 1) rotate(-8 0 90)"><use href="#man"/></g><g transform="translate(60 4) scale(-1 1) rotate(-8 0 90)"><use href="#man"/></g></svg></div>
-<div class="grp gb" id="grpB"><svg viewBox="0 0 160 110" style="--sh:#3b82f6"><g transform="translate(50 4) rotate(-8 0 90)"><use href="#man"/></g><g transform="translate(100 4) rotate(-8 0 90)"><use href="#man"/></g></svg></div>
+<div class="grp ga" id="grpO"><svg viewBox="0 0 160 110" style="--sh:#f4a883"><g transform="translate(110 4) scale(-1 1) rotate(-8 0 90)"><use href="#man"/></g><g transform="translate(60 4) scale(-1 1) rotate(-8 0 90)"><use href="#man"/></g></svg></div>
+<div class="grp gb" id="grpB"><svg viewBox="0 0 160 110" style="--sh:#7aa7e8"><g transform="translate(50 4) rotate(-8 0 90)"><use href="#man"/></g><g transform="translate(100 4) rotate(-8 0 90)"><use href="#man"/></g></svg></div>
 <div class="kn"></div></div><div id="setup"></div>
 <script>
 (() => {

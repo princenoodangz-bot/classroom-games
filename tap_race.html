@@ -14,8 +14,8 @@
 .grid{display:grid;width:100%;height:100%;gap:3px}
 .grid button{font:inherit;font-weight:800;border:0;border-radius:8px;background:var(--cl);color:var(--ink);border:2px solid var(--c);padding:0;touch-action:manipulation;line-height:1}
 .grid button:active{transform:scale(.94)}
-.grid button.done{background:var(--c);color:#fff;border-color:var(--c);opacity:.35;pointer-events:none}
-.grid button.bad{background:#fecaca;border-color:#dc2626;animation:sh .25s}
+.grid button.done{background:var(--c);color:var(--ink);border-color:var(--c);opacity:.75;pointer-events:none}
+.grid button.bad{background:#fcd5d5;border-color:#f09a9a;animation:sh .25s}
 .grid.lock button:not(.done){pointer-events:none;opacity:.5}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .hud .next{font-size:1.15em}.hud{gap:6px}.hud .opp{font-size:.95em}
@@ -27,7 +27,7 @@
 <script>
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
-const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵', h: '#2563eb' }, { k: 'green', n: 'เขียว', d: '🟢', h: '#16a34a' }, { k: 'orange', n: 'ส้ม', d: '🟠', h: '#ea7a0c' }, { k: 'purple', n: 'ม่วง', d: '🟣', h: '#7c3aed' }];
+const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵', h: '#7aa7e8' }, { k: 'green', n: 'เขียว', d: '🟢', h: '#74c9a0' }, { k: 'orange', n: 'ส้ม', d: '🟠', h: '#f4a883' }, { k: 'purple', n: 'ม่วง', d: '🟣', h: '#b39ae3' }];
 const LAYOUT = {
   2: [{ c: 0, pos: [2, 1], flip: false }, { c: 2, pos: [1, 1], flip: true }],
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
