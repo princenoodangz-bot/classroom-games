@@ -20,4 +20,6 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.1–ป.6', players:2, url:'tap_race.html', cover:'covers/tap_race.svg', score:false },
   { title:'ชักเย่อคณิตคิดเร็ว', desc:'สองทีมแข่งตอบสูตรคูณ/บวก-ลบ ตอบถูกดึงเชือกเข้าข้างตัวเอง',
     subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'tug_math.html', cover:'covers/tug_math.svg', score:false },
+  { title:'บิงโกคณิตคิดเร็ว', desc:'ตอบโจทย์ให้ไวที่สุดเพื่อวางเลขบนกระดานบิงโก ไม่มีเลขก็บล็อกเลขของอีกฝ่าย',
+    subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'bingo_math.html', cover:'covers/bingo_math.svg', score:false },
 ];
