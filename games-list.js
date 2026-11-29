@@ -16,4 +16,6 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'protractor_measure_duel.html', cover:'covers/protractor_measure_duel.svg', score:false },
   { title:'ศึกคณิตศาสตร์ รวมมิตร', desc:'รวมร้อยละ มุม และไม้โปรแทรกเตอร์ในเกมเดียว',
     subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'mathduel.html', cover:'covers/mathduel.svg', score:false },
+  { title:'ศึกจิ้มเลข', desc:'แข่งกันจิ้มเลขให้ครบตามลำดับ เลือกถึง 20/50/100 ขึ้นหรือลงได้',
+    subject:'คณิตศาสตร์', grade:'ป.1–ป.6', players:2, url:'tap_race.html', cover:'covers/tap_race.svg', score:false },
 ];
