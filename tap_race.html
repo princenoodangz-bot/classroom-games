@@ -18,7 +18,7 @@
 .grid button.bad{background:#fecaca;border-color:#dc2626;animation:sh .25s}
 .grid.lock button:not(.done){pointer-events:none;opacity:.5}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.hud .next{font-size:1.15em}
+.hud .next{font-size:1.15em}.hud{gap:6px}.hud .opp{font-size:.95em}
 .rk{font-size:calc(var(--u)*5);font-weight:700}
 </style>
 </head>
@@ -27,13 +27,13 @@
 <script>
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
-const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵' }, { k: 'green', n: 'เขียว', d: '🟢' }, { k: 'orange', n: 'ส้ม', d: '🟠' }, { k: 'purple', n: 'ม่วง', d: '🟣' }];
+const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵', h: '#2563eb' }, { k: 'green', n: 'เขียว', d: '🟢', h: '#16a34a' }, { k: 'orange', n: 'ส้ม', d: '🟠', h: '#ea7a0c' }, { k: 'purple', n: 'ม่วง', d: '🟣', h: '#7c3aed' }];
 const LAYOUT = {
   2: [{ c: 0, pos: [2, 1], flip: false }, { c: 2, pos: [1, 1], flip: true }],
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
 const COLS = { 20: 5, 50: 10, 100: 10 };
-const G = { n: 2, max: 100, dir: 'up', tok: 0, over: true };
+const G = { n: 2, max: 100, dir: 'up', tok: 0, over: true, cur: 1 };
 let S = [], AC;
 try { const c = JSON.parse(localStorage.getItem('tap_cfg')); if (c) { if ([2, 4].includes(c.n)) G.n = c.n; if ([20, 50, 100].includes(c.max)) G.max = c.max; if (['up', 'down'].includes(c.dir)) G.dir = c.dir; } } catch (e) {}
 const save = () => { try { localStorage.setItem('tap_cfg', JSON.stringify({ n: G.n, max: G.max, dir: G.dir })); } catch (e) {} };
@@ -60,7 +60,7 @@ function showSetup() {
   G.tok++; G.over = true; S = []; game.innerHTML = ''; game.className = ''; mid.style.display = 'none';
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
-  setupEl.innerHTML = `<div class="sbox"><div class="sico">👆</div><h1>ศึกจิ้มเลข</h1><p class="blurb">จิ้มเลขให้ครบตามลำดับ ใครถึงเส้นชัยก่อนชนะ</p>
+  setupEl.innerHTML = `<div class="sbox"><div class="sico">👆</div><h1>ศึกจิ้มเลข</h1><p class="blurb">แย่งกันจิ้มเลขตามลำดับ ใครจิ้มก่อนได้เลขนั้น ใครได้เลขมากสุดชนะ</p>
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     <h3>จิ้มถึงเลข</h3><div class="chips">${[20, 50, 100].map(m => chip('m', m, m, G.max === m)).join('')}</div>
     <h3>ทิศทาง</h3><div class="chips">${chip('d', 'up', '1 → ' + G.max, G.dir === 'up')}${chip('d', 'down', G.max + ' → 1', G.dir === 'down')}</div>
@@ -77,22 +77,23 @@ setupEl.addEventListener('pointerdown', e => {
 });
 
 function start() {
-  const tok = ++G.tok; setupEl.className = ''; game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex'; G.over = true;
+  const tok = ++G.tok; G.cur = G.dir === 'up' ? 1 : G.max; setupEl.className = ''; game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex'; G.over = true;
   S = LAYOUT[G.n].map((L, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + COLORS[L.c].k + (L.flip ? ' flip' : '');
     el.style.gridRow = L.pos[0]; el.style.gridColumn = L.pos[1];
-    el.innerHTML = '<header class="hud"><span class="badge"></span><span class="next"></span></header><div class="v"><div class="grid lock"></div></div><div class="toast"></div><div class="ov"></div>';
+    el.innerHTML = '<header class="hud"><span class="badge"></span><span class="next"></span><span class="opp"></span></header><div class="v"><div class="grid lock"></div></div><div class="toast"></div><div class="ov"></div>';
     game.appendChild(el);
-    const s = { i, el, meta: COLORS[L.c], badge: $('.badge', el), next: $('.next', el), v: $('.v', el), grid: $('.grid', el), ov: $('.ov', el), cur: G.dir === 'up' ? 1 : G.max, cells: {}, wrong: false };
+    const s = { i, el, meta: COLORS[L.c], badge: $('.badge', el), next: $('.next', el), opp: $('.opp', el), v: $('.v', el), grid: $('.grid', el), ov: $('.ov', el), cnt: 0, cells: {}, wrong: false };
     const cols = COLS[G.max], rows = Math.ceil(G.max / cols);
     s.grid.style.gridTemplateColumns = `repeat(${cols},1fr)`; s.grid.style.gridTemplateRows = `repeat(${rows},1fr)`;
     shuffle(Array.from({ length: G.max }, (_, k) => k + 1)).forEach(n => { const b = document.createElement('button'); b.textContent = n; b.dataset.n = n; s.cells[n] = b; s.grid.appendChild(b); });
     s.grid.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); tap(s, b); } });
     s.ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.preventDefault(); sfx.tap(); if (b.dataset.act === 'again') start(); else showSetup(); });
-    size(el); ro.observe(el); hud(s);
+    size(el); ro.observe(el);
     return s;
   });
+  S.forEach(hud);
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0;
   const tick = () => {
     if (tok !== G.tok) return;
@@ -101,29 +102,38 @@ function start() {
   };
   tick();
 }
-const done = s => G.dir === 'up' ? s.cur - 1 : G.max - s.cur;
-function hud(s) { s.badge.textContent = `${s.meta.d} ${s.meta.n}`; s.next.textContent = s.cur >= 1 && s.cur <= G.max ? `ต่อไป ${s.cur} · ${done(s)}/${G.max}` : `${G.max}/${G.max} ✔`; }
-
+const left = () => G.dir === 'up' ? G.max - G.cur + 1 : G.cur;
+function hud(s) {
+  s.badge.textContent = `${s.meta.d} ${s.meta.n} ${s.cnt}`;
+  s.next.textContent = `ต่อไป ${G.cur}`;
+  s.opp.textContent = S.filter(o => o !== s).map(o => `${o.meta.d}${o.cnt}`).join(' ');
+}
 function tap(s, b) {
   if (G.over || s.wrong) return;
   const n = +b.dataset.n;
-  if (n === s.cur) {
-    b.classList.add('done'); sfx.ok(); s.cur += G.dir === 'up' ? 1 : -1;
-    if (s.cur < 1 || s.cur > G.max) { hud(s); finish(s); } else hud(s);
+  if (n === G.cur) {
+    sfx.ok(); s.cnt++;
+    S.forEach(o => { const c = o.cells[n]; c.classList.add('done'); c.style.background = s.meta.h; c.style.borderColor = s.meta.h; });
+    G.cur += G.dir === 'up' ? 1 : -1;
+    S.forEach(hud);
+    if (G.cur < 1 || G.cur > G.max) finish();
   } else {
     sfx.bad(); b.classList.add('bad'); s.wrong = true; s.grid.classList.add('lock');
     setTimeout(() => { b.classList.remove('bad'); s.grid.classList.remove('lock'); s.wrong = false; }, 600);
   }
 }
-function finish(w) {
+function finish() {
   G.over = true; sfx.win();
   const t = ((performance.now() - G.t0) / 1000).toFixed(1);
-  const rank = [...S].sort((a, b) => done(b) - done(a));
+  const top = Math.max(...S.map(s => s.cnt)), winners = S.filter(s => s.cnt === top);
+  const rank = [...S].sort((a, b) => b.cnt - a.cnt);
+  const links = '<button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>';
   S.forEach(s => {
-    const win = s === w, pos = rank.indexOf(s) + 1;
+    const win = winners.includes(s), pos = rank.findIndex(r => r.cnt === s.cnt) + 1;
+    const score = S.map(o => `${o.meta.d}${o.cnt}`).join(' ');
     s.ov.innerHTML = win
-      ? `<div class="ico">🏆</div><h1>${s.meta.n} ชนะ!</h1><p class="rk">${G.dir === 'up' ? '1 → ' + G.max : G.max + ' → 1'} ใช้เวลา ${t} วินาที</p><button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>`
-      : `<div class="ico">👏</div><h1>${s.meta.n} ได้ที่ ${pos}</h1><p class="rk">จิ้มได้ ${done(s)}/${G.max}</p><button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>`;
+      ? `<div class="ico">${winners.length > 1 ? '🤝' : '🏆'}</div><h1>${winners.length > 1 ? 'เสมอ!' : s.meta.n + ' ชนะ!'}</h1><p class="rk">ได้ ${s.cnt} ตัว · ${score}<br>ใช้เวลา ${t} วินาที</p>${links}`
+      : `<div class="ico">👏</div><h1>${s.meta.n} ได้ที่ ${pos}</h1><p class="rk">ได้ ${s.cnt} ตัว · ${score}</p>${links}`;
     s.ov.classList.add('show');
   });
 }
