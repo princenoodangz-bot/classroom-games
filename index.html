@@ -39,7 +39,7 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 <body>
 <div class="wrap">
   <h1>🏫 เกมในห้องเรียน</h1>
-  <p class="sub">วาง iPad ไว้ตรงกลาง เลือก 2 หรือ 4 คน แล้วแข่งกันคนละฝั่ง — เลือกเกมได้เลย</p>
+  <p class="sub">เล่นคนเดียวฝึกฝีมือ หรือวาง iPad ไว้ตรงกลางแล้วแข่งกัน 2–4 คน — เลือกเกมได้เลย</p>
   <div class="grid" id="grid"></div>
 </div>
 <script src="games-list.js"></script>
@@ -52,7 +52,7 @@ VS.forEach(g=>{
   a.innerHTML=`<div class="cover" style="background-image:url('${g.cover}')"></div>
    <div class="body"><h2></h2><div class="tags"></div><p></p><div class="play">▶ เล่นเลย</div></div>`;
   a.querySelector('h2').textContent=g.title; a.querySelector('p').textContent=g.desc;
-  [g.subject,'2–4 ผู้เล่น',g.grade].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;a.querySelector('.tags').appendChild(s);});
+  [g.subject,g.tag||'1–4 ผู้เล่น',g.grade].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;a.querySelector('.tags').appendChild(s);});
   grid.appendChild(a);
 });
 const soon=document.createElement('div'); soon.className='card soon';

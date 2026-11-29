@@ -13,6 +13,9 @@
 .side,.side.wide{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "m";padding:68px 12px 8px;column-gap:0}
 .side.wide .hud{flex-direction:row;justify-content:space-between;font-size:calc(var(--u)*4.6)}
 .toast{top:68px}
+body.solo .side,body.solo .side.wide{padding-top:36px}
+body.solo .toast{top:36px}
+#game.p1{grid-template-columns:1fr;grid-template-rows:1fr}
 input.nm{font:inherit;font-weight:800;font-size:clamp(16px,2.8vw,22px);width:100%;padding:8px 12px;border-radius:14px;border:3px solid var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
 .tmn{font-weight:800;background:#fff;border-radius:99px;padding:0 .7em}
 .main{grid-area:m;display:grid;gap:10px;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.5fr)}
@@ -58,11 +61,11 @@ input.nm{font:inherit;font-weight:800;font-size:clamp(16px,2.8vw,22px);width:100
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
 const TEAMS = [{ k: 'blue', n: 'ทีมฟ้า', d: '🔵', pos: 2, flip: false, dir: 1 }, { k: 'orange', n: 'ทีมส้ม', d: '🟠', pos: 1, flip: true, dir: -1 }];
-const G = { names: ['ทีมฟ้า', 'ทีมส้ม'], mode: 'mul', tables: [2, 3, 4, 5, 6, 7, 8, 9], max: 20, steps: 7, sec: 15, tok: 0, over: true, pos: 0 };
-let S = [], AC;
-try { const c = JSON.parse(localStorage.getItem('tug_cfg')); if (c) { if (Array.isArray(c.names)) G.names = [String(c.names[0] || 'ทีมฟ้า').slice(0, 14), String(c.names[1] || 'ทีมส้ม').slice(0, 14)]; if (['mul', 'add'].includes(c.mode)) G.mode = c.mode; if (Array.isArray(c.tables) && c.tables.length) G.tables = c.tables.filter(x => x >= 2 && x <= 12); if ([10, 20, 50, 100].includes(c.max)) G.max = c.max; if ([5, 7, 10, 15].includes(c.steps)) G.steps = c.steps; if ([10, 15, 20, 30].includes(c.sec)) G.sec = c.sec; } } catch (e) {}
+const G = { solo: false, names: ['ทีมฟ้า', 'ทีมส้ม'], mode: 'mul', tables: [2, 3, 4, 5, 6, 7, 8, 9], max: 20, steps: 7, sec: 15, tok: 0, over: true, pos: 0 };
+let S = [], AC; G.att = 0; G.good = 0;
+try { const c = JSON.parse(localStorage.getItem('tug_cfg')); if (c) { if (c.solo === true) G.solo = true; if (Array.isArray(c.names)) G.names = [String(c.names[0] || 'ทีมฟ้า').slice(0, 14), String(c.names[1] || 'ทีมส้ม').slice(0, 14)]; if (['mul', 'add'].includes(c.mode)) G.mode = c.mode; if (Array.isArray(c.tables) && c.tables.length) G.tables = c.tables.filter(x => x >= 2 && x <= 12); if ([10, 20, 50, 100].includes(c.max)) G.max = c.max; if ([5, 7, 10, 15].includes(c.steps)) G.steps = c.steps; if ([10, 15, 20, 30].includes(c.sec)) G.sec = c.sec; } } catch (e) {}
 if (!G.tables.length) G.tables = [2, 3, 4, 5, 6, 7, 8, 9];
-const save = () => { try { localStorage.setItem('tug_cfg', JSON.stringify({ names: G.names, mode: G.mode, tables: G.tables, max: G.max, steps: G.steps, sec: G.sec })); } catch (e) {} };
+const save = () => { try { localStorage.setItem('tug_cfg', JSON.stringify({ solo: G.solo, names: G.names, mode: G.mode, tables: G.tables, max: G.max, steps: G.steps, sec: G.sec })); } catch (e) {} };
 function beep(f, d, t = 'sine', v = .1, delay = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const T = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.001, T + d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T + d); } catch (e) {} }
 const sfx = { tap: () => beep(660, .05, 'triangle', .07), ok: () => { beep(784, .1, 'triangle', .12); beep(1047, .15, 'triangle', .12, .09); }, bad: () => beep(150, .25, 'sawtooth', .1), tick: () => beep(520, .12), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .12, i * .12)) };
 const game = $('#game'), rope = $('#rope'), setupEl = $('#setup');
@@ -84,11 +87,12 @@ function showSetup() {
   const tchip = n => `<button class="chip ${G.tables.includes(n) ? 'on' : ''}" data-act="t" data-v="${n}" ${small}>${n}</button>`;
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox"><div class="sico">🪢</div><h1>ชักเย่อคณิตคิดเร็ว</h1><p class="blurb">ตอบถูกดึงเชือกไปทางทีมตัวเอง ดึงธงข้ามเส้นก่อนชนะ</p>
-    <h3>ชื่อทีม</h3><div class="chips" style="flex-wrap:nowrap"><input class="nm" id="n0" maxlength="14" value="${G.names[0]}" style="border-color:#2563eb"><input class="nm" id="n1" maxlength="14" value="${G.names[1]}" style="border-color:#ea7a0c"></div>
+    <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('solo', 0, '2 ทีม แข่งกัน', !G.solo)}${chip('solo', 1, '1 คน (ฝึกเดี่ยว)', G.solo)}</div>
+    ${G.solo ? '' : '<h3>ชื่อทีม</h3>'}<div class="chips" style="flex-wrap:nowrap;${G.solo ? 'display:none' : ''}"><input class="nm" id="n0" maxlength="14" value="${G.names[0]}" style="border-color:#2563eb"><input class="nm" id="n1" maxlength="14" value="${G.names[1]}" style="border-color:#ea7a0c"></div>
     <h3>โจทย์</h3><div class="chips">${chip('mode', 'mul', 'สูตรคูณ', G.mode === 'mul')}${chip('mode', 'add', 'บวก-ลบ', G.mode === 'add')}</div>
     ${G.mode === 'mul' ? `<h3>แม่สูตรคูณ (เลือกได้หลายแม่)</h3><div class="chips">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(tchip).join('')}</div>`
       : `<h3>เลขสูงสุด</h3><div class="chips">${[10, 20, 50, 100].map(m => chip('max', m, m, G.max === m)).join('')}</div>`}
-    <h3>จำนวนก้าวที่ต้องดึงให้ชนะ</h3><div class="chips">${[5, 7, 10, 15].map(m => chip('steps', m, m, G.steps === m)).join('')}</div>
+    <h3>${G.solo ? 'จำนวนข้อที่ต้องตอบถูก' : 'จำนวนก้าวที่ต้องดึงให้ชนะ'}</h3><div class="chips">${[5, 7, 10, 15].map(m => chip('steps', m, m, G.steps === m)).join('')}</div>
     <h3>เวลาต่อข้อ (วินาที)</h3><div class="chips">${[10, 15, 20, 30].map(m => chip('sec', m, m, G.sec === m)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มเกม!</button>
     <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
@@ -98,7 +102,7 @@ setupEl.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; sfx.tap();
   const a = b.dataset.act, v = +b.dataset.v;
   [0, 1].forEach(i => { const inp = $('#n' + i); if (inp) G.names[i] = inp.value.trim().slice(0, 14) || TEAMS[i].n; });
-  if (a === 'mode') G.mode = b.dataset.v;
+  if (a === 'solo') G.solo = v === 1; else if (a === 'mode') G.mode = b.dataset.v;
   else if (a === 't') { G.tables = G.tables.includes(v) ? G.tables.filter(x => x !== v) : [...G.tables, v]; if (!G.tables.length) G.tables = [v]; }
   else if (a === 'max') G.max = v; else if (a === 'steps') G.steps = v; else if (a === 'sec') G.sec = v;
   else if (a === 'go') { e.preventDefault(); save(); start(); return; }
@@ -115,8 +119,8 @@ function placeFlag() {
 function buildRope() { placeFlag(); }
 
 function start() {
-  const tok = ++G.tok; G.pos = 0; G.over = true; setupEl.className = ''; game.innerHTML = ''; game.className = 'p2'; rope.style.display = 'flex'; buildRope();
-  S = TEAMS.map((T, i) => {
+  const tok = ++G.tok; G.pos = 0; G.over = true; setupEl.className = ''; game.innerHTML = ''; game.className = G.solo ? 'p1' : 'p2'; rope.style.display = G.solo ? 'none' : 'flex'; document.body.classList.toggle('solo', G.solo); buildRope();
+  S = (G.solo ? [{ ...TEAMS[0], pos: 1 }] : TEAMS).map((T, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + T.k + (T.flip ? ' flip' : '');
     el.style.gridRow = T.pos; el.style.gridColumn = 1;
@@ -134,12 +138,12 @@ function start() {
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0;
   const tick = () => {
     if (tok !== G.tok) return;
-    if (k >= steps.length) { S.forEach(s => { s.ov.classList.remove('show'); next(s); }); G.over = false; loop(tok); return; }
+    if (k >= steps.length) { S.forEach(s => { s.ov.classList.remove('show'); next(s); }); G.over = false; G.att = 0; G.good = 0; G.t0 = performance.now(); loop(tok); return; }
     S.forEach(s => { s.ov.innerHTML = `<div class="cd">${steps[k]}</div>`; s.ov.classList.add('show'); }); sfx.tick(); k++; setTimeout(tick, k === steps.length ? 600 : 800);
   };
   tick();
 }
-function hud(s) { const mine = s.T.dir * G.pos; s.steps.textContent = `ดึงแล้ว ${Math.max(0, mine)}/${G.steps}`; }
+function hud(s) { const mine = s.T.dir * G.pos; s.steps.textContent = G.solo ? `ถูก ${Math.max(0, mine)}/${G.steps}` : `ดึงแล้ว ${Math.max(0, mine)}/${G.steps}`; }
 function next(s) { s.q = makeQ(); s.inp = ''; s.qt.textContent = s.q.t + ' = ?'; s.ans.textContent = ''; s.dl = performance.now() + G.sec * 1000; }
 function toast(s, msg, cls) { clearTimeout(s.tt); s.toastEl.textContent = msg; s.toastEl.className = 'toast show ' + cls; s.tt = setTimeout(() => s.toastEl.classList.remove('show'), 1100); }
 function key(s, k) {
@@ -150,9 +154,11 @@ function key(s, k) {
   s.ans.textContent = s.inp;
 }
 function submit(s) {
+  G.att++;
   if (+s.inp === s.q.a) {
+    G.good++;
     sfx.ok(); toast(s, '✔ ถูก! ดึง!', 'good'); G.pos += s.T.dir; placeFlag(); S.forEach(hud);
-    if (Math.abs(G.pos) >= G.steps) { finish(s); return; }
+    if (Math.abs(G.pos) >= G.steps) { G.solo ? finishSolo(s) : finish(s); return; }
   } else { sfx.bad(); toast(s, `✘ เฉลย ${s.q.a}`, 'badc'); s.el.classList.add('shake'); setTimeout(() => s.el.classList.remove('shake'), 350); }
   next(s);
 }
@@ -165,6 +171,14 @@ function loop(tok) {
     if (left <= 0) { sfx.bad(); toast(s, `⏰ หมดเวลา เฉลย ${s.q.a}`, 'info'); next(s); }
   });
   requestAnimationFrame(() => loop(tok));
+}
+function finishSolo(s) {
+  G.over = true; sfx.win();
+  const t = ((performance.now() - G.t0) / 1000).toFixed(1), acc = Math.round(G.good / Math.max(1, G.att) * 100);
+  const key = 'tug_best_' + G.mode + G.steps; let best = 0, nb = false;
+  try { best = +localStorage.getItem(key) || 0; if (!best || +t < best) { best = +t; nb = true; localStorage.setItem(key, best); } } catch (e) {}
+  s.ov.innerHTML = `<div class="ico">🏆</div><h1>ตอบถูกครบ ${G.steps} ข้อ!</h1><div class="score">${t} วิ</div><p class="rk">แม่นยำ ${acc}% · ${nb ? '🎉 สถิติใหม่!' : 'สถิติดีที่สุด ' + best + ' วิ'}</p><button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>`;
+  s.ov.classList.add('show');
 }
 function finish(w) {
   G.over = true; sfx.win();

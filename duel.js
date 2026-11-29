@@ -172,6 +172,7 @@ function makePlan(n, tiers) {
 /* ---------- ผู้เล่น / เลย์เอาต์ ---------- */
 const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵' }, { k: 'green', n: 'เขียว', d: '🟢' }, { k: 'orange', n: 'ส้ม', d: '🟠' }, { k: 'purple', n: 'ม่วง', d: '🟣' }];
 const LAYOUT = {
+  1: [{ c: 0, pos: [1, 1], flip: false }],
   2: [{ c: 0, pos: [2, 1], flip: false }, { c: 2, pos: [1, 1], flip: true }],
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
@@ -186,7 +187,7 @@ function sizePanel(el) {
   el.classList.toggle('wide', w / h > 2.1);
 }
 
-function loadCfg() { try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; } } catch (e) {} }
+function loadCfg() { try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; } } catch (e) {} }
 function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds })); } catch (e) {} }
 
 function init(cfg) {
@@ -208,7 +209,7 @@ function showSetup() {
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox"><div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
-    <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
+    <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
     <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
@@ -216,7 +217,7 @@ function showSetup() {
 
 /* ---------- แผงผู้เล่น ---------- */
 function buildPanels() {
-  game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
+  document.body.classList.toggle('solo', G.n === 1); game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
   S = LAYOUT[G.n].map((L, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + COLORS[L.c].k + (L.flip ? ' flip' : '');
@@ -332,6 +333,14 @@ function initDrag(i) {
 function endGame() {
   G.tok++; sfx.end(); fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const sc = G.score;
+  if (G.n === 1) {
+    const key = 'duel_best_' + G.cfg.title + '_' + G.rounds; let best = 0, nb = false;
+    try { best = +localStorage.getItem(key) || 0; if (sc[0] > best) { best = sc[0]; nb = true; localStorage.setItem(key, best); } } catch (e) {}
+    const r = sc[0] / G.rounds, medal = r >= .8 ? '🏆' : r >= .5 ? '👍' : '💪', head = r >= .8 ? 'เก่งมาก!' : r >= .5 ? 'ดีมาก' : 'สู้ต่อไป!';
+    showOv(0, `<div class="ico">${medal}</div><h1>${head}</h1><div class="score">${sc[0]} / ${G.rounds}</div><p class="sm">${nb && best > 0 ? '🎉 สถิติใหม่!' : 'สถิติสูงสุด ' + best + ' / ' + G.rounds}</p>
+      <button data-act="again">เล่นอีกครั้ง</button><p class="sm"><a href="index.html">‹ เลือกเกมอื่น</a></p>`);
+    return;
+  }
   S.forEach((s, i) => {
     const rank = 1 + sc.filter(x => x > sc[i]).length, tie = sc.filter(x => x === sc[i]).length > 1;
     const medal = rank === 1 ? (tie ? '🤝' : '🥇') : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '💪';

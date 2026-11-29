@@ -29,13 +29,14 @@
 const $ = (s, r = document) => r.querySelector(s);
 const COLORS = [{ k: 'blue', n: 'ฟ้า', d: '🔵', h: '#7aa7e8' }, { k: 'green', n: 'เขียว', d: '🟢', h: '#74c9a0' }, { k: 'orange', n: 'ส้ม', d: '🟠', h: '#f4a883' }, { k: 'purple', n: 'ม่วง', d: '🟣', h: '#b39ae3' }];
 const LAYOUT = {
+  1: [{ c: 0, pos: [1, 1], flip: false }],
   2: [{ c: 0, pos: [2, 1], flip: false }, { c: 2, pos: [1, 1], flip: true }],
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
 const COLS = { 20: 5, 50: 10, 100: 10 };
 const G = { n: 2, max: 100, dir: 'up', tok: 0, over: true, cur: 1 };
 let S = [], AC;
-try { const c = JSON.parse(localStorage.getItem('tap_cfg')); if (c) { if ([2, 4].includes(c.n)) G.n = c.n; if ([20, 50, 100].includes(c.max)) G.max = c.max; if (['up', 'down'].includes(c.dir)) G.dir = c.dir; } } catch (e) {}
+try { const c = JSON.parse(localStorage.getItem('tap_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([20, 50, 100].includes(c.max)) G.max = c.max; if (['up', 'down'].includes(c.dir)) G.dir = c.dir; } } catch (e) {}
 const save = () => { try { localStorage.setItem('tap_cfg', JSON.stringify({ n: G.n, max: G.max, dir: G.dir })); } catch (e) {} };
 function beep(f, d, t = 'sine', v = .1, delay = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const T = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.001, T + d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T + d); } catch (e) {} }
 const sfx = { tap: () => beep(660, .05, 'triangle', .08), ok: () => beep(880, .05, 'sine', .06), bad: () => beep(150, .25, 'sawtooth', .1), tick: () => beep(520, .12), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .12, i * .12)) };
@@ -60,8 +61,8 @@ function showSetup() {
   G.tok++; G.over = true; S = []; game.innerHTML = ''; game.className = ''; mid.style.display = 'none';
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
-  setupEl.innerHTML = `<div class="sbox"><div class="sico">👆</div><h1>ศึกจิ้มเลข</h1><p class="blurb">แย่งกันจิ้มเลขตามลำดับ ใครจิ้มก่อนได้เลขนั้น ใครได้เลขมากสุดชนะ</p>
-    <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
+  setupEl.innerHTML = `<div class="sbox"><div class="sico">👆</div><h1>ศึกจิ้มเลข</h1><p class="blurb">แย่งกันจิ้มเลขตามลำดับ ใครจิ้มก่อนได้เลขนั้น ใครได้เลขมากสุดชนะ (เล่นคนเดียว = จับเวลา)</p>
+    <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     <h3>จิ้มถึงเลข</h3><div class="chips">${[20, 50, 100].map(m => chip('m', m, m, G.max === m)).join('')}</div>
     <h3>ทิศทาง</h3><div class="chips">${chip('d', 'up', '1 → ' + G.max, G.dir === 'up')}${chip('d', 'down', G.max + ' → 1', G.dir === 'down')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
@@ -77,7 +78,7 @@ setupEl.addEventListener('pointerdown', e => {
 });
 
 function start() {
-  const tok = ++G.tok; G.cur = G.dir === 'up' ? 1 : G.max; setupEl.className = ''; game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex'; G.over = true;
+  const tok = ++G.tok; G.cur = G.dir === 'up' ? 1 : G.max; setupEl.className = ''; game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = G.n === 1 ? 'none' : 'flex'; G.over = true;
   S = LAYOUT[G.n].map((L, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + COLORS[L.c].k + (L.flip ? ' flip' : '');
@@ -97,7 +98,7 @@ function start() {
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0;
   const tick = () => {
     if (tok !== G.tok) return;
-    if (k >= steps.length) { S.forEach(s => { s.ov.classList.remove('show'); s.grid.classList.remove('lock'); }); G.over = false; G.t0 = performance.now(); return; }
+    if (k >= steps.length) { S.forEach(s => { s.ov.classList.remove('show'); s.grid.classList.remove('lock'); }); G.over = false; G.t0 = performance.now(); if (G.n === 1) { const iv = setInterval(() => { if (G.over || tok !== G.tok) { clearInterval(iv); return; } S[0].opp.textContent = '⏱ ' + ((performance.now() - G.t0) / 1000).toFixed(1) + ' วิ'; }, 100); } return; }
     S.forEach(s => { s.ov.innerHTML = `<div class="cd">${steps[k]}</div>`; s.ov.classList.add('show'); }); sfx.tick(); k++; setTimeout(tick, k === steps.length ? 600 : 800);
   };
   tick();
@@ -125,6 +126,12 @@ function tap(s, b) {
 function finish() {
   G.over = true; sfx.win();
   const t = ((performance.now() - G.t0) / 1000).toFixed(1);
+  if (S.length === 1) {
+    const key = 'tap_best_' + G.max + G.dir; let best = 0, nb = false;
+    try { best = +localStorage.getItem(key) || 0; if (!best || +t < best) { best = +t; nb = true; localStorage.setItem(key, best); } } catch (e) {}
+    S[0].ov.innerHTML = `<div class="ico">🏆</div><h1>ครบ ${G.max} แล้ว!</h1><div class="score">${t} วิ</div><p class="sm">${nb ? '🎉 สถิติใหม่!' : 'สถิติที่ดีที่สุด ' + best + ' วิ'}</p><button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>`;
+    S[0].ov.classList.add('show'); return;
+  }
   const top = Math.max(...S.map(s => s.cnt)), winners = S.filter(s => s.cnt === top);
   const rank = [...S].sort((a, b) => b.cnt - a.cnt);
   const links = '<button data-act="again">▶ เล่นอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>';
