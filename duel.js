@@ -55,6 +55,41 @@ function dragSVG(base) {
     `<line class="ray" x1="${PC.cx}" y1="${PC.cy}" x2="${f1(rx)}" y2="${f1(ry)}" stroke="#ef7b93" stroke-width="4" stroke-linecap="round"/>` +
     `<circle class="hd" cx="${f1(rx)}" cy="${f1(ry)}" r="15" fill="#ef7b93" fill-opacity=".85" stroke="#fff" stroke-width="3"/></svg>`;
 }
+/* ---------- ฉากวางไม้โปรฯ อิสระ (ย้าย/หมุนไม้ได้) ---------- */
+const PK = 0.58, PT = PROT.replace('fill="#dcecff"', 'fill="#dcecff" fill-opacity=".62"');
+function placeSVG(ang) {
+  const vx = rnd(150, 250), vy = rnd(105, 150), t1 = rnd(0, 359), dir = Math.random() < .5 ? 1 : -1, t2 = t1 + dir * ang, L = 118;
+  const e = t => [f1(vx + L * Math.cos(rad(t))), f1(vy - L * Math.sin(rad(t)))];
+  const [x1, y1] = e(t1), [x2, y2] = e(t2), a1 = e(t1).map(Number), r = 26;
+  const p1 = [vx + r * Math.cos(rad(t1)), vy - r * Math.sin(rad(t1))], p2 = [vx + r * Math.cos(rad(t2)), vy - r * Math.sin(rad(t2))];
+  const sweep = dir > 0 ? 0 : 1;
+  return `<svg viewBox="0 0 400 262"><rect x="1" y="1" width="398" height="260" rx="14" fill="#fbfaff" stroke="#e3dcf3" stroke-width="2"/>` +
+    `<line x1="${vx}" y1="${vy}" x2="${x1}" y2="${y1}" stroke="#5b6482" stroke-width="4" stroke-linecap="round"/>` +
+    `<line x1="${vx}" y1="${vy}" x2="${x2}" y2="${y2}" stroke="#ef7b93" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M${f1(p1[0])} ${f1(p1[1])}A${r} ${r} 0 0 ${sweep} ${f1(p2[0])} ${f1(p2[1])}" fill="none" stroke="#ef7b93" stroke-width="3" stroke-dasharray="4 3"/>` +
+    `<circle cx="${vx}" cy="${vy}" r="5" fill="#6f9be0"/>` +
+    `<g class="pg"><g class="pb">${PT}</g><line class="ra" x1="${PC.cx}" y1="${PC.cy - PC.R - 8}" x2="${PC.cx}" y2="${PC.cy - PC.R - 30}" stroke="#b39ae3" stroke-width="4"/>` +
+    `<circle class="rot" cx="${PC.cx}" cy="${PC.cy - PC.R - 42}" r="22" fill="#b39ae3" fill-opacity=".9" stroke="#fff" stroke-width="3"/><text x="${PC.cx}" y="${PC.cy - PC.R - 42}" text-anchor="middle" dominant-baseline="central" font-size="26" fill="#fff" style="pointer-events:none">↻</text></g></svg>`;
+}
+function initPlace(i) {
+  const s = S[i], svg = $('svg', s.v), g = $('.pg', svg), K = PK; if (!svg) return;
+  const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262; let mode = '', off = [0, 0];
+  const set = () => g.setAttribute('transform', `translate(${f1(st.x)} ${f1(st.y)}) rotate(${f1(st.r)}) scale(${K}) translate(${-PC.cx} ${-PC.cy})`);
+  const loc = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : null; };
+  set();
+  svg.addEventListener('pointerdown', e => {
+    if (!G.roundOpen) return; const q = loc(e); if (!q) return;
+    if (e.target.closest('.rot')) mode = 'rot'; else if (e.target.closest('.pg')) { mode = 'mv'; off = [st.x - q.x, st.y - q.y]; } else return;
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!mode || !G.roundOpen) return; const q = loc(e); if (!q) return;
+    if (mode === 'mv') { st.x = Math.max(0, Math.min(W, q.x + off[0])); st.y = Math.max(0, Math.min(H, q.y + off[1])); }
+    else st.r = Math.atan2(q.y - st.y, q.x - st.x) * 180 / Math.PI + 90;
+    set();
+  });
+  const end = () => { mode = ''; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
 function kindSVG(ang) {
   const cx = 200, cy = 170, L = 140, r = 44, rot = rnd(-20, 20), flip = Math.random() < .5;
   const ex = cx + L * Math.cos(rad(ang)), ey = cy - L * Math.sin(rad(ang));
@@ -139,6 +174,13 @@ function buildQ(type) {
       const base = arg || (Math.random() < .5 ? 'R' : 'L');
       return choiceQ({ time: 25, ans: ang, vis: readSVG(ang, base), text: 'มุมสีแดงกว้างกี่องศา?<small>เริ่มนับจากเส้นสีดำ (เส้นฐาน)</small>',
         opts: { extra: [180 - ang], step: 5, min: 5, max: 175 }, fmt: v => v + '°' });
+    }
+    case 'place': {
+      const easy = arg === 'easy';
+      const ang = pick(easy ? [30, 40, 50, 60, 70, 80, 100, 110, 120, 130, 140, 150] : [25, 35, 45, 55, 65, 75, 85, 95, 105, 115, 125, 135, 145, 155, 165]);
+      const q = choiceQ({ time: 50, ans: ang, vis: placeSVG(ang), text: 'ย้ายและหมุนไม้โปรแทรกเตอร์ไปวัดมุมสีแดง แล้วตอบ<small>ลากตัวไม้เพื่อย้าย · ลากปุ่ม ↻ เพื่อหมุน · วางจุดกลางที่จุดยอดมุม</small>',
+        opts: { extra: [180 - ang, ang + 10, ang - 10], step: 5, min: 5, max: 175 }, fmt: v => v + '°' });
+      q.init = i => initPlace(i); return q;
     }
     case 'drag': {
       const easy = arg && arg.includes('easy');
@@ -265,6 +307,7 @@ function renderSide(i) {
   s.v.innerHTML = q.vis; s.q.innerHTML = q.text;
   s.a.className = 'a' + (q.kind === 'drag' ? ' one' : ''); s.a.innerHTML = '';
   if (q.kind === 'choice') {
+    if (q.init) q.init(i);
     q.choices.forEach((c, idx) => { const b = document.createElement('button'); b.textContent = c; b.addEventListener('pointerdown', e => { e.preventDefault(); answer(i, idx, b); }); s.a.appendChild(b); });
   } else {
     const b = document.createElement('button'); b.textContent = '✔ ตกลง'; b.addEventListener('pointerdown', e => { e.preventDefault(); submitDrag(i); }); s.a.appendChild(b);

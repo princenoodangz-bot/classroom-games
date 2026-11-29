@@ -22,4 +22,6 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'tug_math.html', tag:'1–2 ผู้เล่น', cover:'covers/tug_math.svg', score:false },
   { title:'บิงโกคณิตคิดเร็ว', desc:'ตอบโจทย์ให้ไวที่สุดเพื่อวางเลขบนกระดานบิงโก ไม่มีเลขก็บล็อกเลขของอีกฝ่าย',
     subject:'คณิตศาสตร์', grade:'ป.2–ป.6', players:2, url:'bingo_math.html', tag:'1–2 ผู้เล่น', cover:'covers/bingo_math.svg', score:false },
+  { title:'ศึกวางไม้โปรแทรกเตอร์', desc:'ย้ายและหมุนไม้โปรแทรกเตอร์ไปวัดมุมที่เห็นบนจอ แล้วตอบให้ถูกก่อนเพื่อน',
+    subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'protractor_place_duel.html', cover:'covers/protractor_place_duel.svg', score:false },
 ];
