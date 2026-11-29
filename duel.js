@@ -138,6 +138,18 @@ function transQ(kind) {
     const a = pick(F.regs); let b; do { b = pick(F.regs); } while (b === a);
     const same = a.side === b.side; return two('', same ? 'ข้างเดียวกัน' : 'คนละข้าง', same ? 'คนละข้าง' : 'ข้างเดียวกัน', `มุม ${a.n} กับมุม ${b.n}<br>อยู่ข้างเดียวกันหรือคนละข้างของเส้นตัดขวาง?`);
   }
+  if (kind.slice(0, 4) === 'calc') {
+    let a, b;
+    if (kind === 'calc1') [a, b] = pick(pairsOf(F, pick(['altin', 'altout'])));
+    else if (kind === 'calc2') [a, b] = pick(pairsOf(F, 'coin'));
+    else do { a = pick(F.regs); b = pick(F.regs); } while (a === b);
+    if (Math.random() < .5) [a, b] = [b, a];
+    const x = a.size, y = b.size, pool = [180 - y, y === x ? 180 - x : x, y + 10, y - 10, y + 20, y - 20, 90 - (y % 90) + 10].filter(v => v > 0 && v < 180 && v !== y);
+    const opts = [y]; shuffle([...new Set(pool)]).forEach(v => { if (opts.length < 4 && !opts.includes(v)) opts.push(v); });
+    for (let k = 5; opts.length < 4; k += 5) if (!opts.includes(y + k) && y + k < 180) opts.push(y + k);
+    const arr = shuffle(opts);
+    return { kind: 'choice', time: 35, vis: F.svg, text: `มุม ${a.n} = ${x}°<br>มุม ${b.n} = กี่องศา?<small>เส้นสองเส้นนี้ขนานกัน</small>`, choices: arr.map(v => v + '°'), correct: arr.indexOf(y) };
+  }
   if (kind === 'rel') {
     const rel = pick(['altin', 'altout', 'coin', 'none']), [a, b] = pick(pairsOf(F, rel)), order = shuffle(['altin', 'altout', 'coin', 'none']);
     return { kind: 'choice', time: 30, vis: F.svg, text: `มุม ${a.n} กับมุม ${b.n} เป็นมุมอะไร?`, choices: order.map(k => REL_TXT[k]), correct: order.indexOf(rel), aclass: 'sm' };
@@ -238,7 +250,7 @@ function buildQ(type) {
         opts: { extra: [180 - ang, ang + 10, ang - 10], step: 5, min: 5, max: 175 }, fmt: v => v + '°' });
       q.init = i => initPlace(i); return q;
     }
-    case 'trans': return transQ(arg || pick(['io', 'side', 'rel', 'find']));
+    case 'trans': return transQ(arg || pick(['io', 'side', 'rel', 'find', 'calc1', 'calc2', 'calc']));
     case 'drag': {
       const easy = arg && arg.includes('easy');
       const ang = pick(easy ? [30, 40, 50, 60, 70, 80, 100, 110, 120, 130, 140, 150] : [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160]);

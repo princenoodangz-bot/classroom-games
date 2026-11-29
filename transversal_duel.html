@@ -15,7 +15,7 @@
 Duel.init({
   title: 'ศึกเส้นขนาน เส้นตัดขวาง', icon: '🔀', blurb: 'ดูภาพเส้นตัดขวาง แล้วตอบว่ามุมไหนเป็นมุมภายใน มุมภายนอก มุมแย้ง',
   /* ชนิดโจทย์เรียงจากง่าย → ยาก (แบ่งเป็น 3 ช่วงตามจำนวนข้อ) — ดูชนิดทั้งหมดที่หัวไฟล์ duel.js */
-  tiers: [['trans:io','trans:side'],['trans:rel','trans:find','trans:io'],['trans:rel','trans:find']]
+  tiers: [['trans:io','trans:side','trans:calc1'],['trans:rel','trans:find','trans:calc1','trans:calc2'],['trans:calc2','trans:calc','trans:find']]
 });
 </script>
 </body>
