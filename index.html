@@ -32,6 +32,10 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 .play{margin-top:auto;text-align:center;font-weight:800;font-size:18px;padding:10px;border-radius:14px;background:linear-gradient(90deg,#a8e6cf,#9fd8f0);color:#2f4a55}
 .soon{opacity:.55;border-style:dashed;align-items:center;justify-content:center;text-align:center;min-height:240px;gap:6px;padding:20px}
 .soon .ic{font-size:48px}
+.tabs{position:sticky;top:0;z-index:10;display:flex;gap:10px;overflow-x:auto;padding:10px 4px;margin:0 -4px 6px;background:rgba(243,236,255,.9);backdrop-filter:blur(8px)}
+.tab{flex:0 0 auto;font:inherit;font-weight:800;font-size:clamp(16px,2.6vw,20px);padding:10px 22px;border-radius:99px;border:3px solid #fff;background:#fff;color:#6a6f94;box-shadow:0 6px 14px rgba(120,100,170,.18);cursor:pointer}
+.tab.on{background:linear-gradient(90deg,#b49cff,#8fc4ff);color:#fff;text-shadow:0 1px 3px rgba(60,40,120,.4)}
+.tab small{font-weight:600;opacity:.8;margin-left:4px;font-size:.75em}
 .cat{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px;font-size:clamp(22px,4vw,32px);font-weight:800;padding:6px 18px;border-radius:20px;width:fit-content}
 .cat small{font-size:15px;font-weight:600;opacity:.8}
 .cat.math{background:#ffe6f0;color:#b04a7a}.cat.sci{background:#dcf5e8;color:#2c7a55}
@@ -43,13 +47,15 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 <div class="wrap">
   <h1>🏫 เกมในห้องเรียน</h1>
   <p class="sub">เล่นคนเดียวฝึกฝีมือ หรือวาง iPad ไว้ตรงกลางแล้วแข่งกัน 2–4 คน — เลือกเกมได้เลย</p>
+  <div class="tabs" id="tabs"></div>
   <div id="cats"></div>
 </div>
 <script src="games-list.js"></script>
 <script>
 /* รายชื่อเกมอยู่ใน games-list.js — จัดกลุ่มตามหมวด (subject) อัตโนมัติ; หน้านี้ไม่มีลิงก์ไป SchoolQuest */
-const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์']];
-const wrap=document.getElementById('cats');
+/* เพิ่มหมวดใหม่ (เช่น ภาษาอังกฤษ) แค่เพิ่มบรรทัดในนี้ แล้วใส่ subject ให้ตรงใน games-list.js — แท็บจะโผล่เองเมื่อมีเกมในหมวด */
+const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์'],['ภาษาอังกฤษ','🔤','ภาษาอังกฤษ'],['ภาษาไทย','📖','ภาษาไทย'],['ทั่วไป','🎲','ทั่วไป']];
+const wrap=document.getElementById('cats'), tabs=document.getElementById('tabs');
 function card(g){
   const a=document.createElement('a'); a.className='card'; a.href=encodeURI(g.url);
   a.innerHTML=`<div class="cover" style="background-image:url('${g.cover}')"></div>
@@ -63,10 +69,19 @@ CATS.forEach(([sub,ic,name])=>{
   const sec=document.createElement('section'); sec.id='cat-'+sub;
   sec.innerHTML=`<h2 class="cat ${sub==='วิทยาศาสตร์'?'sci':'math'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2><div class="grid"></div>`;
   list.forEach(g=>sec.querySelector('.grid').appendChild(card(g))); wrap.appendChild(sec);
+  const t=document.createElement('button'); t.className='tab'; t.dataset.k=sub; t.innerHTML=`${ic} ${name}<small>${list.length}</small>`; t.onclick=()=>show(sub); tabs.appendChild(t);
 });
+const all=document.createElement('button'); all.className='tab'; all.dataset.k='all'; all.textContent='🏫 ทั้งหมด'; all.onclick=()=>show('all'); tabs.prepend(all);
+function show(k){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
+  wrap.querySelectorAll('section').forEach(s=>s.style.display=(k==='all'||s.id==='cat-'+k)?'':'none');
+  wrap.querySelectorAll('h2.cat').forEach(e=>e.style.display=k==='all'?'':'none');
+  try{localStorage.setItem('cgTab',k)}catch(e){}
+}
 const soon=document.createElement('div'); soon.className='card soon';
 soon.innerHTML='<div class="ic">🛠️</div><h2>เกมใหม่เร็วๆ นี้</h2><p>กำลังสร้างเกมถัดไป</p>';
 const last=wrap.lastElementChild; if(last) last.querySelector('.grid').appendChild(soon);
+let k0='all'; try{k0=localStorage.getItem('cgTab')||'all'}catch(e){} if(!document.querySelector('.tab[data-k="'+k0+'"]')) k0='all'; show(k0);
 </script>
 </body>
 </html>
