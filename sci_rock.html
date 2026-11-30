@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AR Rock Cycle Adventure : ภารกิจหินแปลงร่าง</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ar.css">
+<style>
+.bg1{background:linear-gradient(180deg,#bfe6ff 0%,#fff1d6 55%,#e8d3b3 100%)}
+.bg2{background:linear-gradient(180deg,#d9c9f2 0%,#f4d9c6 60%,#d8b79a 100%)}
+.bg3{background:linear-gradient(180deg,#c9e6ff 0%,#dff5e3 60%,#f7e3b0 100%)}
+.hud .pill{font-size:23px;padding:0 16px}
+.hud .btn.round{width:54px;height:54px;font-size:25px;border-width:4px}
+#hearts{letter-spacing:2px}
+/* การ์ดและช่อง */
+.rc{position:absolute;z-index:22;border-radius:30px;border:6px solid #fff;background:rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(60,60,120,.3);text-align:center;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#3a3f8f;will-change:left,top}
+.rc.anim{transition:left .32s cubic-bezier(.3,1.3,.5,1),top .32s cubic-bezier(.3,1.3,.5,1)}
+.rc.drag{z-index:70;cursor:grabbing;transform:scale(1.08) rotate(-3deg);box-shadow:0 18px 34px rgba(60,60,120,.4)}
+.rc.sel{outline:6px solid #ffd166;outline-offset:2px}
+.rc.lock{background:#d6f7e3;border-color:#8fe0a8;cursor:default}
+.rc.proc{background:linear-gradient(180deg,#fff3d6,#ffe2a8);color:#7a4a00}
+.rc.stg{background:linear-gradient(180deg,#eef3ff,#d9e4ff)}
+.zn{position:absolute;z-index:12;border-radius:36px;border:6px dashed #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#3a3f8f;text-align:center;box-shadow:0 8px 20px rgba(60,60,120,.2);cursor:pointer}
+.zn big{display:block;font-size:56px;line-height:1}
+.zn.hot{border-style:solid;box-shadow:0 0 0 6px #ffd166,0 0 30px #ffd166}
+.zn.bad{background:#ffd0d6!important;animation:shk .5s}
+.zn.good{background:#c8f5da!important}
+.zn.empty{background:rgba(255,255,255,.5)}
+.zn.proc{border-color:#ffc86b}
+.zn .n{position:absolute;left:8px;top:2px;font-size:20px;color:#8a90b8;font-weight:600}
+#msg{position:absolute;left:50%;transform:translateX(-50%);top:92px;z-index:40;font-size:28px;font-weight:800;color:#e0506a;background:rgba(255,255,255,.95);border-radius:30px;padding:0 28px;white-space:nowrap;border:4px solid #ffd0d6}
+#msg.info{color:#4a55c0;border-color:#cfd5ff}
+#hintb{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;max-width:1100px;font-size:27px;font-weight:600;background:#fff8d6;border:4px solid #ffd166;border-radius:26px;padding:4px 26px;color:#6a4300;text-align:center}
+.eq{position:absolute;left:0;right:0;top:100px;text-align:center;font-weight:800;font-size:40px;color:#3a3f8f;z-index:20}
+.big{font-size:76px;font-weight:800;color:#f08a24;line-height:1.05}
+.facts{display:flex;gap:26px;justify-content:center;font-size:26px;font-weight:600;margin:6px 0}
+.facts b{color:#f08a24;font-size:30px}
+/* แผนที่ */
+.node{position:absolute;width:250px;text-align:center;cursor:pointer;z-index:20}
+.node .ic{width:190px;height:190px;margin:0 auto;border-radius:50%;border:8px solid #fff;display:flex;align-items:center;justify-content:center;font-size:96px;box-shadow:0 12px 26px rgba(60,60,120,.3)}
+.node .nm{margin-top:10px;font-size:28px;font-weight:800;color:#3a3f8f;background:rgba(255,255,255,.92);border-radius:24px;padding:0 12px;display:inline-block}
+.node .st{font-size:44px;margin-top:6px;filter:drop-shadow(0 3px 0 rgba(160,110,0,.4))}
+.st .off{filter:grayscale(1) opacity(.35)}
+#cover svg.art{position:absolute;inset:0;width:100%;height:100%}
+#cover .ttl{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center;font-weight:800;font-size:50px;color:#fff;text-shadow:0 5px 0 #c4631f,0 0 18px rgba(255,150,60,.8);white-space:nowrap;line-height:1.1}
+#cover .ttl small{display:block;font-size:42px}
+#cover .acts{position:absolute;left:0;right:0;bottom:26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#cover .btn.big{font-size:44px;padding:12px 64px}
+.list p{margin:6px 0;font-size:27px;text-align:left}
+#spin{animation:spin 3s linear 1}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg bg1" id="bg"></div>
+
+  <!-- หน้าปก (ภาพวาดเอง: ภูเขาไฟ ลาวา แม่น้ำ ชั้นหิน ถ้ำ นักสำรวจน้อย และหิน 3 ชนิด) -->
+  <div class="screen" id="cover">
+    <svg class="art" viewBox="0 0 1280 720" id="coverArt"></svg>
+    <div class="ttl">AR Rock Cycle Adventure<small>ภารกิจหินแปลงร่าง</small></div>
+    <div class="acts">
+      <button class="btn go big arbtn" id="start">▶ เริ่มผจญภัย</button>
+      <div class="row" style="margin:0"><button class="btn ghost arbtn" id="how">วิธีเล่น</button><button class="btn ghost arbtn" id="facts">สาระน่ารู้</button><button class="btn sun arbtn" data-cam="1">📷 เปิดกล้อง AR</button><a class="btn ghost" href="index.html" style="text-decoration:none">🏠 หน้าแรก</a></div>
+    </div>
+  </div>
+
+  <!-- แผนที่เลือกด่าน -->
+  <div class="screen hidden" id="map">
+    <div class="hud"><div class="pill">⭐ <b id="mapSc">0</b> / 100</div><div class="pill">🗺️ แผนที่ผจญภัย — เลือกด่าน</div><div class="grp"><button class="btn round arbtn" data-mute>🔊</button><button class="btn round sun arbtn" data-cam="icon">📷</button><button class="btn round pink arbtn" id="mapBack">🏠</button></div></div>
+    <svg style="position:absolute;inset:0;z-index:5" viewBox="0 0 1280 720"><path d="M250 400C420 250 520 560 640 400S880 250 1030 400" fill="none" stroke="#fff" stroke-width="14" stroke-dasharray="4 26" stroke-linecap="round"/></svg>
+    <div class="node" style="left:125px;top:210px" data-l="0"><div class="ic" style="background:linear-gradient(160deg,#ffd9b3,#ff9e7a)">🌋</div><div class="nm">1 ภูเขาหิน 3 ชนิด</div><div class="st" id="st0"></div></div>
+    <div class="node" style="left:515px;top:250px" data-l="1"><div class="ic" style="background:linear-gradient(160deg,#e6d4ff,#b79cf0)">🕳️</div><div class="nm">2 ถ้ำหินแปลงร่าง</div><div class="st" id="st1"></div></div>
+    <div class="node" style="left:905px;top:210px" data-l="2"><div class="ic" style="background:linear-gradient(160deg,#cdeeff,#8fd0f5)">🔄</div><div class="nm">3 วงล้อวัฏจักรหิน</div><div class="st" id="st2"></div></div>
+    <div class="row" style="position:absolute;left:0;right:0;bottom:40px"><button class="btn go arbtn hidden" id="seeSum">🏆 ดูผลสรุป</button></div>
+  </div>
+
+  <!-- หน้าเล่นแต่ละด่าน -->
+  <div class="screen hidden" id="play">
+    <div class="hud">
+      <div class="grp"><div class="pill" id="sc">⭐ 0</div><div class="pill" id="hearts">❤️❤️❤️</div></div>
+      <div class="pill" id="ltitle" style="font-size:24px">ด่านที่ 1</div>
+      <div class="grp"><div class="pill" id="tm">⏱ 1:30</div><button class="btn round sun arbtn" id="hintBtn">💡</button><button class="btn round arbtn" data-mute>🔊</button><button class="btn round sun arbtn" data-cam="icon">📷</button><button class="btn round arbtn" id="pause">⏸</button><button class="btn round pink arbtn" id="toMap">🗺️</button></div>
+    </div>
+    <div id="msg" class="hidden"></div>
+    <div id="field"></div>
+    <div id="hintb" class="hidden"></div>
+  </div>
+
+  <!-- จบด่าน -->
+  <div class="screen modal hidden" id="lv"><div class="panel"><h2 id="lvT">ผ่านด่านแล้ว!</h2><div class="stars" id="lvS"></div><p id="lvP"></p><div class="row"><button class="btn go arbtn" id="lvNext">ไปต่อ</button><button class="btn ghost arbtn" id="lvAgain">เล่นด่านนี้อีกครั้ง</button></div></div></div>
+
+  <!-- สรุปผล -->
+  <div class="screen modal hidden" id="end"><div class="panel" style="padding:20px 40px"><h2 id="endMsg" style="margin:0;font-size:42px">ยอดเยี่ยมมาก นักธรณีวิทยาน้อย!</h2><div class="stars" id="endStars" style="font-size:58px"></div><div class="big" id="endSc">0 / 100</div>
+    <div class="facts"><span>ตอบถูก <b id="eOk">0</b> ข้อ</span><span>ควรทบทวน <b id="eRe">0</b> ข้อ</span><span>ดาว <b id="eSt">0</b>/9</span></div>
+    <div class="row"><button class="btn go sm arbtn" id="again">เล่นอีกครั้ง</button><button class="btn pink sm arbtn" id="toCover">กลับหน้าปก</button></div></div></div>
+
+  <div class="screen modal hidden" id="pz"><div class="panel"><h2>⏸ พักเกม</h2><div class="row"><button class="btn go arbtn" id="resume">เล่นต่อ</button><button class="btn ghost arbtn" id="pzMap">กลับหน้าเลือกด่าน</button></div></div></div>
+
+  <div class="screen modal hidden" id="howp"><div class="panel list"><h2>วิธีเล่น</h2>
+    <p>📷 เปิดกล้องก่อนเริ่มเกม (หรือเล่นด้วยเมาส์/ทัช/คีย์บอร์ดก็ได้)</p><p>✋ ใช้มือแตะหรือจับการ์ด: ชี้ค้าง ½ วินาที หรือจับจีบแล้วลากไปวาง</p><p>🪨 ด่าน 1 จำแนกหินให้ถูกชนิด</p><p>🔮 ด่าน 2 เลือกกระบวนการแปลงร่างหิน</p><p>🔄 ด่าน 3 เรียงวัฏจักรหินให้สมบูรณ์</p><p>🏆 เล่นให้ครบ 3 ด่านเพื่อพิชิตภารกิจ</p><div class="row"><button class="btn go sm arbtn" id="howOk">เข้าใจแล้ว</button></div></div></div>
+  <div class="screen modal hidden" id="factp"><div class="panel list"><h2>สาระน่ารู้</h2>
+    <p>🌋 <b>หินอัคนี</b> เกิดจากแมกมาหรือลาวาเย็นตัวและแข็งตัว</p><p>🏞️ <b>หินตะกอน</b> เกิดจากตะกอนทับถม อัดแน่น และเชื่อมประสาน</p><p>🕳️ <b>หินแปร</b> เกิดจากหินเดิมได้รับความร้อนและความดัน</p><p>🔄 หินสามารถเปลี่ยนแปลงไปเป็นหินชนิดอื่นได้ตามกระบวนการของวัฏจักรหิน</p><div class="row"><button class="btn go sm arbtn" id="factOk">ปิด</button></div></div></div>
+</div>
+<script src="ar.js"></script>
+<script>
+/* =====================================================================
+   AR Rock Cycle Adventure : ภารกิจหินแปลงร่าง — วิทยาศาสตร์ ป.6 เรื่องวัฏจักรหิน
+   โครงไฟล์: (1) ข้อมูล (2) วาดหินการ์ตูน SVG (3) ลาก/แตะการ์ด (4) ด่าน 1-2-3 (5) สรุป/ปุ่ม
+   ===================================================================== */
+AR.init();
+const $ = s => document.querySelector(s), W = 1280;
+const rnd = (a, b) => a + Math.random() * (b - a), sh = AR.shuffle;
+
+/* ---------- (1) ข้อมูล ---------- */
+const TYPE = { ig: 'หินอัคนี', se: 'หินตะกอน', me: 'หินแปร' };
+const ROCKS = [['granite', 'หินแกรนิต', 'ig'], ['basalt', 'หินบะซอลต์', 'ig'], ['pumice', 'หินพัมมิซ', 'ig'], ['sandstone', 'หินทราย', 'se'], ['limestone', 'หินปูน', 'se'], ['shale', 'หินดินดาน', 'se'], ['marble', 'หินอ่อน', 'me'], ['slate', 'หินชนวน', 'me'], ['gneiss', 'หินไนส์', 'me']];
+const HINT1 = { ig: 'หินชนิดนี้เกิดจากแมกมาหรือลาวาที่เย็นตัวและแข็งตัว', se: 'หินชนิดนี้เกิดจากตะกอนที่ทับถมและอัดแน่นเป็นชั้นๆ', me: 'หินชนิดนี้เกิดจากหินเดิมที่ได้รับความร้อนและความดัน' };
+const P = { cool: 'เย็นตัวและแข็งตัว', weather: 'ผุพังและกร่อน', press: 'ทับถมและอัดแน่น', heat: 'ความร้อนและความดัน', melt: 'หลอมละลาย' };
+/* ด่าน 2: src=ตัวตั้งต้น, p=กระบวนการที่ถูก, to=ผลลัพธ์, adv=คำแนะนำเมื่อเลือกผิด (1 บรรทัด), hint=คำใบ้ */
+const L2 = [
+  { src: 'magma', sn: 'แมกมา', p: 'cool', to: 'igneous', tn: 'หินอัคนี', adv: 'ถ้าแมกมาเย็นตัวและแข็งตัว จะเกิดเป็นหินอัคนีนะ', hint: 'แมกมาเย็นตัว จะกลายเป็นหินชนิดใดนะ?' },
+  { src: 'any', sn: 'หินทุกชนิด', p: 'weather', to: 'sediment', tn: 'ตะกอน', adv: 'ลมและน้ำทำให้หินผุพังกร่อนกลายเป็นตะกอนนะ', hint: 'ลม น้ำ และเวลา ทำให้หินแตกเป็นเศษเล็กๆ เรียกว่าอะไรนะ?' },
+  { src: 'sediment', sn: 'ตะกอน', p: 'press', to: 'sedimentary', tn: 'หินตะกอน', adv: 'ตะกอนทับถมและอัดแน่น จะกลายเป็นหินตะกอนนะ', hint: 'ตะกอนต้องทับถมและอัดแน่น จึงเกิดเป็นหินชนิดใด?' },
+  { src: 'igneous', sn: 'หินอัคนี', p: 'heat', to: 'metamorphic', tn: 'หินแปร', adv: 'ความร้อนและความดันทำให้หินอัคนีเปลี่ยนเป็นหินแปรนะ', hint: 'ความร้อนและความดันทำให้หินเดิมเปลี่ยนแปลงเป็นหินชนิดใด?' },
+  { src: 'sedimentary', sn: 'หินตะกอน', p: 'heat', to: 'metamorphic', tn: 'หินแปร', adv: 'หินตะกอนที่ได้รับความร้อนและความดัน จะกลายเป็นหินแปรนะ', hint: 'ความร้อนและความดันทำให้หินเดิมเปลี่ยนแปลงเป็นหินชนิดใด?' },
+  { src: 'metamorphic', sn: 'หินแปร', p: 'melt', to: 'magma', tn: 'แมกมา', adv: 'หินแปรที่ร้อนมากๆ จะหลอมละลายกลายเป็นแมกมานะ', hint: 'ถ้าร้อนจนหินละลายเป็นของเหลวร้อน จะได้อะไร?' },
+  { src: 'igneous', sn: 'หินอัคนี', p: 'weather', to: 'sediment', tn: 'ตะกอน', adv: 'หินอัคนีที่ผุพังและกร่อน จะกลายเป็นตะกอนนะ', hint: 'ลม น้ำ และเวลา ทำให้หินแตกเป็นเศษเล็กๆ เรียกว่าอะไรนะ?' },
+];
+/* ด่าน 3: ลำดับถูกต้อง (คู่ = ช่องหิน/สถานะ, คี่ = ช่องกระบวนการ) */
+const SEQ = ['แมกมา', P.cool, 'หินอัคนี', P.weather, 'ตะกอน', P.press, 'หินตะกอน', P.heat, 'หินแปร', P.melt, 'แมกมา'];
+const LV = [
+  { name: 'ด่านที่ 1 สำรวจหิน 3 ชนิด', limit: 90, bg: 'bg1', max: 36 },
+  { name: 'ด่านที่ 2 หินแปลงร่าง', limit: 90, bg: 'bg2', max: 35 },
+  { name: 'ด่านที่ 3 ต่อเส้นทางวัฏจักรหิน', limit: 120, bg: 'bg3', max: 29 },
+];
+
+/* ---------- (2) หินการ์ตูน (ไล่เฉดสี + ลวดลายเฉพาะชนิด + ใบหน้า) ---------- */
+let uid = 0;
+const COLS = { granite: ['#c9ccd8', '#8f93a8'], basalt: ['#7a7f92', '#434659'], pumice: ['#f0e6e6', '#cdbfc4'], sandstone: ['#f5d49a', '#d9a95c'], limestone: ['#f8efd8', '#dccaa0'], shale: ['#b3a79c', '#7f726a'], marble: ['#ffffff', '#d6daed'], slate: ['#8793b0', '#5a6682'], gneiss: ['#c5b7c6', '#85788c'], magma: ['#ffb066', '#ee4a22'], sed: ['#f0d29a', '#d4a65c'] };
+function pattern(kind) {
+  const d = (n, x0, x1, y0, y1, r0, r1, f, ex = '') => Array.from({ length: n }, () => `<circle cx="${rnd(x0, x1).toFixed(0)}" cy="${rnd(y0, y1).toFixed(0)}" r="${rnd(r0, r1).toFixed(1)}" fill="${f}" ${ex}/>`).join('');
+  const ln = (n, y0, gap, c, w, wavy) => Array.from({ length: n }, (_, i) => `<path d="M0 ${y0 + i * gap}${wavy ? `q40 ${i % 2 ? 10 : -10} 75 0t75 0` : 'h150'}" stroke="${c}" stroke-width="${w}" fill="none" opacity=".6"/>`).join('');
+  switch (kind) {
+    case 'granite': return d(34, 24, 128, 24, 100, 1.5, 3.2, '#3d4052', 'opacity=".75"') + d(22, 24, 128, 24, 100, 1.5, 3, '#fff', 'opacity=".8"');
+    case 'basalt': return d(12, 30, 125, 30, 100, 2, 4, '#262837', 'opacity=".7"') + `<path d="M40 40q40-18 80 0" stroke="#fff" stroke-width="3" fill="none" opacity=".25"/>`;
+    case 'pumice': return Array.from({ length: 16 }, () => { const x = rnd(28, 124), y = rnd(26, 98), r = rnd(3, 7); return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#a89aa2" opacity=".75"/><circle cx="${(x - 1).toFixed(0)}" cy="${(y - 1).toFixed(0)}" r="${(r - 1.4).toFixed(1)}" fill="#cfc3c8"/>`; }).join('');
+    case 'sandstone': return ln(7, 26, 12, '#b9853f', 3, true) + d(30, 24, 128, 24, 104, 1, 2, '#fff1c8', 'opacity=".8"');
+    case 'limestone': return d(8, 30, 124, 30, 100, 6, 9, 'none', 'stroke="#c4b283" stroke-width="3"') + d(10, 28, 126, 28, 102, 2, 3, '#fff', 'opacity=".8"');
+    case 'shale': return ln(9, 22, 10, '#5d5048', 2.2, false);
+    case 'marble': return `<path d="M24 40q30 20 50 0t60 24" stroke="#9aa0bf" stroke-width="3" fill="none"/><path d="M40 98q20-30 44-12t44-18" stroke="#b6bad6" stroke-width="2.5" fill="none"/><path d="M70 22q-10 30 14 40" stroke="#aeb3d0" stroke-width="2" fill="none"/>`;
+    case 'slate': return Array.from({ length: 9 }, (_, i) => `<path d="M${10 + i * 16} 20l-14 90" stroke="#3f4963" stroke-width="2.4" opacity=".55"/>`).join('');
+    case 'gneiss': return Array.from({ length: 6 }, (_, i) => `<path d="M0 ${22 + i * 14}q40 ${i % 2 ? 12 : -12} 75 0t75 0v8q-40 ${i % 2 ? 12 : -12} -75 0t-75 0z" fill="${i % 2 ? '#4b4151' : '#efe6ef'}" opacity=".55"/>`).join('');
+    case 'magma': return d(14, 30, 124, 28, 100, 3, 7, '#fff2a8', 'opacity=".8"') + `<path d="M40 100q10 14 18 0M96 102q8 14 16 0" stroke="#ffd14a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    case 'sed': return d(40, 24, 128, 24, 104, 1.6, 3.4, '#b98a44', 'opacity=".8"');
+  }
+  return '';
+}
+function rock(kind, o = {}) {
+  const id = 'rk' + uid++, c = COLS[kind] || COLS.granite, face = o.face !== false;
+  const blob = kind === 'slate' ? 'M18 40Q14 20 40 16L112 14Q138 16 136 42L132 84Q130 106 104 108L40 108Q16 106 16 84Z' : 'M18 72Q8 34 48 20Q96 4 124 36Q146 66 120 94Q92 114 46 106Q22 100 18 72Z';
+  return `<svg viewBox="0 0 150 124" ${o.w ? `width="${o.w}"` : ''}><defs><linearGradient id="g${id}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><clipPath id="c${id}"><path d="${blob}"/></clipPath></defs>
+    <ellipse cx="75" cy="114" rx="52" ry="7" fill="rgba(60,60,110,.22)"/><path d="${blob}" fill="url(#g${id})" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    <g clip-path="url(#c${id})">${pattern(kind)}<ellipse cx="46" cy="34" rx="22" ry="9" fill="#fff" opacity=".35" transform="rotate(-24 46 34)"/></g>
+    ${face ? `<g transform="translate(0 6)"><ellipse cx="55" cy="62" rx="6" ry="8" fill="#33385a"/><ellipse cx="95" cy="62" rx="6" ry="8" fill="#33385a"/><circle cx="57" cy="59" r="2.4" fill="#fff"/><circle cx="97" cy="59" r="2.4" fill="#fff"/><ellipse cx="42" cy="76" rx="7" ry="4.5" fill="#ff9fbd" opacity=".75"/><ellipse cx="108" cy="76" rx="7" ry="4.5" fill="#ff9fbd" opacity=".75"/><path d="M67 74q8 9 16 0" stroke="#33385a" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>` : ''}</svg>`;
+}
+const STATE_ART = { magma: () => rock('magma'), any: () => `<div style="display:flex;justify-content:center;align-items:flex-end">${rock('granite', { w: 105 })}${rock('sandstone', { w: 105 })}${rock('marble', { w: 105 })}</div>`, sediment: () => rock('sed'), igneous: () => rock('basalt'), sedimentary: () => rock('sandstone'), metamorphic: () => rock('marble') };
+
+/* ---------- (3) ลาก/แตะการ์ด (ใช้ pointer events ชุดเดียว: เมาส์ ทัช มือ) ---------- */
+const field = () => $('#field');
+function move(el, x, y, anim = true) { if (anim) { el.classList.add('anim'); setTimeout(() => el.classList.remove('anim'), 360); } el.style.left = x + 'px'; el.style.top = y + 'px'; }
+function draggable(el, { onTap, onDrop }) {
+  el.addEventListener('pointerdown', e => {
+    if (el.classList.contains('lock') || !playing()) return; e.preventDefault(); AR.ctx();
+    const s = AR.toStage(e), L = parseFloat(el.style.left), T = parseFloat(el.style.top), dx = s.x - L, dy = s.y - T, t0 = performance.now(); let moved = 0, last = s;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    el.classList.add('drag'); el.classList.remove('anim');
+    const mv = ev => { const p = AR.toStage(ev); moved = Math.max(moved, Math.hypot(p.x - s.x, p.y - s.y)); last = p; el.style.left = (p.x - dx) + 'px'; el.style.top = (p.y - dy) + 'px'; if (onDrop && onDrop.over) onDrop.over(p, el); };
+    const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); el.classList.remove('drag'); const p = AR.toStage(ev); if (moved < 12 && performance.now() - t0 < 600) { move(el, L, T, false); onTap && onTap(el); } else onDrop && onDrop.drop(p, el); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+const inRect = (p, el, pad = 0) => { const L = parseFloat(el.style.left), T = parseFloat(el.style.top); return p.x >= L - pad && p.x <= L + el.offsetWidth + pad && p.y >= T - pad && p.y <= T + el.offsetHeight + pad; };
+const mk = (cls, html, x, y, w, h) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; field().appendChild(e); return e; };
+
+/* ---------- สถานะรวม ---------- */
+const S = { lv: -1, best: [0, 0, 0], stars: [0, 0, 0], done: [false, false, false], ok: [0, 0, 0], re: [0, 0, 0], hearts: 3, paused: false, t: 0, timeUp: false, run: false, gained: 0, wrong: 0, key: 0 };
+const playing = () => S.run && !S.paused;
+const total = () => S.best.reduce((a, b) => a + b, 0);
+function say(txt, info, ms = 2400) { const m = $('#msg'); m.textContent = txt; m.className = info ? 'info' : ''; clearTimeout(say.t); say.t = setTimeout(() => m.classList.add('hidden'), ms); }
+function hearts() { $('#hearts').textContent = '❤️'.repeat(S.hearts) + '🤍'.repeat(3 - S.hearts); }
+function lose() { S.wrong++; if (S.hearts > 0) { S.hearts--; hearts(); if (S.hearts === 0) setTimeout(() => say('ไม่เป็นไรนะ ลองเรียนรู้ต่อให้จบภารกิจ', true, 3200), 1400); } }
+function addScore(n) { S.gained += n; $('#sc').textContent = '⭐ ' + (total() - S.best[S.lv] + S.gained); }
+
+/* ---------- (4) ด่าน ---------- */
+function openLevel(l) {
+  S.lv = l; S.hearts = 3; S.gained = 0; S.wrong = 0; S.t = LV[l].limit; S.timeUp = false; S.paused = false; S.run = true; S.firstOk = 0; S.reviewN = 0;
+  ['#map', '#cover', '#lv', '#end'].forEach(s => $(s).classList.add('hidden')); $('#play').classList.remove('hidden'); $('#bg').className = 'bg ' + LV[l].bg;
+  $('#ltitle').textContent = LV[l].name; $('#field').innerHTML = ''; $('#hintb').classList.add('hidden'); $('#msg').classList.add('hidden'); hearts(); addScore(0); drawT();
+  AR.sfx.start(); AR.music(true); [lvl1, lvl2, lvl3][l]();
+}
+/* --- ด่าน 1: ลากการ์ดหินไปวางในบ้านหินที่ถูกต้อง --- */
+function lvl1() {
+  const items = sh(ROCKS), zs = [['ig', '🌋', '#ffc9b0'], ['se', '🏞️', '#ffe6ac'], ['me', '🕳️', '#d9c6ff']], zones = {}; let i = 0, hintTxt = '';
+  zs.forEach(([k, ic, col], n) => { const z = mk('zn arbtn', `<big>${ic}</big>${TYPE[k]}`, 55 + n * 400, 455, 370, 215); z.style.background = col; z.style.fontSize = '38px'; z.dataset.k = k; zones[k] = z;
+    z.onclick = () => { if (S.card && playing()) answer(S.card, k, z); }; });
+  $('#hintBtn').onclick = () => { $('#hintb').textContent = '💡 ' + hintTxt; $('#hintb').classList.remove('hidden'); setTimeout(() => $('#hintb').classList.add('hidden'), 5000); };
+  function next() {
+    if (i >= items.length) return endLevel();
+    const [kind, name, type] = items[i]; hintTxt = HINT1[type]; $('#msg').classList.add('hidden');
+    const c = mk('rc arbtn', `<div style="width:170px">${rock(kind)}</div><div style="font-size:32px;margin-top:-6px">${name}</div>`, 545, 380, 190, 215); c.style.top = '600px'; c.dataset.type = type; c.tries = 0; S.card = c;
+    requestAnimationFrame(() => move(c, 545, 170));                                   // การ์ดลอยขึ้นมา
+    draggable(c, { onTap: () => {}, drop: null, onDrop: { over: p => Object.values(zones).forEach(z => z.classList.toggle('hot', inRect(p, z, 10))), drop: (p) => { Object.values(zones).forEach(z => z.classList.remove('hot')); const z = Object.values(zones).find(z => inRect(p, z, 10)); if (z) answer(c, z.dataset.k, z); else move(c, 545, 170); } } });
+    AR.sfx.whoosh();
+  }
+  function answer(c, k, z) {
+    if (c.dataset.done) return;
+    if (k === c.dataset.type) {
+      c.dataset.done = 1; c.classList.add('lock'); if (c.tries === 0) { S.firstOk++; addScore(4); } else S.reviewN++;
+      const r = z.getBoundingClientRect(), p = AR.toStage({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+      move(c, parseFloat(z.style.left) + 90, 485); c.style.transform = 'scale(.62)'; AR.burst(p.x, p.y, 18, 'star'); AR.sfx.ok(); z.classList.add('good'); setTimeout(() => { z.classList.remove('good'); c.remove(); i++; next(); }, 700);
+    } else { c.tries++; lose(); AR.sfx.bad(); say('ลองสังเกตอีกครั้งนะ'); z.classList.add('bad'); setTimeout(() => z.classList.remove('bad'), 600); move(c, 545, 170); }
+  }
+  next();
+}
+/* --- ด่าน 2: เลือกกระบวนการที่ทำให้หินแปลงร่าง --- */
+function lvl2() {
+  const items = sh(L2); let i = 0, cur, busy = false;
+  const cards = Object.entries(P).map(([k, t], n) => { const c = mk('rc proc arbtn', `<span style="font-size:42px">${{ cool: '❄️', weather: '🌧️', press: '⬇️', heat: '🔥', melt: '🫠' }[k]}</span><span style="font-size:27px;line-height:1.1">${t}</span>`, 40 + n * 242, 560, 226, 130); c.dataset.k = k; return c; });
+  const slot = mk('zn empty', '<big>❓</big><span style="font-size:24px">วางกระบวนการที่นี่</span>', 520, 270, 240, 170), srcBox = mk('', '', 90, 190, 340, 290), toBox = mk('', '', 850, 190, 340, 290);
+  [srcBox, toBox].forEach(b => { b.style.cssText += ';position:absolute;text-align:center;z-index:15'; });
+  const arrow = mk('', '<span style="font-size:80px;font-weight:800;color:#3a3f8f">→</span>', 770, 300, 70, 100); arrow.style.cssText += ';position:absolute;text-align:center';
+  const hintBtn = $('#hintBtn');
+  function show() {
+    cur = items[i]; window.__l2 = cur; busy = false; $('#msg').classList.add('hidden');
+    $('.eq') && $('.eq').remove(); const eq = document.createElement('div'); eq.className = 'eq'; eq.textContent = `${cur.sn}  +  ❓  →  ${cur.tn}`; field().appendChild(eq);
+    srcBox.innerHTML = `<div style="width:230px;margin:0 auto" class="bob">${STATE_ART[cur.src]()}</div><div class="rc" style="position:static;display:inline-block;padding:2px 22px;font-size:32px;border-radius:24px">${cur.sn}</div>`;
+    toBox.innerHTML = `<div style="width:230px;margin:0 auto;filter:grayscale(1) brightness(1.15) opacity(.55)">${STATE_ART[cur.to]()}</div><div class="rc" style="position:static;display:inline-block;padding:2px 22px;font-size:32px;border-radius:24px">${cur.tn}</div>`;
+    slot.innerHTML = '<big>❓</big><span style="font-size:24px">วางกระบวนการที่นี่</span>'; slot.classList.remove('good');
+    cards.forEach(c => { c.style.opacity = 1; c.style.pointerEvents = ''; c.classList.remove('lock'); move(c, parseFloat(c.dataset.x || c.style.left), 560, false); c.dataset.x = c.style.left; c.tries = 0; });
+    hintBtn.onclick = () => { $('#hintb').textContent = '💡 ' + cur.hint; $('#hintb').classList.remove('hidden'); setTimeout(() => $('#hintb').classList.add('hidden'), 5000); };
+    cur.tries = 0;
+  }
+  function choose(c) {
+    if (busy || !playing()) return; const home = c.dataset.x;
+    if (c.dataset.k === cur.p) {
+      busy = true; if (cur.tries === 0) { S.firstOk++; addScore(5); } else S.reviewN++;
+      c.classList.add('lock'); move(c, 545, 285); slot.classList.add('good'); AR.sfx.morph();
+      setTimeout(() => { srcBox.firstChild.animate([{ transform: 'scale(1) rotate(0)', filter: 'brightness(1)' }, { transform: 'scale(1.3) rotate(180deg)', filter: 'brightness(3)' }, { transform: 'scale(1) rotate(360deg)', filter: 'brightness(1)' }], { duration: 900 });
+        setTimeout(() => { srcBox.innerHTML = toBox.innerHTML.replace('grayscale(1) brightness(1.15) opacity(.55)', 'none'); toBox.firstChild.style.filter = 'none'; const r = toBox.getBoundingClientRect(), p = AR.toStage({ clientX: r.left + r.width / 2, clientY: r.top + 100 }); AR.burst(p.x, p.y, 26, 'star'); AR.sfx.ok(); AR.toast('แปลงร่างสำเร็จ!', 'ok', 1300, 500); }, 450); }, 250);
+      setTimeout(() => { i++; if (i >= items.length) endLevel(); else show(); }, 2300);
+    } else { cur.tries++; lose(); AR.sfx.bad(); say(cur.adv); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 500); move(c, parseFloat(home), 560); }
+  }
+  cards.forEach(c => { c.dataset.x = c.style.left; draggable(c, { onTap: choose, onDrop: { over: p => slot.classList.toggle('hot', inRect(p, slot, 30)), drop: (p, el) => { slot.classList.remove('hot'); if (inRect(p, slot, 30)) choose(el); else move(el, parseFloat(el.dataset.x), 560); } } }); });
+  show();
+}
+/* --- ด่าน 3: เรียงวัฏจักรหินให้สมบูรณ์ (11 ช่อง: หิน/สถานะ 6 + กระบวนการ 5) --- */
+function lvl3() {
+  const slots = SEQ.map((name, k) => { const proc = k % 2 === 1, row = k < 6 ? 0 : 1, col = k < 6 ? k : k - 6;
+    const z = mk('zn empty arbtn' + (proc ? ' proc' : ''), `<span class="n">${k + 1}</span>`, 55 + col * 200, 120 + row * 150, 180, 100); z.dataset.k = k; z.card = null; z.proc = proc; return z; });
+  const names = sh(SEQ.map((n, k) => ({ n, proc: k % 2 === 1 }))), cards = [];
+  let sel = null, checks = 0; const lockedSlots = new Set();
+  names.forEach((o, n) => { const x = 40 + (n % 6) * 205, y = n < 6 ? 440 : 560, c = mk('rc arbtn ' + (o.proc ? 'proc' : 'stg'), `<span style="font-size:${o.n.length > 12 ? 22 : 27}px;line-height:1.1;padding:0 6px">${o.n}</span>`, x, y, 190, 98); c.dataset.n = o.n; c.dataset.proc = o.proc ? 1 : 0; c.home = [x, y]; c.zone = null; cards.push(c); });
+  const info = mk('', '<span style="font-size:24px;font-weight:600;color:#4a55c0">เรียงตามลูกศร ➜ จากแมกมา ไปจนกลับมาเป็นแมกมา (ช่องส้ม = กระบวนการ)</span>', 40, 388, 1200, 40); info.style.cssText += ';position:absolute;text-align:center;z-index:15';
+  const chk = document.createElement('button'); chk.className = 'btn go arbtn'; chk.textContent = '✔ ตรวจคำตอบ'; chk.disabled = true; chk.style.cssText = 'position:absolute;left:1055px;top:272px;z-index:30;font-size:23px;width:200px;padding:6px 0;border-width:4px;line-height:1.15'; field().appendChild(chk);
+  function place(c, z) {
+    if (z.card && z.card !== c) back(z.card); if (c.zone) c.zone.card = null;
+    c.zone = z; z.card = c; move(c, parseFloat(z.style.left) + 5, parseFloat(z.style.top) + 1); c.style.width = '170px'; c.style.height = '98px'; refresh();
+  }
+  function back(c) { if (c.zone) c.zone.card = null; c.zone = null; c.style.width = '190px'; c.style.height = '98px'; move(c, c.home[0], c.home[1]); refresh(); }
+  const refresh = () => { chk.disabled = !slots.every(z => z.card); slots.forEach(z => z.classList.toggle('empty', !z.card)); };
+  cards.forEach(c => draggable(c, {
+    onTap: () => { if (c.zone) { back(c); return; } sel = sel === c ? null : c; cards.forEach(x => x.classList.toggle('sel', x === sel)); },
+    onDrop: { over: p => slots.forEach(z => z.classList.toggle('hot', inRect(p, z, 6))), drop: (p) => { slots.forEach(z => z.classList.remove('hot'));
+      const z = slots.find(z => inRect(p, z, 6) && !lockedSlots.has(+z.dataset.k)); if (!z) { if (c.zone) back(c); else move(c, c.home[0], c.home[1]); return; }
+      if (z.proc !== (c.dataset.proc === '1')) { AR.sfx.bad(); say(z.proc ? 'ช่องสีส้มใส่การ์ดกระบวนการนะ' : 'ช่องนี้ใส่ชื่อหิน/สถานะนะ'); if (c.zone) place(c, c.zone); else back(c); return; }
+      place(c, z); AR.sfx.tap(); } } }));
+  slots.forEach(z => z.onclick = () => { if (!playing() || lockedSlots.has(+z.dataset.k)) return; if (sel && z.proc === (sel.dataset.proc === '1')) { place(sel, z); sel.classList.remove('sel'); sel = null; AR.sfx.tap(); } else if (z.card) back(z.card); });
+  chk.onclick = () => {
+    if (!playing()) return; checks++; let bad = 0;
+    slots.forEach((z, k) => { if (lockedSlots.has(k)) return;
+      if (z.card && z.card.dataset.n === SEQ[k]) { lockedSlots.add(k); z.card.classList.add('lock'); z.classList.add('good'); if (checks === 1) { S.firstOk++; addScore(2); } else S.reviewN++; }
+      else { bad++; z.classList.add('bad'); setTimeout(() => { z.classList.remove('bad'); if (z.card) back(z.card); }, 1300); } });
+    if (bad === 0) { addScore(7); AR.sfx.morph(); cycleAnim(); setTimeout(endLevel, 3400); }
+    else { lose(); AR.sfx.bad(); say('ใกล้ถูกแล้ว ลองสังเกตช่องสีแดงอีกนิดนะ'); }
+    chk.disabled = true;
+  };
+  $('#hintBtn').onclick = () => { $('#hintb').textContent = '💡 ' + AR.pick(['แมกมาเย็นตัว จะกลายเป็นหินชนิดใดนะ?', 'ตะกอนต้องทับถมและอัดแน่น จึงเกิดเป็นหินชนิดใด?', 'ความร้อนและความดันทำให้หินเดิมเปลี่ยนแปลงเป็นหินชนิดใด?']); $('#hintb').classList.remove('hidden'); setTimeout(() => $('#hintb').classList.add('hidden'), 5000); };
+  function cycleAnim() {
+    const ov = document.createElement('div'); ov.className = 'screen modal'; ov.style.zIndex = 80;
+    ov.innerHTML = `<div class="panel"><h2>ภารกิจสำเร็จ! 🎉</h2><svg id="spinSvg" viewBox="-170 -150 340 300" width="340" height="300"><g id="spin"><circle r="110" fill="none" stroke="#ffd166" stroke-width="8" stroke-dasharray="14 12"/>${['🌋', '🌧️', '🏞️', '🔥', '🕳️'].map((e, n) => `<text x="${(110 * Math.sin(n * 1.2566)).toFixed(0)}" y="${(-110 * Math.cos(n * 1.2566) + 14).toFixed(0)}" font-size="46" text-anchor="middle">${e}</text>`).join('')}</g><text y="14" font-size="40" text-anchor="middle" font-weight="800" fill="#4a55c0">วัฏจักรหิน</text></svg></div>`;
+    $('#stage').appendChild(ov); AR.burst(640, 300, 36, 'paper'); setTimeout(() => ov.remove(), 3300);
+  }
+}
+function endLevel() {
+  S.run = false; AR.music(false); const l = S.lv, wrongs = S.wrong, st = wrongs === 0 ? 3 : wrongs <= 2 ? 2 : 1;
+  if (S.gained >= S.best[l]) S.best[l] = S.gained; S.stars[l] = Math.max(S.stars[l], st); S.done[l] = true; S.ok[l] = S.firstOk; S.re[l] = S.reviewN;
+  AR.sfx.level(); const p = $('#lv'); p.classList.remove('hidden'); $('#lvT').textContent = `ผ่านด่านที่ ${l + 1} แล้ว!`;
+  $('#lvS').innerHTML = [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'off'}">⭐</span>`).join(''); $('#lvP').textContent = `ได้ ${S.gained} / ${LV[l].max} คะแนน  •  ตอบผิด ${wrongs} ครั้ง`;
+  $('#lvNext').textContent = S.done.every(Boolean) ? '🏆 ดูผลสรุป' : 'กลับแผนที่'; AR.burst(640, 200, 28, 'star');
+}
+/* ตัวจับเวลา: เวลาแนะนำ ไม่ตัดเกมเมื่อหมด */
+function drawT() { const s = Math.max(0, Math.ceil(S.t)); $('#tm').textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; $('#tm').classList.toggle('red', s <= 10 && s > 0); }
+let last = 0;
+function loop(n) { const dt = Math.min(100, n - (last || n)); last = n; if (S.run && !S.paused) { S.t -= dt / 1000; drawT(); if (S.t <= 0 && !S.timeUp) { S.timeUp = true; say('หมดเวลาแล้ว ลองทำต่อให้สำเร็จนะ', true, 3500); } } requestAnimationFrame(loop); }
+
+/* ---------- (5) แผนที่ / สรุป / ปุ่ม ---------- */
+function showMap() {
+  S.run = false; AR.music(false); ['#play', '#lv', '#cover', '#end', '#pz'].forEach(s => $(s).classList.add('hidden')); $('#map').classList.remove('hidden'); $('#bg').className = 'bg bg1';
+  $('#mapSc').textContent = total(); [0, 1, 2].forEach(l => $('#st' + l).innerHTML = S.done[l] ? [1, 2, 3].map(i => `<span class="${i <= S.stars[l] ? '' : 'off'}">⭐</span>`).join('') : '<span style="font-size:26px;color:#6a6f9a">ยังไม่ผ่าน</span>');
+  $('#seeSum').classList.toggle('hidden', !S.done.every(Boolean));
+}
+function showEnd() {
+  ['#play', '#lv', '#map'].forEach(s => $(s).classList.add('hidden')); $('#end').classList.remove('hidden'); AR.sfx.end(); const sc = total();
+  $('#endMsg').textContent = sc >= 80 ? 'ยอดเยี่ยมมาก นักธรณีวิทยาน้อย!' : sc >= 50 ? 'เก่งมาก เข้าใจวัฏจักรหินมากขึ้นแล้ว!' : 'ไม่เป็นไรนะ ลองสำรวจวัฏจักรหินอีกครั้ง!';
+  const st = S.stars.reduce((a, b) => a + b, 0); $('#endStars').innerHTML = [1, 2, 3].map(i => `<span class="${sc >= [1, 50, 80][i - 1] ? '' : 'off'}">⭐</span>`).join('');
+  $('#endSc').textContent = `${sc} / 100`; $('#eOk').textContent = S.ok.reduce((a, b) => a + b, 0); $('#eRe').textContent = S.re.reduce((a, b) => a + b, 0); $('#eSt').textContent = st; AR.burst(640, 160, 30, 'paper');
+}
+function resetAll() { S.best = [0, 0, 0]; S.stars = [0, 0, 0]; S.done = [false, false, false]; S.ok = [0, 0, 0]; S.re = [0, 0, 0]; }
+$('#start').onclick = () => { AR.sfx.start(); showMap(); }; $('#mapBack').onclick = () => { $('#map').classList.add('hidden'); $('#cover').classList.remove('hidden'); };
+document.querySelectorAll('.node').forEach(n => n.onclick = () => openLevel(+n.dataset.l));
+$('#seeSum').onclick = showEnd; $('#toMap').onclick = showMap; $('#pzMap').onclick = showMap;
+$('#lvNext').onclick = () => { $('#lv').classList.add('hidden'); S.done.every(Boolean) ? showEnd() : showMap(); }; $('#lvAgain').onclick = () => { $('#lv').classList.add('hidden'); openLevel(S.lv); };
+$('#again').onclick = () => { resetAll(); showMap(); }; $('#toCover').onclick = () => { resetAll(); AR.stopCamera(); $('#end').classList.add('hidden'); $('#cover').classList.remove('hidden'); };
+$('#pause').onclick = () => { S.paused = true; $('#pz').classList.remove('hidden'); }; $('#resume').onclick = () => { S.paused = false; $('#pz').classList.add('hidden'); };
+$('#how').onclick = () => $('#howp').classList.remove('hidden'); $('#howOk').onclick = () => $('#howp').classList.add('hidden');
+$('#facts').onclick = () => $('#factp').classList.remove('hidden'); $('#factOk').onclick = () => $('#factp').classList.add('hidden');
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => AR.camToggle(b));
+document.querySelectorAll('[data-mute]').forEach(b => b.onclick = () => AR.setMuted(!AR.isMuted()));
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.run) { S.paused = !S.paused; $('#pz').classList.toggle('hidden', !S.paused); } });  // คีย์บอร์ดสำรอง: Esc = พักเกม
+
+/* ภาพหน้าปก */
+(function () {
+  const rk = (k, x, y, w) => `<g transform="translate(${x} ${y}) scale(${w / 150})">${rock(k).replace(/^<svg[^>]*>/, '').replace('</svg>', '')}</g>`;
+  $('#coverArt').innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".7" stop-color="#ffe9c9"/></linearGradient><linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#sky)"/><circle cx="1100" cy="130" r="70" fill="#fff6bf"/>
+  <ellipse cx="260" cy="150" rx="150" ry="40" fill="#fff" opacity=".8"/><ellipse cx="900" cy="230" rx="170" ry="38" fill="#fff" opacity=".7"/>
+  <path d="M60 520L330 170L600 520Z" fill="#8a6a60" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M262 250L330 170L398 250Q330 280 262 250Z" fill="url(#lava)"/><path d="M300 262q-10 90-40 150M360 262q14 80 52 140" stroke="url(#lava)" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <circle cx="330" cy="110" r="30" fill="#c7c7d4" opacity=".7"/><circle cx="372" cy="70" r="24" fill="#dcdce6" opacity=".7"/>
+  <path d="M0 520Q320 480 640 520T1280 500V720H0Z" fill="#9bd68b"/><path d="M0 590Q320 560 640 590T1280 580V720H0Z" fill="#c9a06a"/><path d="M0 640Q320 620 640 640T1280 636V720H0Z" fill="#a98159"/><path d="M0 680Q320 668 640 680T1280 676V720H0Z" fill="#8d6a49"/>
+  <path d="M700 520Q820 540 900 600T1180 620" stroke="#7fcdf5" stroke-width="40" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M900 400q50-120 150 0z" fill="#6b5a76" stroke="#fff" stroke-width="6"/><ellipse cx="975" cy="400" rx="46" ry="26" fill="#2b2238"/>
+  ${rk('granite', 70, 395, 150)}${rk('sandstone', 760, 405, 150)}${rk('marble', 1080, 360, 150)}
+  <g transform="translate(470 215)"><ellipse cx="60" cy="214" rx="64" ry="10" fill="rgba(0,0,0,.18)"/><rect x="26" y="120" width="68" height="84" rx="26" fill="#6fa8f0" stroke="#fff" stroke-width="6"/><circle cx="60" cy="90" r="52" fill="#ffd9b8" stroke="#fff" stroke-width="6"/><path d="M6 80q10-60 54-60t54 60q-54-20-108 0z" fill="#ffc533" stroke="#fff" stroke-width="6"/><rect x="42" y="14" width="36" height="14" rx="7" fill="#ffe27a"/><ellipse cx="42" cy="96" rx="7" ry="9" fill="#33385a"/><ellipse cx="78" cy="96" rx="7" ry="9" fill="#33385a"/><circle cx="44" cy="93" r="2.6" fill="#fff"/><circle cx="80" cy="93" r="2.6" fill="#fff"/><path d="M50 112q10 10 20 0" stroke="#33385a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="108" rx="8" ry="5" fill="#ff9fbd" opacity=".8"/><ellipse cx="90" cy="108" rx="8" ry="5" fill="#ff9fbd" opacity=".8"/><circle cx="130" cy="140" r="26" fill="rgba(200,235,255,.55)" stroke="#f2a43a" stroke-width="8"/><path d="M148 160l24 26" stroke="#f2a43a" stroke-width="10" stroke-linecap="round"/><path d="M94 150L118 142" stroke="#ffd9b8" stroke-width="14" stroke-linecap="round"/></g>
+  <text x="640" y="560" font-size="60" text-anchor="middle" opacity=".0">.</text>`;
+})();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>เกม AR แยกสารผสม</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ar.css">
+<style>
+/* ---------- ฉากห้องทดลองสไตล์การ์ตูน ---------- */
+.lab{background:radial-gradient(600px 380px at 20% 10%,rgba(255,255,255,.8),transparent 70%),linear-gradient(180deg,#d9ecff 0%,#e8e0ff 55%,#ffe4f1 100%)}
+.lab i{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);animation:fl 7s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-26px)}}
+#cover .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,20,70,0) 45%,rgba(30,20,70,.55))}
+#cover .ttl{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-weight:800;font-size:62px;color:#fff;text-shadow:0 5px 0 #6f7de6,0 0 24px rgba(120,100,255,.8);white-space:nowrap}
+#cover .acts{position:absolute;left:0;right:0;bottom:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#cover .btn.big{font-size:46px;padding:14px 70px}
+/* การ์ดสารผสมโฮโลแกรม */
+#card{position:absolute;left:430px;top:108px;width:420px;height:330px;border-radius:40px;background:linear-gradient(160deg,rgba(255,255,255,.78),rgba(210,235,255,.6));border:6px solid #fff;box-shadow:0 0 0 3px rgba(130,200,255,.5),0 0 44px rgba(120,210,255,.8),0 14px 30px rgba(60,60,120,.25);text-align:center;overflow:hidden}
+#card svg{display:block;width:420px;height:262px}
+#card .nm{font-weight:800;font-size:40px;color:#4a55c0;line-height:1.1}
+#card::after{content:"";position:absolute;left:-40%;top:0;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:sh 3.4s linear infinite}
+@keyframes sh{to{left:130%}}
+#ask{position:absolute;left:50%;top:448px;transform:translateX(-50%);z-index:20;white-space:nowrap}
+#exp{position:absolute;left:50%;top:452px;transform:translateX(-50%);z-index:25;font-size:27px;font-weight:600;background:rgba(255,255,255,.96);border-radius:26px;padding:6px 26px;color:#1d7a4b;border:4px solid #bff0d4;max-width:1000px;text-align:center}
+/* ลูกโป่งคำตอบ */
+.bl{position:absolute;top:500px;width:216px;height:206px;z-index:22;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px 22px;font-weight:800;font-size:26px;line-height:1.15;color:#2c3166;border-radius:50% 50% 47% 47%/56% 56% 44% 44%;
+  border:6px solid #fff;box-shadow:inset -14px -18px 28px rgba(0,0,0,.12),inset 12px 12px 22px rgba(255,255,255,.65),0 12px 26px rgba(50,50,110,.3);cursor:pointer;animation:up 2.2s cubic-bezier(.2,.8,.3,1) both,bob 3s ease-in-out 2.3s infinite}
+.bl::before{content:"";position:absolute;left:30px;top:22px;width:34px;height:20px;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-30deg)}
+.bl::after{content:"";position:absolute;left:50%;bottom:-34px;width:3px;height:36px;background:rgba(255,255,255,.85);transform:translateX(-50%)}
+.bl.dead{filter:grayscale(.85) opacity(.5);pointer-events:none}
+@keyframes up{from{transform:translateY(320px)}}
+.bl.c0{background:radial-gradient(circle at 35% 30%,#ffd9e6,#ff9fbd)}
+.bl.c1{background:radial-gradient(circle at 35% 30%,#d6f6ff,#8fd4f0)}
+.bl.c2{background:radial-gradient(circle at 35% 30%,#fff3b8,#ffd166)}
+.bl.c3{background:radial-gradient(circle at 35% 30%,#d9f7e4,#8fe0b0)}
+#end .panel{margin-top:30px}
+.big{font-size:84px;font-weight:800;color:#f08a24;line-height:1}
+.facts{display:flex;gap:30px;justify-content:center;font-size:30px;font-weight:600;margin:10px 0 6px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg lab"><i style="left:80px;top:140px;width:90px;height:90px"></i><i style="left:1090px;top:200px;width:130px;height:130px;animation-delay:-2s"></i><i style="left:980px;top:100px;width:60px;height:60px;animation-delay:-4s"></i><i style="left:180px;top:380px;width:50px;height:50px;animation-delay:-1s"></i></div>
+
+  <!-- หน้าปก -->
+  <div class="screen" id="cover">
+    <img class="art" src="https://img2.pic.in.th/AR.png" alt="" onerror="this.style.display='none';document.getElementById('fallback').style.display='block'">
+    <div id="fallback" style="display:none;position:absolute;inset:0;font-size:110px;text-align:center;padding-top:190px">🧪 🔬 🧲 ⚗️<br><span style="font-size:90px">🧒📱 🥄 ⏳</span></div>
+    <div class="shade"></div>
+    <div class="ttl">เกม AR แยกสารผสม</div>
+    <div class="acts">
+      <button class="btn go big arbtn" id="start">▶ เริ่มเล่นเกม</button>
+      <div class="row" style="margin:0"><button class="btn sun arbtn" data-cam="1" id="camBtn">📷 เปิดกล้อง AR</button><button class="btn ghost arbtn" id="how">วิธีเล่น</button><a class="btn ghost" href="index.html" style="text-decoration:none">🏠 หน้าแรก</a></div>
+      <div style="color:#fff;font-weight:600;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5)">เล่นได้ทั้งแตะหน้าจอ เมาส์ และใช้มือผ่านกล้อง (ชี้ค้าง / จับจีบ / กำมือ)</div>
+    </div>
+  </div>
+
+  <!-- หน้าเล่น -->
+  <div class="screen hidden" id="play">
+    <div class="hud">
+      <div class="pill">🧪 เกม AR แยกสารผสม</div>
+      <div class="pill" id="qn">ข้อ 1/10</div>
+      <div class="pill" id="sc">⭐ คะแนน <b>0</b></div>
+      <div class="grp"><button class="btn round arbtn" data-mute>🔊</button><button class="btn round sun arbtn" data-cam="icon" id="camIcon">📷</button><button class="btn round pink arbtn" id="home">🏠</button></div>
+    </div>
+    <div id="card"><svg id="art" viewBox="0 0 420 262"></svg><div class="nm" id="nm"></div></div>
+    <div class="pill" id="ask">เลือกวิธีแยกสารผสมที่เหมาะสม</div>
+    <div id="exp" class="hidden"></div>
+    <div id="balloons"></div>
+  </div>
+
+  <!-- หน้าสรุป -->
+  <div class="screen modal hidden" id="end">
+    <div class="panel"><h2 id="endMsg">สุดยอดนักวิทย์นักแยกสาร!</h2>
+      <div class="stars" id="endStars"></div>
+      <div class="big" id="endSc">0</div>
+      <div class="facts"><span id="endOk">ตอบถูกครั้งแรก 0 ข้อ</span><span id="endBad">ลองใหม่ 0 ครั้ง</span></div>
+      <div class="row"><button class="btn go arbtn" id="again">เล่นอีกครั้ง</button><a class="btn pink" href="index.html" style="text-decoration:none">ออกจากเกม</a></div></div>
+  </div>
+
+  <!-- วิธีเล่น -->
+  <div class="screen modal hidden" id="howp"><div class="panel" style="text-align:left"><h2 style="text-align:center">วิธีเล่น</h2>
+    <p style="margin:4px 0">1. ดูสารผสมที่ลอยอยู่กลางจอ แล้วอ่านชื่อสารผสม</p>
+    <p style="margin:4px 0">2. เลือกลูกโป่งที่เป็น “วิธีแยกสารผสม” ที่เหมาะสมที่สุด</p>
+    <p style="margin:4px 0">3. แตะลูกโป่ง หรือคลิกเมาส์ หรือใช้มือ: ชี้ค้าง ½ วินาที / จับจีบ / กำมือชก</p>
+    <p style="margin:4px 0">4. ตอบถูกได้ข้อละ 10 คะแนน ตอบผิดไม่เป็นไร ลองใหม่ได้</p>
+    <div class="row"><button class="btn go arbtn" id="howOk">เข้าใจแล้ว</button></div></div></div>
+</div>
+<script src="ar.js"></script>
+<script>
+/* =====================================================================
+   เกม AR แยกสารผสม — วิทยาศาสตร์ ป.6
+   โครงไฟล์: (1) ข้อมูลสถานการณ์ (2) วาดภาพการ์ตูน SVG (3) ตรรกะเกม (4) ปุ่ม/เหตุการณ์
+   ===================================================================== */
+AR.init();
+const $ = s => document.querySelector(s);
+
+/* ---------- (1) ข้อมูล: วิธีแยกสารผสม 7 วิธี และสถานการณ์ 11 แบบ ---------- */
+const M = { filter: 'การกรอง', sieve: 'การร่อน', settle: 'การตกตะกอนและรินออก', magnet: 'การใช้แม่เหล็กดึงดูด', evap: 'การระเหยแห้ง', pick: 'การหยิบออก', sublime: 'การระเหิด' };
+const SC = [
+  { id: 'sandwater', name: 'น้ำปนทราย', ok: ['filter', 'settle'], why: 'ทรายไม่ละลายน้ำ จึงกรอง หรือรอให้ตกตะกอนแล้วรินน้ำออกได้' },
+  { id: 'ricestone', name: 'ข้าวสารปนกรวด', ok: ['pick'], why: 'เม็ดกรวดใหญ่กว่าข้าวสารชัดเจน ใช้มือหยิบกรวดออกได้เลย' },
+  { id: 'flourstone', name: 'แป้งปนก้อนกรวด', ok: ['sieve'], why: 'ก้อนกรวดใหญ่กว่ารูตะแกรง แป้งผงละเอียดร่วงผ่านรูได้' },
+  { id: 'ironsand', name: 'ผงเหล็กปนทราย', ok: ['magnet'], why: 'เหล็กถูกแม่เหล็กดึงดูด แต่ทรายไม่ถูกดึงดูด' },
+  { id: 'saltwater', name: 'เกลือละลายในน้ำ', ok: ['evap'], why: 'ให้ความร้อนจนน้ำระเหยไป จะเหลือเกลือแห้งอยู่' },
+  { id: 'beansand', name: 'เมล็ดถั่วปนทราย', ok: ['sieve'], why: 'เมล็ดถั่วใหญ่กว่าเม็ดทราย ร่อนด้วยตะแกรงให้ทรายร่วงลงไป' },
+  { id: 'mud', name: 'น้ำโคลน', ok: ['settle', 'filter'], why: 'ตะกอนโคลนหนักจึงจมลง รินน้ำใสออก หรือกรองก็ได้' },
+  { id: 'tea', name: 'ใบชาในน้ำชา', ok: ['filter'], why: 'ใช้ที่กรองชา ให้น้ำชาผ่านไป ส่วนใบชาถูกกั้นไว้' },
+  { id: 'leaf', name: 'เศษใบไม้ปนน้ำ', ok: ['filter', 'pick'], why: 'เศษใบไม้ชิ้นใหญ่ ใช้ตะแกรงกรอง หรือใช้มือหยิบออกได้' },
+  { id: 'stonesand', name: 'ก้อนหินปนทรายละเอียด', ok: ['sieve'], why: 'ก้อนหินใหญ่กว่ารูตะแกรง ทรายละเอียดร่อนผ่านรูลงไปได้' },
+  { id: 'camphor', name: 'การบูรปนทราย', ok: ['sublime'], why: 'การบูรระเหิดเป็นไอเมื่อได้รับความร้อน แต่ทรายไม่ระเหิด' },
+];
+
+/* ---------- (2) ภาพการ์ตูนแบบ 3D Chibi (SVG ไล่เฉด + หน้าตาน่ารัก) ---------- */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const dots = (n, x0, x1, y0, y1, r0, r1, fill, extra = '') => Array.from({ length: n }, () => `<circle cx="${rnd(x0, x1).toFixed(0)}" cy="${rnd(y0, y1).toFixed(0)}" r="${rnd(r0, r1).toFixed(1)}" fill="${fill}" ${extra}/>`).join('');
+const ell = (n, x0, x1, y0, y1, rx, ry, fill) => Array.from({ length: n }, () => `<ellipse cx="${rnd(x0, x1).toFixed(0)}" cy="${rnd(y0, y1).toFixed(0)}" rx="${rx}" ry="${ry}" fill="${fill}" transform="rotate(${rnd(0, 180).toFixed(0)} ${rnd(x0, x1).toFixed(0)} ${rnd(y0, y1).toFixed(0)})"/>`).join('');
+const face = (x, y) => `<g><ellipse cx="${x - 22}" cy="${y}" rx="8" ry="10" fill="#33385a"/><ellipse cx="${x + 22}" cy="${y}" rx="8" ry="10" fill="#33385a"/><circle cx="${x - 19}" cy="${y - 4}" r="3" fill="#fff"/><circle cx="${x + 25}" cy="${y - 4}" r="3" fill="#fff"/><ellipse cx="${x - 40}" cy="${y + 14}" rx="9" ry="6" fill="#ff9fbd" opacity=".7"/><ellipse cx="${x + 40}" cy="${y + 14}" rx="9" ry="6" fill="#ff9fbd" opacity=".7"/><path d="M${x - 9} ${y + 12}q9 10 18 0" stroke="#33385a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+const DEFS = `<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#dff1ff" stop-opacity=".55"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".8"/></linearGradient></defs>`;
+/* บีกเกอร์แก้ว: liq = สีของเหลว, inner = ของที่อยู่ข้างใน */
+const beaker = (liq, inner, op = .9) => `<path d="M110 36h200v14l-8 4v150q0 28-28 28H146q-28 0-28-28V54l-8-4z" fill="url(#gl)" stroke="#fff" stroke-width="7"/><path d="M120 92h180v108q0 26-26 26H146q-26 0-26-26z" fill="${liq}" opacity="${op}"/>${inner}<path d="M110 36h200" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M128 70v110" stroke="#fff" stroke-width="8" opacity=".75" stroke-linecap="round"/>${face(210, 150)}`;
+const bowl = inner => `<ellipse cx="210" cy="226" rx="150" ry="22" fill="rgba(60,60,110,.18)"/><path d="M60 120h300q-6 98-150 110Q66 218 60 120z" fill="#ffe0b8" stroke="#fff" stroke-width="7"/><path d="M60 120h300" stroke="#fff" stroke-width="10" stroke-linecap="round"/>${inner}${face(210, 185)}`;
+const ART = {
+  sandwater: () => beaker('#a8dcff', `<path d="M120 200h180v0q0 26-26 26H146q-26 0-26-26z" fill="#e8c27a"/><path d="M120 196q45-16 90 0t90 0v14H120z" fill="#e8c27a"/>${dots(10, 130, 290, 120, 190, 2, 4, '#d2a55a')}`),
+  mud: () => beaker('#a9794c', dots(14, 130, 290, 100, 215, 3, 6, '#7d5130')),
+  saltwater: () => beaker('#bde6ff', dots(14, 132, 288, 100, 215, 2, 4.5, '#fff') + `<text x="150" y="120" font-size="28">✨</text><text x="262" y="110" font-size="24">✨</text>`),
+  ricestone: () => bowl(ell(40, 100, 320, 130, 175, 9, 4, '#fffdf4') + dots(9, 100, 320, 128, 170, 11, 17, '#8f949f', 'stroke="#fff" stroke-width="3"')),
+  flourstone: () => bowl(`<path d="M80 150q130-72 260 0v10H80z" fill="#fffaf0"/>` + dots(8, 100, 320, 140, 175, 12, 18, '#8f949f', 'stroke="#fff" stroke-width="3"')),
+  ironsand: () => bowl(`<path d="M80 150q130-60 260 0v12H80z" fill="#f0cf8c"/>` + dots(36, 105, 315, 135, 170, 2, 3.4, '#3c4052')),
+  beansand: () => bowl(`<path d="M80 150q130-50 260 0v12H80z" fill="#f0cf8c"/>` + ell(11, 110, 310, 130, 168, 12, 8, '#a8693a')),
+  tea: () => `<ellipse cx="210" cy="232" rx="125" ry="20" fill="rgba(60,60,110,.18)"/><path d="M92 98h236q-4 100-118 118Q96 198 92 98z" fill="#fff" stroke="#e3dcf3" stroke-width="7"/><path d="M328 112q52 2 46 38t-62 42" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><ellipse cx="210" cy="100" rx="116" ry="14" fill="#d98a3a"/>${dots(13, 120, 300, 98, 106, 3, 6, '#3d6b36')}${face(210, 160)}`,
+  leaf: () => beaker('#bfe8ff', ell(9, 130, 290, 110, 200, 20, 9, '#58b368') + `<ellipse cx="170" cy="104" rx="22" ry="9" fill="#3f9a56"/>`),
+  stonesand: () => bowl(`<path d="M80 152q130-40 260 0v12H80z" fill="#f0cf8c"/>` + dots(7, 105, 315, 128, 160, 14, 21, '#8a8fa0', 'stroke="#fff" stroke-width="3"')),
+  camphor: () => bowl(`<path d="M80 152q130-44 260 0v12H80z" fill="#f0cf8c"/>` + Array.from({ length: 5 }, () => `<rect x="${rnd(110, 290).toFixed(0)}" y="${rnd(128, 156).toFixed(0)}" width="30" height="26" rx="8" fill="#fff" stroke="#d4eaff" stroke-width="3" opacity=".95" transform="rotate(${rnd(-20, 20).toFixed(0)} 200 150)"/>`).join('')),
+};
+
+/* ---------- (3) ตรรกะเกม ---------- */
+const TOTAL = 10;
+let order, idx, score, firstOk, retries, lock, cur;
+function startGame() {
+  order = AR.shuffle(SC).slice(0, TOTAL); idx = 0; score = 0; firstOk = 0; retries = 0;
+  $('#cover').classList.add('hidden'); $('#end').classList.add('hidden'); $('#play').classList.remove('hidden');
+  AR.sfx.start(); AR.music(true); showQ();
+}
+function showQ() {
+  cur = order[idx]; lock = false; cur.tried = false;
+  $('#qn').textContent = `ข้อ ${idx + 1}/${TOTAL}`; $('#sc').innerHTML = `⭐ คะแนน <b>${score}</b>`;
+  $('#art').innerHTML = DEFS + ART[cur.id](); $('#nm').textContent = cur.name; $('#exp').classList.add('hidden'); $('#ask').classList.remove('hidden');
+  const right = AR.pick(cur.ok), wrong = AR.shuffle(Object.keys(M).filter(k => !cur.ok.includes(k))).slice(0, 3);
+  const opts = AR.shuffle([right, ...wrong]), xs = [215, 495, 785, 1065], box = $('#balloons'); box.innerHTML = '';
+  opts.forEach((k, i) => {
+    const b = document.createElement('div'); b.className = 'bl c' + i; b.dataset.punch = '1'; b.dataset.k = k; b.textContent = M[k];
+    b.style.left = (xs[i] - 108) + 'px'; b.style.animationDelay = (i * .18) + 's,' + (2.3 + i * .18) + 's'; box.appendChild(b);
+  });
+  AR.sfx.whoosh();
+}
+$('#balloons').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.bl'); if (!b || lock || b.classList.contains('dead')) return;
+  if (cur.ok.includes(b.dataset.k)) correct(b); else wrong(b);
+});
+function correct(b) {
+  lock = true; const r = b.getBoundingClientRect(), p = AR.toStage({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+  if (!cur.tried) { score += 10; firstOk++; }
+  $('#sc').innerHTML = `⭐ คะแนน <b>${score}</b>`;
+  b.style.transition = 'transform .25s,opacity .25s'; b.style.transform = 'scale(1.5)'; b.style.opacity = '0';
+  AR.burst(p.x, p.y, 22, 'star'); AR.burst(p.x, p.y, 16, 'paper'); AR.sfx.pop(); setTimeout(AR.sfx.ok, 120);
+  AR.toast('✅ ถูกต้อง เก่งมาก!', 'ok', 1500, 330);
+  $('#ask').classList.add('hidden'); const ex = $('#exp'); ex.textContent = '💡 ' + cur.why; ex.classList.remove('hidden');
+  setTimeout(() => { idx++; if (idx >= TOTAL) finish(); else showQ(); }, 2300);
+}
+function wrong(b) {
+  cur.tried = true; retries++; b.classList.add('dead', 'shake'); AR.sfx.bad();
+  AR.toast(AR.pick(['ลองคิดจากสมบัติของสารอีกครั้งนะ', 'ยังไม่ถูก ลองใหม่อีกครั้ง']), 'bad', 1600, 330);
+}
+function finish() {
+  AR.music(false); AR.sfx.end(); $('#play').classList.add('hidden'); $('#end').classList.remove('hidden');
+  $('#endSc').textContent = score + ' / 100 คะแนน'; $('#endOk').textContent = `ตอบถูกตั้งแต่ครั้งแรก ${firstOk} ข้อ`; $('#endBad').textContent = `ลองใหม่ ${retries} ครั้ง`;
+  const st = score >= 80 ? 3 : score >= 50 ? 2 : 1; $('#endStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'off'}">⭐</span>`).join('');
+  AR.burst(640, 200, 30, 'paper');
+}
+
+/* ---------- (4) ปุ่มและเหตุการณ์ ---------- */
+$('#start').onclick = startGame; $('#again').onclick = startGame;
+$('#how').onclick = () => $('#howp').classList.remove('hidden'); $('#howOk').onclick = () => $('#howp').classList.add('hidden');
+$('#home').onclick = () => { AR.music(false); AR.stopCamera(); $('#play').classList.add('hidden'); $('#cover').classList.remove('hidden'); };
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => AR.camToggle(b));
+document.querySelectorAll('[data-mute]').forEach(b => b.onclick = () => AR.setMuted(!AR.isMuted()));
+</script>
+</body>
+</html>

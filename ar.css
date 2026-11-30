@@ -1,0 +1,65 @@
+/* ar.css — สไตล์กลางของเกมวิทยาศาสตร์ AR (ฉาก 16:9 พิกัด 1280×720) */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1a33;font-family:'Kanit','Prompt','Sarabun','Sukhumvit Set',Thonburi,sans-serif;color:#33385a}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:#dfe9ff;isolation:isolate}
+#cam{position:absolute;inset:0;width:1280px;height:720px;object-fit:cover;transform:scaleX(-1);display:none;z-index:0}
+#stage.camon #cam{display:block}
+#skel{position:absolute;inset:0;z-index:60;pointer-events:none}
+.bg{position:absolute;inset:0;z-index:0}
+#stage.camon .bg{opacity:.28}                       /* เปิดกล้อง: ฉากการ์ตูนโปร่งแสงทับภาพกล้อง */
+.screen{position:absolute;inset:0;z-index:10}
+.screen.modal{z-index:90;background:rgba(40,36,80,.55);display:flex;align-items:center;justify-content:center}
+.hidden{display:none!important}
+
+/* ปุ่ม / แผง */
+.btn{font:inherit;font-weight:800;font-size:30px;border:5px solid #fff;border-radius:34px;padding:12px 38px;color:#fff;background:linear-gradient(180deg,#8f9bff,#6f7de6);box-shadow:0 8px 0 rgba(60,60,130,.35),0 12px 24px rgba(40,40,100,.25);cursor:pointer;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(60,60,130,.35)}
+.btn.go{background:linear-gradient(180deg,#7fe0a8,#4cc98a)}
+.btn.pink{background:linear-gradient(180deg,#ff9fbd,#f26f9a)}
+.btn.sun{background:linear-gradient(180deg,#ffd76a,#ffb73d);color:#6a4300;text-shadow:none}
+.btn.ghost{background:#fff;color:#5560c8;border-color:#c9cffa;text-shadow:none}
+.btn.sm{font-size:22px;padding:6px 22px;border-width:4px;border-radius:26px}
+.btn.round{width:62px;height:62px;padding:0;font-size:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.panel{background:rgba(255,255,255,.96);border:6px solid #fff;border-radius:44px;box-shadow:0 16px 50px rgba(40,40,100,.35);padding:30px 44px;text-align:center;max-width:980px}
+.panel h2{margin:0 0 8px;font-size:44px;font-weight:800;color:#4a55c0}
+.panel p{margin:6px 0 16px;font-size:26px;line-height:1.45}
+.row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.spin{width:70px;height:70px;border-radius:50%;border:10px solid #d8dcff;border-top-color:#7a86f0;margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* HUD ด้านบน */
+.hud{position:absolute;left:0;right:0;top:0;height:74px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:12px}
+.pill{background:rgba(255,255,255,.93);border:4px solid #fff;border-radius:99px;padding:2px 22px;font-weight:800;font-size:27px;color:#4a55c0;box-shadow:0 4px 0 rgba(70,70,140,.2);white-space:nowrap;line-height:1.45}
+.pill.red{color:#e03a4e;animation:pls .7s infinite alternate}
+@keyframes pls{to{transform:scale(1.08)}}
+.pill b{color:#f08a24}
+.timebar{position:absolute;left:18px;right:18px;top:78px;height:14px;border-radius:9px;background:rgba(255,255,255,.55);z-index:30;overflow:hidden;border:2px solid #fff}
+.timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7fe0a8,#ffd76a);border-radius:9px;transform-origin:left}
+.timebar.low i{background:linear-gradient(90deg,#ff8fa3,#f2546e)}
+.hud .grp{display:flex;gap:10px;align-items:center}
+
+/* เคอร์เซอร์มือ */
+#hcur{position:absolute;left:0;top:0;width:80px;height:80px;z-index:200;pointer-events:none;display:none;will-change:transform}
+#hcur.on{display:block}
+#hcur svg{width:80px;height:80px;overflow:visible}
+#hcur .g{fill:rgba(255,255,255,.28);stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 8px #8fe3ff)}
+#hcur .p{fill:none;stroke:#ffd166;stroke-width:8;stroke-linecap:round;stroke-dasharray:189;stroke-dashoffset:189;transform:rotate(-90deg);transform-origin:40px 40px}
+#hcur .d{fill:#ff6b9a}
+#hcur.prs .g{fill:rgba(255,120,170,.5);stroke:#ff6b9a}
+
+/* เอฟเฟกต์ */
+.bit{position:absolute;z-index:150;pointer-events:none;will-change:transform}
+.toast{position:absolute;left:50%;z-index:160;pointer-events:none;font-weight:800;font-size:56px;white-space:nowrap;padding:8px 34px;border-radius:44px;background:rgba(255,255,255,.95);border:6px solid #fff;box-shadow:0 10px 30px rgba(40,40,100,.3)}
+.toast.ok{color:#1fa65b;text-shadow:0 0 18px #fff6b0}
+.toast.bad{color:#e03a4e}
+.toast.info{color:#4a55c0;font-size:40px}
+.shake{animation:shk .45s}
+@keyframes shk{20%{transform:translateX(-14px) rotate(-3deg)}40%{transform:translateX(14px) rotate(3deg)}60%{transform:translateX(-10px)}80%{transform:translateX(8px)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.sticker{border:6px solid #fff;box-shadow:0 8px 20px rgba(60,60,120,.3),0 0 0 2px rgba(120,120,180,.15)}
+.stars{font-size:70px;letter-spacing:8px;filter:drop-shadow(0 4px 0 rgba(180,130,0,.4))}
+.stars .off{filter:grayscale(1) opacity(.35)}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:40;background:rgba(255,255,255,.9);border-radius:22px;padding:2px 22px;font-size:22px;font-weight:600;color:#4a55c0}
+html,body{position:fixed;inset:0;width:100%}

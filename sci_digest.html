@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Quiz AR : ผจญภัยระบบย่อยอาหาร</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ar.css">
+<style>
+.lab{background:radial-gradient(520px 340px at 85% 8%,rgba(255,255,255,.85),transparent 70%),linear-gradient(180deg,#ffe9ef 0%,#ffeede 45%,#e8f6e6 100%)}
+.lab i{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);animation:fl 7s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translateY(-24px)}}
+#cover .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,30,60,0) 40%,rgba(60,30,60,.6))}
+#cover .ttl{position:absolute;left:50%;top:20px;transform:translateX(-50%);text-align:center;font-weight:800;font-size:58px;color:#fff;text-shadow:0 5px 0 #ef6f98,0 0 22px rgba(255,120,170,.8);white-space:nowrap;line-height:1.1}
+#cover .ttl small{display:block;font-size:30px;text-shadow:0 3px 0 #ef6f98}
+#cover .acts{position:absolute;left:0;right:0;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#cover .btn.big{font-size:44px;padding:12px 66px}
+.chip{font:inherit;font-weight:800;font-size:22px;border:4px solid #fff;border-radius:99px;padding:2px 20px;background:rgba(255,255,255,.55);color:#5560c8;cursor:pointer}
+.chip.on{background:#ffd76a;color:#6a4300}
+/* กรอบคำถาม */
+#qbox{position:absolute;left:150px;right:150px;top:100px;min-height:112px;z-index:25;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:38px;line-height:1.2;color:#3a3f8f;padding:10px 28px;background:rgba(255,255,255,.93);border:6px solid #fff;border-radius:40px;box-shadow:0 8px 24px rgba(70,70,140,.25)}
+#wait{position:absolute;left:50%;top:222px;transform:translateX(-50%);z-index:26;font-size:22px;font-weight:600;color:#fff;background:rgba(240,111,154,.92);border-radius:20px;padding:0 20px;white-space:nowrap}
+/* ก้อนเมฆคำตอบ */
+.cl{position:absolute;left:0;top:0;width:340px;height:200px;z-index:22;cursor:pointer;will-change:transform}
+.cl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 12px rgba(60,60,120,.3))}
+.cl .tx{position:absolute;left:48px;right:48px;top:46px;bottom:34px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:30px;line-height:1.12;color:#2c3166;pointer-events:none}
+.cl.ok svg{filter:drop-shadow(0 0 26px #fff59a) drop-shadow(0 0 14px #5fd48f) hue-rotate(0deg)}
+.cl.ok .f{fill:#8fe0a8}
+.cl.no .f{fill:#ff8f9e}
+.cl.no{animation:shkc .45s}
+@keyframes shkc{20%{translate:-14px 0;rotate:-3deg}40%{translate:14px 0;rotate:3deg}60%{translate:-10px 0}80%{translate:8px 0}}
+.cl.ok{animation:pulse .5s}
+@keyframes pulse{50%{scale:1.15}}
+.cl.gone{opacity:.0;transition:opacity .4s}
+/* สรุป / เฉลย */
+.facts{display:grid;grid-template-columns:repeat(4,auto);gap:10px 28px;justify-content:center;font-size:25px;font-weight:600;margin:6px 0 8px}
+.facts b{color:#f08a24;font-size:30px}
+.big{font-size:80px;font-weight:800;color:#f08a24;line-height:1.05}
+#rv .panel{width:900px}
+#rv .q{font-size:34px;font-weight:800;color:#3a3f8f;margin:6px 0}
+#rv .a{font-size:32px;font-weight:800;color:#1d9c5a;background:#e4f9ec;border-radius:24px;padding:4px 18px;display:inline-block;margin:6px 0}
+#rv .e{font-size:26px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg lab"><i style="left:70px;top:150px;width:90px;height:90px"></i><i style="left:1100px;top:240px;width:130px;height:130px;animation-delay:-2s"></i><i style="left:60px;top:520px;width:70px;height:70px;animation-delay:-4s"></i></div>
+
+  <!-- หน้าปก -->
+  <div class="screen" id="cover">
+    <img class="art" src="https://img2.pic.in.th/ARa54ceb9114b88074.png" alt="" onerror="this.style.display='none';document.getElementById('fb').style.display='block'">
+    <div id="fb" style="display:none;position:absolute;inset:0;font-size:100px;text-align:center;padding-top:200px">👄 🍽️ 🫁 🫀<br><span style="font-size:90px">🧒☁️ 🧒☁️ 🥛 🍎</span></div>
+    <div class="shade"></div>
+    <div class="ttl">Quiz AR : ผจญภัยระบบย่อยอาหาร<small>วิทยาศาสตร์ ป.6</small></div>
+    <div class="acts">
+      <button class="btn go big arbtn" id="start">▶ เริ่มเล่นเกม</button>
+      <div class="row" style="margin:0"><button class="btn ghost arbtn" id="how">วิธีเล่น</button><button class="btn sun arbtn" data-cam="1">📷 เปิดกล้อง AR</button><a class="btn ghost" href="index.html" style="text-decoration:none">🏠 หน้าแรก</a></div>
+      <div class="row" style="margin:0;align-items:center"><span style="color:#fff;font-weight:600;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5)">เวลาเล่น:</span><button class="chip arbtn on" data-t="60">60 วินาที</button><button class="chip arbtn" data-t="90">90 วินาที</button><button class="chip arbtn" data-t="120">120 วินาที</button></div>
+      <div style="color:#fff;font-weight:600;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.5)">เล่นได้ทั้งมือ เมาส์ และหน้าจอสัมผัส</div>
+    </div>
+  </div>
+
+  <!-- หน้าเล่น -->
+  <div class="screen hidden" id="play">
+    <div class="hud">
+      <div class="pill" style="font-size:22px">Quiz AR : ผจญภัยระบบย่อยอาหาร</div>
+      <div class="pill" id="qn" style="font-size:24px">ข้อ 1 / 15</div>
+      <div class="pill" id="sc" style="font-size:24px">⭐ <b>0</b></div>
+      <div class="pill" id="tm" style="font-size:24px">⏱ 60</div>
+      <div class="grp"><button class="btn round arbtn" data-mute>🔊</button><button class="btn round sun arbtn" data-cam="icon">📷</button><button class="btn round arbtn" id="pause">⏸</button><button class="btn round pink arbtn" id="home">🏠</button></div>
+    </div>
+    <div class="timebar" id="tb"><i></i></div>
+    <div id="qbox"></div>
+    <div id="wait">อ่านคำถามและตัวเลือกให้ครบก่อนนะ</div>
+    <div id="clouds"></div>
+  </div>
+
+  <!-- หน้าสรุปผล -->
+  <div class="screen modal hidden" id="end">
+    <div class="panel" style="padding:20px 40px"><h2 id="endMsg" style="font-size:40px;margin:0">ยอดเยี่ยม!</h2>
+      <div class="stars" id="endStars" style="font-size:56px"></div>
+      <div class="big" id="endSc">0 / 150 คะแนน</div>
+      <div class="facts"><span>ตอบถูก <b id="eOk">0</b> ข้อ</span><span>ตอบผิด <b id="eBad">0</b> ครั้ง</span><span>ทำสำเร็จ <b id="eDone">0</b>/15 ข้อ</span><span>ใช้เวลา <b id="eTime">0</b> วิ</span></div>
+      <div class="row" style="margin-top:4px"><button class="btn go sm arbtn" id="again">เล่นอีกครั้ง</button><button class="btn sun sm arbtn" id="review">ดูเฉลย</button><button class="btn pink sm arbtn" id="toHome">กลับหน้าหลัก</button><button class="btn round sm arbtn" data-mute style="width:50px;height:50px;font-size:24px">🔊</button></div></div>
+  </div>
+
+  <!-- เฉลย -->
+  <div class="screen modal hidden" id="rv"><div class="panel">
+    <div class="pill" id="rvn" style="display:inline-block;font-size:24px">ข้อ 1 / 15</div><div class="q" id="rvq"></div><div class="a" id="rva"></div><div class="e" id="rve"></div>
+    <div class="row"><button class="btn sm arbtn" id="rvPrev">◀ ก่อนหน้า</button><button class="btn sm arbtn" id="rvNext">ถัดไป ▶</button><button class="btn go sm arbtn" id="rvBack">กลับหน้าสรุปผล</button></div></div></div>
+
+  <!-- หยุดเกม -->
+  <div class="screen modal hidden" id="pz"><div class="panel"><h2>⏸ หยุดเกมชั่วคราว</h2><div class="row"><button class="btn go arbtn" id="resume">เล่นต่อ</button><button class="btn pink arbtn" id="pzHome">กลับหน้าหลัก</button></div></div></div>
+
+  <!-- วิธีเล่น -->
+  <div class="screen modal hidden" id="howp"><div class="panel" style="text-align:left"><h2 style="text-align:center">วิธีเล่น</h2>
+    <p style="margin:2px 0;font-size:24px">1. กดปุ่ม “เปิดกล้อง” แล้วอนุญาตให้เว็บไซต์ใช้กล้อง (หรือเล่นด้วยเมาส์/แตะหน้าจอก็ได้)</p>
+    <p style="margin:2px 0;font-size:24px">2. ยืนหรือวางมือให้อยู่ในกรอบกล้อง</p>
+    <p style="margin:2px 0;font-size:24px">3. อ่านคำถามและตัวเลือกทั้ง 4 ตัวเลือกให้ครบ</p>
+    <p style="margin:2px 0;font-size:24px">4. ใช้มือชกก้อนเมฆคำตอบที่ถูกต้อง (กำมือแล้วเคลื่อนไปชน) หรือชี้ค้าง ½ วินาที</p>
+    <p style="margin:2px 0;font-size:24px">5. ใช้เมาส์คลิก หรือแตะหน้าจอแทนได้</p>
+    <p style="margin:2px 0;font-size:24px">6. ตอบให้ครบ 15 ข้อภายในเวลาที่กำหนด ตอบถูกได้ข้อละ 10 คะแนน</p>
+    <div class="row"><button class="btn go sm arbtn" id="howOk">เข้าใจแล้ว</button></div></div></div>
+</div>
+<script src="ar.js"></script>
+<script>
+/* =====================================================================
+   Quiz AR : ผจญภัยระบบย่อยอาหาร — วิทยาศาสตร์ ป.6
+   โครงไฟล์: (1) ชุดคำถาม+เฉลย (2) ก้อนเมฆ (3) ตรรกะเกม/เวลา (4) สรุปผล/เฉลย (5) ปุ่ม
+   ===================================================================== */
+AR.init();
+const $ = s => document.querySelector(s);
+
+/* ---------- (1) คำถาม 15 ข้อ: a = คำตอบที่ถูกต้อง (ตัวแรกของ c) ---------- */
+const QS = [
+  { q: 'อวัยวะใดเป็นจุดเริ่มต้นของระบบย่อยอาหาร', c: ['ปาก', 'กระเพาะอาหาร', 'ลำไส้เล็ก', 'ลำไส้ใหญ่'], e: 'อาหารเข้าทางปาก และเริ่มถูกย่อยตั้งแต่ในปาก' },
+  { q: 'ฟันมีหน้าที่สำคัญอย่างไรในการย่อยอาหาร', c: ['บดและเคี้ยวอาหารให้เล็กลง', 'ดูดซึมสารอาหาร', 'สร้างน้ำดี', 'ลำเลียงอาหารเข้าสู่เลือด'], e: 'ฟันบดเคี้ยวให้ชิ้นเล็กลง เรียกว่าการย่อยเชิงกล' },
+  { q: 'น้ำลายช่วยย่อยอาหารประเภทใดเป็นอันดับแรก', c: ['แป้ง', 'โปรตีน', 'ไขมัน', 'วิตามิน'], e: 'น้ำลายมีเอนไซม์ที่ช่วยย่อยแป้ง' },
+  { q: 'อาหารเดินทางจากปากไปยังกระเพาะอาหารผ่านอวัยวะใด', c: ['หลอดอาหาร', 'ลำไส้ใหญ่', 'ตับ', 'ตับอ่อน'], e: 'หลอดอาหารเป็นท่อต่อจากปากไปถึงกระเพาะอาหาร' },
+  { q: 'การบีบตัวของหลอดอาหารเพื่อดันอาหารเรียกว่าอะไร', c: ['เพอริสตัลซิส', 'การดูดซึม', 'การหายใจ', 'การกรอง'], e: 'กล้ามเนื้อบีบและคลายเป็นลูกคลื่น ดันอาหารให้เคลื่อนที่' },
+  { q: 'อวัยวะใดทำหน้าที่คลุกเคล้าอาหารกับกรดและน้ำย่อย', c: ['กระเพาะอาหาร', 'ปาก', 'ลำไส้ใหญ่', 'ทวารหนัก'], e: 'กระเพาะอาหารบีบตัวคลุกเคล้าอาหารกับกรดและน้ำย่อย' },
+  { q: 'กระเพาะอาหารย่อยสารอาหารประเภทใดเป็นหลัก', c: ['โปรตีน', 'แร่ธาตุ', 'วิตามิน', 'น้ำ'], e: 'น้ำย่อยในกระเพาะอาหารย่อยโปรตีนเป็นหลัก' },
+  { q: 'อวัยวะใดสร้างน้ำดีเพื่อช่วยย่อยไขมัน', c: ['ตับ', 'ไต', 'หัวใจ', 'ปอด'], e: 'ตับสร้างน้ำดี ช่วยให้ไขมันแตกเป็นก้อนเล็กๆ' },
+  { q: 'น้ำดีถูกเก็บสะสมไว้ที่อวัยวะใด', c: ['ถุงน้ำดี', 'กระเพาะอาหาร', 'ตับอ่อน', 'ลำไส้ใหญ่'], e: 'ถุงน้ำดีเก็บน้ำดีไว้ แล้วส่งไปลำไส้เล็กเมื่อมีอาหาร' },
+  { q: 'ตับอ่อนมีหน้าที่เกี่ยวข้องกับระบบย่อยอาหารอย่างไร', c: ['สร้างน้ำย่อยส่งไปยังลำไส้เล็ก', 'บดอาหารให้ละเอียด', 'เก็บกากอาหาร', 'ดูดน้ำกลับเข้าสู่ร่างกาย'], e: 'ตับอ่อนสร้างน้ำย่อยหลายชนิดส่งไปยังลำไส้เล็ก' },
+  { q: 'การย่อยอาหารส่วนใหญ่เกิดขึ้นที่อวัยวะใด', c: ['ลำไส้เล็ก', 'หลอดอาหาร', 'ลำไส้ใหญ่', 'ทวารหนัก'], e: 'ลำไส้เล็กเป็นที่ย่อยส่วนใหญ่และดูดซึมสารอาหาร' },
+  { q: 'วิลลัสที่ผนังลำไส้เล็กมีหน้าที่อะไร', c: ['เพิ่มพื้นที่ในการดูดซึมสารอาหาร', 'สร้างน้ำลาย', 'เก็บกากอาหาร', 'บดอาหาร'], e: 'วิลลัสเป็นขนเล็กๆ ช่วยเพิ่มพื้นที่ผิวดูดซึมสารอาหาร' },
+  { q: 'ลำไส้ใหญ่มีหน้าที่สำคัญอย่างไร', c: ['ดูดซึมน้ำและเกลือแร่บางส่วน', 'ย่อยโปรตีนเป็นหลัก', 'สร้างน้ำดี', 'เคี้ยวอาหาร'], e: 'ลำไส้ใหญ่ดูดน้ำและเกลือแร่ที่เหลือกลับเข้าสู่ร่างกาย' },
+  { q: 'กากอาหารจะถูกเก็บไว้ชั่วคราวบริเวณใดก่อนขับถ่าย', c: ['ไส้ตรง', 'หลอดอาหาร', 'ตับ', 'ลำไส้เล็ก'], e: 'ไส้ตรงเก็บกากอาหารไว้ชั่วคราวก่อนขับออกทางทวารหนัก' },
+  { q: 'พฤติกรรมใดช่วยให้ระบบย่อยอาหารทำงานได้ดี', c: ['รับประทานอาหารครบ 5 หมู่และมีกากใย', 'รับประทานอาหารเร็วโดยไม่เคี้ยว', 'ดื่มน้ำอัดลมแทนน้ำเปล่า', 'นอนทันทีหลังรับประทานอาหาร'], e: 'กินให้ครบ 5 หมู่ มีกากใย เคี้ยวให้ละเอียด และดื่มน้ำเปล่า' },
+];
+const TOTAL = QS.length, PER = 10;
+
+/* ---------- (2) ก้อนเมฆการ์ตูน SVG (สีพาสเทล 4 สี ขอบขาวแบบสติกเกอร์) ---------- */
+const COL = ['#a8dcff', '#ffb6cf', '#fff0a0', '#b8ecc8'];                     // ฟ้า ชมพู เหลือง เขียว
+const CLOUD = c => { const sh = '<circle cx="90" cy="112" r="56"/><circle cx="160" cy="78" r="66"/><circle cx="232" cy="98" r="60"/><circle cx="268" cy="126" r="40"/><rect x="60" y="116" width="240" height="60" rx="30"/>';
+  return `<svg viewBox="0 0 340 200"><g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round">${sh}</g><g class="f" fill="${c}">${sh}</g><ellipse cx="120" cy="64" rx="34" ry="14" fill="#fff" opacity=".6" transform="rotate(-18 120 64)"/></svg>`; };
+/* ตำแหน่งปลายทาง (ใต้กรอบคำถาม ไม่บังคะแนน/เวลา) และมุมที่เริ่มลอยเข้ามา */
+const SLOTS = [{ x: 370, y: 355, sx: -240, sy: -160 }, { x: 910, y: 355, sx: 1520, sy: -160 }, { x: 370, y: 590, sx: -240, sy: 880 }, { x: 910, y: 590, sx: 1520, sy: 880 }];
+
+/* ---------- (3) ตรรกะเกม ---------- */
+let order, idx, score, rightN, wrongN, doneN, timeTotal = 60, timeLeft, used, paused, running, last, qAge, qDur, clouds, locked, cool, advanceT, tickedSec;
+function startGame() {
+  order = AR.shuffle(QS); idx = 0; score = 0; rightN = 0; wrongN = 0; doneN = 0; timeLeft = timeTotal; used = 0; paused = false; running = true; tickedSec = -1;
+  ['#cover', '#end', '#rv', '#pz'].forEach(s => $(s).classList.add('hidden')); $('#play').classList.remove('hidden');
+  AR.sfx.start(); AR.music(true); newQ();
+}
+function newQ() {
+  const q = order[idx]; locked = false; qAge = 0; qDur = 3200 + Math.random() * 800; cool = 0; clearTimeout(advanceT);
+  $('#qn').textContent = `ข้อ ${idx + 1} / ${TOTAL}`; $('#sc').innerHTML = `⭐ <b>${score}</b>`; $('#qbox').textContent = q.q; $('#wait').classList.remove('hidden');
+  const box = $('#clouds'); box.innerHTML = ''; clouds = [];
+  const slotOrder = AR.shuffle([0, 1, 2, 3]);                                  // สุ่มตำแหน่งคำตอบทุกข้อ
+  q.c.forEach((txt, i) => {
+    const s = SLOTS[slotOrder[i]], el = document.createElement('div'); el.className = 'cl'; el.dataset.punch = '1'; el.dataset.i = i;
+    el.innerHTML = CLOUD(COL[slotOrder[i]]) + `<div class="tx" style="font-size:${txt.length > 26 ? 25 : txt.length > 14 ? 29 : 34}px">${txt}</div>`;
+    box.appendChild(el); clouds.push({ el, s, i, ok: i === 0 });
+  });
+  AR.sfx.whoosh(); place(0);
+}
+function place(now) {
+  const p = Math.min(1, qAge / qDur), e = 1 - Math.pow(1 - p, 3);
+  clouds.forEach(c => { const x = c.s.sx + (c.s.x - c.s.sx) * e, y = c.s.sy + (c.s.y - c.s.sy) * e + (p >= 1 ? Math.sin(now / 650 + c.i * 1.7) * 9 : 0);   // ลอยเข้าช้าๆ แล้วลอยขึ้นลงเบาๆ
+    c.el.style.transform = `translate(${x - 170}px,${y - 100}px)`; });
+}
+/* ลูปหลักด้วย requestAnimationFrame: นับเวลา เลื่อนก้อนเมฆ */
+function loop(now) {
+  const dt = Math.min(100, now - (last || now)); last = now;
+  if (running && !paused) {
+    timeLeft -= dt / 1000; used += dt / 1000; qAge += dt; cool = Math.max(0, cool - dt);
+    if (qAge > 1800) $('#wait').classList.add('hidden');                         // ช่วงอ่านโจทย์ 1.8 วินาทีแรกยังตอบไม่ได้
+    place(now); drawTime();
+    if (timeLeft <= 0) { timeLeft = 0; drawTime(); finish(); }
+  }
+  requestAnimationFrame(loop);
+}
+function drawTime() {
+  const s = Math.ceil(timeLeft); $('#tm').textContent = '⏱ ' + s; $('#tm').classList.toggle('red', s <= 10); $('#tb').classList.toggle('low', s <= 10);
+  $('#tb i').style.transform = `scaleX(${Math.max(0, timeLeft / timeTotal)})`;
+  if (s <= 5 && s !== tickedSec && s > 0) { tickedSec = s; AR.sfx.tick(); }
+}
+$('#clouds').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.cl'); if (!el || !running || paused || locked || cool > 0 || qAge < 1800) return;
+  const c = clouds[+el.dataset.i]; cool = 800;                                   // กันตอบซ้ำติดกัน
+  const r = el.getBoundingClientRect(), p = AR.toStage({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+  if (c.ok) {
+    locked = true; score += PER; rightN++; doneN++; $('#sc').innerHTML = `⭐ <b>${score}</b>`;
+    el.classList.add('ok'); AR.burst(p.x, p.y, 20, 'star'); AR.sfx.ok(); AR.toast('ถูกต้อง! +10 คะแนน', 'ok', 1000, 330);
+    clouds.forEach(o => { if (o !== c) o.el.classList.add('gone'); });
+    advanceT = setTimeout(() => { if (!running) return; idx++; if (idx >= TOTAL) finish(); else newQ(); }, 1000);
+  } else {
+    wrongN++; el.classList.add('no'); AR.sfx.bad(); AR.toast('ยังไม่ถูก ลองใหม่อีกครั้ง', 'bad', 1100, 330);
+    setTimeout(() => el.classList.remove('no'), 1000);
+  }
+});
+
+/* ---------- (4) สรุปผล / เฉลย ---------- */
+function finish() {
+  running = false; clearTimeout(advanceT); AR.music(false); AR.sfx.end(); $('#play').classList.add('hidden'); $('#end').classList.remove('hidden');
+  const msg = score >= 130 ? 'ยอดเยี่ยม! นักสำรวจระบบย่อยอาหาร' : score >= 100 ? 'เก่งมาก! เข้าใจระบบย่อยอาหารดีแล้ว' : score >= 70 ? 'ทำได้ดี ฝึกอีกนิดจะเก่งมาก' : 'ไม่เป็นไร ลองเล่นอีกครั้งนะ';
+  const st = score >= 130 ? 3 : score >= 70 ? 2 : 1;
+  $('#endMsg').textContent = msg; $('#endStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= st ? '' : 'off'}">⭐</span>`).join('');
+  $('#endSc').textContent = `${score} / ${TOTAL * PER} คะแนน`; $('#eOk').textContent = rightN; $('#eBad').textContent = wrongN; $('#eDone').textContent = doneN; $('#eTime').textContent = Math.round(used);
+  AR.burst(640, 160, 26, 'paper');
+}
+let rv = 0;
+function showRv() { const q = QS[rv]; $('#rvn').textContent = `ข้อ ${rv + 1} / ${TOTAL}`; $('#rvq').textContent = q.q; $('#rva').textContent = '✅ ' + q.c[0]; $('#rve').textContent = '💡 ' + q.e; }
+
+/* ---------- (5) ปุ่มและเหตุการณ์ ---------- */
+const toCover = () => { running = false; clearTimeout(advanceT); AR.music(false); AR.stopCamera(); ['#play', '#end', '#rv', '#pz'].forEach(s => $(s).classList.add('hidden')); $('#cover').classList.remove('hidden'); };
+$('#start').onclick = startGame; $('#again').onclick = startGame; $('#toHome').onclick = toCover; $('#home').onclick = toCover; $('#pzHome').onclick = toCover;
+$('#pause').onclick = () => { paused = true; $('#pz').classList.remove('hidden'); }; $('#resume').onclick = () => { paused = false; $('#pz').classList.add('hidden'); };
+$('#how').onclick = () => $('#howp').classList.remove('hidden'); $('#howOk').onclick = () => $('#howp').classList.add('hidden');
+$('#review').onclick = () => { rv = 0; showRv(); $('#end').classList.add('hidden'); $('#rv').classList.remove('hidden'); };
+$('#rvPrev').onclick = () => { rv = (rv + TOTAL - 1) % TOTAL; showRv(); }; $('#rvNext').onclick = () => { rv = (rv + 1) % TOTAL; showRv(); };
+$('#rvBack').onclick = () => { $('#rv').classList.add('hidden'); $('#end').classList.remove('hidden'); };
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { timeTotal = +b.dataset.t; document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => AR.camToggle(b));
+document.querySelectorAll('[data-mute]').forEach(b => b.onclick = () => AR.setMuted(!AR.isMuted()));
+addEventListener('keydown', e => { if (e.key === ' ' && running) { paused = !paused; $('#pz').classList.toggle('hidden', !paused); } });
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

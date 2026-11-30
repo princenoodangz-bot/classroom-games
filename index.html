@@ -32,6 +32,9 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 .play{margin-top:auto;text-align:center;font-weight:800;font-size:18px;padding:10px;border-radius:14px;background:linear-gradient(90deg,#a8e6cf,#9fd8f0);color:#2f4a55}
 .soon{opacity:.55;border-style:dashed;align-items:center;justify-content:center;text-align:center;min-height:240px;gap:6px;padding:20px}
 .soon .ic{font-size:48px}
+.cat{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px;font-size:clamp(22px,4vw,32px);font-weight:800;padding:6px 18px;border-radius:20px;width:fit-content}
+.cat small{font-size:15px;font-weight:600;opacity:.8}
+.cat.math{background:#ffe6f0;color:#b04a7a}.cat.sci{background:#dcf5e8;color:#2c7a55}
 .foot{margin-top:30px;font-size:14px;opacity:.7}
 .foot a{color:#6f9be0}
 </style>
@@ -40,24 +43,30 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 <div class="wrap">
   <h1>🏫 เกมในห้องเรียน</h1>
   <p class="sub">เล่นคนเดียวฝึกฝีมือ หรือวาง iPad ไว้ตรงกลางแล้วแข่งกัน 2–4 คน — เลือกเกมได้เลย</p>
-  <div class="grid" id="grid"></div>
+  <div id="cats"></div>
 </div>
 <script src="games-list.js"></script>
 <script>
-/* รายชื่อเกมอยู่ใน games-list.js (เกมที่ players >= 2 จะขึ้นหน้านี้) — หน้านี้ไม่มีลิงก์ไป SchoolQuest */
-const VS = GAMES.filter(g=>g.players>=2);
-const grid = document.getElementById('grid');
-VS.forEach(g=>{
+/* รายชื่อเกมอยู่ใน games-list.js — จัดกลุ่มตามหมวด (subject) อัตโนมัติ; หน้านี้ไม่มีลิงก์ไป SchoolQuest */
+const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์']];
+const wrap=document.getElementById('cats');
+function card(g){
   const a=document.createElement('a'); a.className='card'; a.href=encodeURI(g.url);
   a.innerHTML=`<div class="cover" style="background-image:url('${g.cover}')"></div>
    <div class="body"><h2></h2><div class="tags"></div><p></p><div class="play">▶ เล่นเลย</div></div>`;
   a.querySelector('h2').textContent=g.title; a.querySelector('p').textContent=g.desc;
   [g.subject,g.tag||'1–4 ผู้เล่น',g.grade].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;a.querySelector('.tags').appendChild(s);});
-  grid.appendChild(a);
+  return a;
+}
+CATS.forEach(([sub,ic,name])=>{
+  const list=GAMES.filter(g=>g.subject===sub && g.players>=1 && g.url); if(!list.length) return;
+  const sec=document.createElement('section'); sec.id='cat-'+sub;
+  sec.innerHTML=`<h2 class="cat ${sub==='วิทยาศาสตร์'?'sci':'math'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2><div class="grid"></div>`;
+  list.forEach(g=>sec.querySelector('.grid').appendChild(card(g))); wrap.appendChild(sec);
 });
 const soon=document.createElement('div'); soon.className='card soon';
 soon.innerHTML='<div class="ic">🛠️</div><h2>เกมใหม่เร็วๆ นี้</h2><p>กำลังสร้างเกมถัดไป</p>';
-grid.appendChild(soon);
+const last=wrap.lastElementChild; if(last) last.querySelector('.grid').appendChild(soon);
 </script>
 </body>
 </html>
