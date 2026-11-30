@@ -57,6 +57,13 @@ function dragSVG(base) {
 }
 /* ---------- ฉากวางไม้โปรฯ อิสระ (ย้าย/หมุนไม้ได้) ---------- */
 const PK = 0.58, PT = PROT.replace('fill="#dcecff"', 'fill="#dcecff" fill-opacity=".62"');
+/* แปลงตำแหน่งนิ้ว -> พิกัด SVG โดยไม่พึ่ง getScreenCTM (Safari/iPad พลาดเมื่อแผงถูกหมุน 180°) */
+function svgLoc(svg, e) {
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, flip = !!svg.closest('.side.flip');
+  const sc = Math.min(r.width / vb.width, r.height / vb.height), ox = (r.width - vb.width * sc) / 2, oy = (r.height - vb.height * sc) / 2;
+  let x = e.clientX - r.left, y = e.clientY - r.top; if (flip) { x = r.width - x; y = r.height - y; }
+  return { x: (x - ox) / sc + vb.x, y: (y - oy) / sc + vb.y };
+}
 function placeSVG(ang) {
   const vx = rnd(150, 250), vy = rnd(105, 150), t1 = rnd(0, 359), dir = Math.random() < .5 ? 1 : -1, t2 = t1 + dir * ang, L = 118;
   const e = t => [f1(vx + L * Math.cos(rad(t))), f1(vy - L * Math.sin(rad(t)))];
@@ -75,7 +82,7 @@ function initPlace(i) {
   const s = S[i], svg = $('svg', s.v), g = $('.pg', svg), K = PK; if (!svg) return;
   const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262; let mode = '', off = [0, 0];
   const set = () => g.setAttribute('transform', `translate(${f1(st.x)} ${f1(st.y)}) rotate(${f1(st.r)}) scale(${K}) translate(${-PC.cx} ${-PC.cy})`);
-  const loc = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : null; };
+  const loc = e => svgLoc(svg, e);
   set();
   svg.addEventListener('pointerdown', e => {
     if (!G.roundOpen) return; const q = loc(e); if (!q) return;
@@ -430,8 +437,7 @@ function initDrag(i) {
   const s = S[i], svg = $('svg', s.v); s.phi = 90;
   const ray = $('.ray', svg), hd = $('.hd', svg); let active = false;
   const upd = e => {
-    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = svg.getScreenCTM(); if (!m) return;
-    const q = p.matrixTransform(m.inverse()), dx = q.x - PC.cx, dy = PC.cy - q.y;
+    const q = svgLoc(svg, e), dx = q.x - PC.cx, dy = PC.cy - q.y;
     let phi = dy <= 0 ? (dx >= 0 ? 0 : 180) : Math.atan2(dy, dx) * 180 / Math.PI;
     phi = Math.max(0, Math.min(180, Math.round(phi))); s.phi = phi;
     const [x, y] = pt(PC.L, phi); ray.setAttribute('x2', f1(x)); ray.setAttribute('y2', f1(y)); hd.setAttribute('cx', f1(x)); hd.setAttribute('cy', f1(y));
@@ -463,5 +469,5 @@ function endGame() {
   });
 }
 
-window.Duel = { init, _dbg: () => ({ G, S, buildQ, transFig, relOf, pairsOf }) }; /* _dbg ใช้ตอนทดสอบ */
+window.Duel = { init, _dbg: () => ({ svgLoc, G, S, buildQ, transFig, relOf, pairsOf }) }; /* _dbg ใช้ตอนทดสอบ */
 })();
