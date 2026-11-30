@@ -82,22 +82,30 @@ function placeSVG(ang) {
 }
 function initPlace(i) {
   const s = S[i], svg = $('svg', s.v), g = $('.pg', svg), K = PK; if (!svg) return;
-  const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262; let mode = '', off = [0, 0], pid = null;
+  const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262, P = new Map(); let tw = null;
   const set = () => g.setAttribute('transform', `translate(${f1(st.x)} ${f1(st.y)}) rotate(${f1(st.r)}) scale(${K}) translate(${-PC.cx} ${-PC.cy})`);
-  const loc = e => svgLoc(svg, e);
+  const clamp = () => { st.x = Math.max(0, Math.min(W, st.x)); st.y = Math.max(0, Math.min(H, st.y)); };
+  const mvs = () => [...P.values()].filter(p => p.mode === 'mv');
+  const rebase = () => { tw = null; const m = mvs();
+    if (m.length === 1) m[0].off = [st.x - m[0].q.x, st.y - m[0].q.y];
+    else if (m.length >= 2) { const [a, b] = m; tw = { a0: Math.atan2(b.q.y - a.q.y, b.q.x - a.q.x), r0: st.r, mx: (a.q.x + b.q.x) / 2, my: (a.q.y + b.q.y) / 2, x0: st.x, y0: st.y }; } };
   set();
+  /* หลายนิ้ว: นิ้วหนึ่งลากตัวไม้ + อีกนิ้วลากปุ่ม ↻ พร้อมกัน หรือสองนิ้วบนตัวไม้เพื่อย้ายและบิดหมุน */
   svg.addEventListener('pointerdown', e => {
-    if (!G.roundOpen || mode) return; const q = loc(e); if (!q) return;
-    if (e.target.closest('.rot')) mode = 'rot'; else if (e.target.closest('.pg')) { mode = 'mv'; off = [st.x - q.x, st.y - q.y]; } else return;
-    pid = e.pointerId; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+    if (!G.roundOpen) return; const q = svgLoc(svg, e); let mode;
+    if (e.target.closest('.rot')) mode = 'rot'; else if (e.target.closest('.pg')) mode = 'mv'; else return;
+    P.set(e.pointerId, { mode, q, off: [0, 0] }); rebase();
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
   });
   svg.addEventListener('pointermove', e => {
-    if (!mode || !G.roundOpen || e.pointerId !== pid) return; const q = loc(e); if (!q) return;
-    if (mode === 'mv') { st.x = Math.max(0, Math.min(W, q.x + off[0])); st.y = Math.max(0, Math.min(H, q.y + off[1])); }
-    else st.r = Math.atan2(q.y - st.y, q.x - st.x) * 180 / Math.PI + 90;
+    const p = P.get(e.pointerId); if (!p || !G.roundOpen) return; p.q = svgLoc(svg, e);
+    if (p.mode === 'rot') st.r = Math.atan2(p.q.y - st.y, p.q.x - st.x) * 180 / Math.PI + 90;
+    else if (tw) { const [a, b] = mvs(), an = Math.atan2(b.q.y - a.q.y, b.q.x - a.q.x);
+      st.r = tw.r0 + (an - tw.a0) * 180 / Math.PI; st.x = tw.x0 + (a.q.x + b.q.x) / 2 - tw.mx; st.y = tw.y0 + (a.q.y + b.q.y) / 2 - tw.my; clamp(); }
+    else { st.x = p.q.x + p.off[0]; st.y = p.q.y + p.off[1]; clamp(); }
     set();
   });
-  const end = e => { if (e.pointerId === pid) { mode = ''; pid = null; } }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  const end = e => { if (P.delete(e.pointerId)) rebase(); }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
 /* ---------- เส้นขนาน + เส้นตัดขวาง (มุม 1–8) ---------- */
 function transFig() {
