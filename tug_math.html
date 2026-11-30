@@ -61,11 +61,11 @@ input.nm{font:inherit;font-weight:800;font-size:clamp(16px,2.8vw,22px);width:100
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
 const TEAMS = [{ k: 'blue', n: 'ทีมฟ้า', d: '🔵', pos: 2, flip: false, dir: 1 }, { k: 'orange', n: 'ทีมส้ม', d: '🟠', pos: 1, flip: true, dir: -1 }];
-const G = { solo: false, names: ['ทีมฟ้า', 'ทีมส้ม'], mode: 'mul', tables: [2, 3, 4, 5, 6, 7, 8, 9], max: 20, steps: 7, sec: 15, tok: 0, over: true, pos: 0 };
-let S = [], AC; G.att = 0; G.good = 0;
-try { const c = JSON.parse(localStorage.getItem('tug_cfg')); if (c) { if (c.solo === true) G.solo = true; if (Array.isArray(c.names)) G.names = [String(c.names[0] || 'ทีมฟ้า').slice(0, 14), String(c.names[1] || 'ทีมส้ม').slice(0, 14)]; if (['mul', 'add'].includes(c.mode)) G.mode = c.mode; if (Array.isArray(c.tables) && c.tables.length) G.tables = c.tables.filter(x => x >= 2 && x <= 12); if ([10, 20, 50, 100].includes(c.max)) G.max = c.max; if ([5, 7, 10, 15].includes(c.steps)) G.steps = c.steps; if ([10, 15, 20, 30].includes(c.sec)) G.sec = c.sec; } } catch (e) {}
+const G = { exam: false, ex: { n: 0, bad: 0, no: [] }, solo: false, names: ['ทีมฟ้า', 'ทีมส้ม'], mode: 'mul', tables: [2, 3, 4, 5, 6, 7, 8, 9], max: 20, steps: 7, sec: 15, tok: 0, over: true, pos: 0 };
+let S = [], AC; G.att = 0; G.good = 0; G.ex = { n: 1, bad: 0, no: [] };
+try { const c = JSON.parse(localStorage.getItem('tug_cfg')); if (c) { if (c.solo === true) G.solo = true; if (c.exam === true) G.exam = true; if (Array.isArray(c.names)) G.names = [String(c.names[0] || 'ทีมฟ้า').slice(0, 14), String(c.names[1] || 'ทีมส้ม').slice(0, 14)]; if (['mul', 'add'].includes(c.mode)) G.mode = c.mode; if (Array.isArray(c.tables) && c.tables.length) G.tables = c.tables.filter(x => x >= 2 && x <= 12); if ([10, 20, 50, 100].includes(c.max)) G.max = c.max; if ([5, 7, 10, 15].includes(c.steps)) G.steps = c.steps; if ([10, 15, 20, 30].includes(c.sec)) G.sec = c.sec; } } catch (e) {}
 if (!G.tables.length) G.tables = [2, 3, 4, 5, 6, 7, 8, 9];
-const save = () => { try { localStorage.setItem('tug_cfg', JSON.stringify({ solo: G.solo, names: G.names, mode: G.mode, tables: G.tables, max: G.max, steps: G.steps, sec: G.sec })); } catch (e) {} };
+const save = () => { try { localStorage.setItem('tug_cfg', JSON.stringify({ exam: G.exam, solo: G.solo, names: G.names, mode: G.mode, tables: G.tables, max: G.max, steps: G.steps, sec: G.sec })); } catch (e) {} };
 function beep(f, d, t = 'sine', v = .1, delay = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const T = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.001, T + d); o.connect(g); g.connect(AC.destination); o.start(T); o.stop(T + d); } catch (e) {} }
 const sfx = { tap: () => beep(660, .05, 'triangle', .07), ok: () => { beep(784, .1, 'triangle', .12); beep(1047, .15, 'triangle', .12, .09); }, bad: () => beep(150, .25, 'sawtooth', .1), tick: () => beep(520, .12), win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .12, i * .12)) };
 const game = $('#game'), rope = $('#rope'), setupEl = $('#setup');
@@ -88,11 +88,12 @@ function showSetup() {
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox"><div class="sico">🪢</div><h1>ชักเย่อคณิตคิดเร็ว</h1><p class="blurb">ตอบถูกดึงเชือกไปทางทีมตัวเอง ดึงธงข้ามเส้นก่อนชนะ</p>
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('solo', 0, '2 ทีม แข่งกัน', !G.solo)}${chip('solo', 1, '1 คน (ฝึกเดี่ยว)', G.solo)}</div>
+    ${G.solo ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
     ${G.solo ? '' : '<h3>ชื่อทีม</h3>'}<div class="chips" style="flex-wrap:nowrap;${G.solo ? 'display:none' : ''}"><input class="nm" id="n0" maxlength="14" value="${G.names[0]}" style="border-color:#2563eb"><input class="nm" id="n1" maxlength="14" value="${G.names[1]}" style="border-color:#ea7a0c"></div>
     <h3>โจทย์</h3><div class="chips">${chip('mode', 'mul', 'สูตรคูณ', G.mode === 'mul')}${chip('mode', 'add', 'บวก-ลบ', G.mode === 'add')}</div>
     ${G.mode === 'mul' ? `<h3>แม่สูตรคูณ (เลือกได้หลายแม่)</h3><div class="chips">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(tchip).join('')}</div>`
       : `<h3>เลขสูงสุด</h3><div class="chips">${[10, 20, 50, 100].map(m => chip('max', m, m, G.max === m)).join('')}</div>`}
-    <h3>${G.solo ? 'จำนวนข้อที่ต้องตอบถูก' : 'จำนวนก้าวที่ต้องดึงให้ชนะ'}</h3><div class="chips">${[5, 7, 10, 15].map(m => chip('steps', m, m, G.steps === m)).join('')}</div>
+    <h3>${G.solo ? (G.exam ? 'จำนวนข้อสอบ' : 'จำนวนข้อที่ต้องตอบถูก') : 'จำนวนก้าวที่ต้องดึงให้ชนะ'}</h3><div class="chips">${[5, 7, 10, 15].map(m => chip('steps', m, m, G.steps === m)).join('')}</div>
     <h3>เวลาต่อข้อ (วินาที)</h3><div class="chips">${[10, 15, 20, 30].map(m => chip('sec', m, m, G.sec === m)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มเกม!</button>
     <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
@@ -102,7 +103,7 @@ setupEl.addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; sfx.tap();
   const a = b.dataset.act, v = +b.dataset.v;
   [0, 1].forEach(i => { const inp = $('#n' + i); if (inp) G.names[i] = inp.value.trim().slice(0, 14) || TEAMS[i].n; });
-  if (a === 'solo') G.solo = v === 1; else if (a === 'mode') G.mode = b.dataset.v;
+  if (a === 'solo') { G.solo = v === 1; if (!G.solo) G.exam = false; } else if (a === 'exam') G.exam = v === 1; else if (a === 'mode') G.mode = b.dataset.v;
   else if (a === 't') { G.tables = G.tables.includes(v) ? G.tables.filter(x => x !== v) : [...G.tables, v]; if (!G.tables.length) G.tables = [v]; }
   else if (a === 'max') G.max = v; else if (a === 'steps') G.steps = v; else if (a === 'sec') G.sec = v;
   else if (a === 'go') { e.preventDefault(); save(); start(); return; }
@@ -143,7 +144,7 @@ function start() {
   };
   tick();
 }
-function hud(s) { const mine = s.T.dir * G.pos; s.steps.textContent = G.solo ? `ถูก ${Math.max(0, mine)}/${G.steps}` : `ดึงแล้ว ${Math.max(0, mine)}/${G.steps}`; }
+function hud(s) { const mine = s.T.dir * G.pos; if (G.solo && G.exam) { s.steps.textContent = `📝 ข้อ ${Math.min(G.ex.n, G.steps)}/${G.steps} · ✘${G.ex.bad}`; return; } s.steps.textContent = G.solo ? `ถูก ${Math.max(0, mine)}/${G.steps}` : `ดึงแล้ว ${Math.max(0, mine)}/${G.steps}`; }
 function next(s) { s.q = makeQ(); s.inp = ''; s.qt.textContent = s.q.t + ' = ?'; s.ans.textContent = ''; s.dl = performance.now() + G.sec * 1000; }
 function toast(s, msg, cls) { clearTimeout(s.tt); s.toastEl.textContent = msg; s.toastEl.className = 'toast show ' + cls; s.tt = setTimeout(() => s.toastEl.classList.remove('show'), 1100); }
 function key(s, k) {
@@ -153,7 +154,17 @@ function key(s, k) {
   else if (s.inp.length < 4) s.inp += k;
   s.ans.textContent = s.inp;
 }
+/* โหมดสอบ (เล่นคนเดียว): ครบจำนวนข้อสอบแล้วจบ ผิด/หมดเวลา = นับข้อผิดแล้วไปข้อถัดไปทันที */
+function examStep(s, ok) {
+  const n = G.ex.n; if (ok) G.good++; else { G.ex.bad++; G.ex.no.push(n); }
+  if (n >= G.steps) { finishExam(s); return; } G.ex.n++; S.forEach(hud); next(s);
+}
+function finishExam(s) {
+  G.over = true; sfx.win(); const bad = G.ex.bad, ok = G.steps - bad;
+  s.ov.innerHTML = `<div class="ico">📝</div><h1>จบการสอบ</h1><div class="score">${ok} / ${G.steps}</div><p class="rk">✔ ถูก ${ok} ข้อ · ✘ ผิด ${bad} ข้อ</p><p class="rk">${bad ? 'ข้อที่ผิด: ' + G.ex.no.join(', ') : 'ถูกทุกข้อ! 🎉'}</p><button data-act="again">สอบอีกครั้ง</button><p class="sm"><a href="#" data-act="setup">ตั้งค่า</a> · <a href="index.html">‹ เลือกเกมอื่น</a></p>`; s.ov.classList.add('show');
+}
 function submit(s) {
+  if (G.solo && G.exam) { const ok = +s.inp === s.q.a; if (ok) { sfx.ok(); toast(s, '✔ ถูก', 'good'); } else { sfx.bad(); toast(s, `✘ เฉลย ${s.q.a}`, 'badc'); } examStep(s, ok); return; }
   G.att++;
   if (+s.inp === s.q.a) {
     G.good++;
@@ -168,7 +179,7 @@ function loop(tok) {
   S.forEach(s => {
     const left = s.dl - now;
     s.tm.style.transform = `scaleX(${Math.max(0, left / (G.sec * 1000))})`; s.tmn.textContent = '⏱ ' + Math.max(0, Math.ceil(left / 1000));
-    if (left <= 0) { sfx.bad(); toast(s, `⏰ หมดเวลา เฉลย ${s.q.a}`, 'info'); next(s); }
+    if (left <= 0) { sfx.bad(); toast(s, `⏰ หมดเวลา เฉลย ${s.q.a}`, 'info'); if (G.solo && G.exam) { examStep(s, false); if (G.over) return; } else next(s); }
   });
   requestAnimationFrame(() => loop(tok));
 }

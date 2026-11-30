@@ -305,7 +305,7 @@ const LAYOUT = {
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
 const LOCK_MS = 2000, TOL = 3;
-const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1 };
+const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1, exam: false, wrongs: [] };
 let S = [], game, fill, mid, setupEl;
 
 const ro = new ResizeObserver(es => es.forEach(e => sizePanel(e.target)));
@@ -315,8 +315,8 @@ function sizePanel(el) {
   el.classList.toggle('wide', w / h > 2.1);
 }
 
-function loadCfg() { try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; } } catch (e) {} }
-function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds })); } catch (e) {} }
+function loadCfg() { try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; G.exam = c.exam === true; } } catch (e) {} }
+function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds, exam: G.exam })); } catch (e) {} }
 
 function init(cfg) {
   G.cfg = cfg; document.title = cfg.title; loadCfg();
@@ -325,7 +325,8 @@ function init(cfg) {
   setupEl.addEventListener('pointerdown', e => {
     const b = e.target.closest('[data-act]'); if (!b) return; sfx.tap();
     const a = b.dataset.act;
-    if (a === 'n') { G.n = +b.dataset.v; saveCfg(); showSetup(); }
+    if (a === 'n') { G.n = +b.dataset.v; if (G.n !== 1) G.exam = false; saveCfg(); showSetup(); }
+    else if (a === 'exam') { G.exam = b.dataset.v === '1'; saveCfg(); showSetup(); }
     else if (a === 'r') { G.rounds = +b.dataset.v; saveCfg(); showSetup(); }
     else if (a === 'go') { e.preventDefault(); startGame(); }
   });
@@ -338,6 +339,7 @@ function showSetup() {
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox"><div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
+    ${G.n === 1 ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น (ตอบผิดลองใหม่ได้)', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
     <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
@@ -362,7 +364,7 @@ function hud() {
   S.forEach((s, i) => {
     s.me.textContent = `${s.meta.d} ${s.meta.n} ${G.score[i]}`;
     s.opp.textContent = S.filter((_, j) => j !== i).map(o => `${o.meta.d}${G.score[o.i]}`).join(' ');
-    s.lv.textContent = `ข้อ ${Math.min(G.idx + 1, G.rounds)}/${G.rounds}`;
+    s.lv.textContent = `${G.exam ? '📝 ' : ''}ข้อ ${Math.min(G.idx + 1, G.rounds)}/${G.rounds}${G.exam ? ' · ✘' + G.wrongs.length : ''}`;
   });
 }
 function toast(i, msg, cls, ms = 1600) { const s = S[i]; clearTimeout(s.tt); s.toastEl.textContent = msg; s.toastEl.className = 'toast show ' + cls; s.tt = setTimeout(() => s.toastEl.classList.remove('show'), ms); }
@@ -371,7 +373,7 @@ function hideOv() { S.forEach(s => s.ov.classList.remove('show')); }
 
 /* ---------- ดำเนินเกม ---------- */
 function startGame() {
-  G.plan = makePlan(G.rounds, G.cfg.tiers); G.score = Array(G.n).fill(0); G.idx = 0; G.tok++;
+  G.plan = makePlan(G.rounds, G.cfg.tiers); G.score = Array(G.n).fill(0); G.wrongs = []; G.idx = 0; G.tok++;
   setupEl.className = ''; buildPanels(); hud();
   fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0; const tok = G.tok;
@@ -410,6 +412,7 @@ function lockSide(i) { const s = S[i], tok = G.tok; s.a.classList.add('lock'); s
 function answer(i, idx, btn) {
   if (!G.roundOpen || S[i].a.classList.contains('lock')) return;
   if (idx === G.q.correct) return win(i);
+  if (G.exam) return examWrong('ผิด');
   btn.classList.add('bad'); btn.disabled = true; sfx.bad(); lockSide(i); toast(i, 'ยังไม่ถูก รอ 2 วินาที', 'badc', LOCK_MS - 200);
 }
 function measured(i) { return G.q.base === 'R' ? S[i].phi : 180 - S[i].phi; }
@@ -417,6 +420,7 @@ function submitDrag(i) {
   if (!G.roundOpen || S[i].a.classList.contains('lock')) return;
   const diff = Math.abs(measured(i) - G.q.target);
   if (diff <= TOL) return win(i);
+  if (G.exam) return examWrong('ผิด');
   sfx.bad(); lockSide(i); toast(i, diff <= 10 ? 'ใกล้แล้ว! ลองอีกที' : 'ยังไม่ใช่ ลองใหม่', 'badc', LOCK_MS - 200);
 }
 function win(i) {
@@ -424,7 +428,13 @@ function win(i) {
   S.forEach((s, j) => j === i ? toast(j, 'ถูกต้อง! +1 ⭐', 'good', 1900) : toast(j, G.n === 2 ? 'เพื่อนตอบถูกก่อน' : `${S[i].meta.n}ตอบถูกก่อน`, 'info', 1900));
   clearTimeout(G.tm); G.tm = setTimeout(afterRound, 2100);
 }
+/* โหมดสอบ: ตอบผิด/หมดเวลา = นับเป็นข้อผิด แล้วเปลี่ยนข้อทันที (ไม่ให้ตอบใหม่) */
+function examWrong(msg) {
+  G.roundOpen = false; cancelAnimationFrame(G.raf); G.wrongs.push(G.idx + 1); sfx.bad(); hud(); reveal();
+  toast(0, msg + ' → ข้อถัดไป', 'badc', 1200); clearTimeout(G.tm); G.tm = setTimeout(afterRound, 1300);
+}
 function timeUp() {
+  if (G.exam && G.roundOpen) return examWrong('หมดเวลา');
   if (!G.roundOpen) return; G.roundOpen = false; sfx.bad(); reveal();
   S.forEach((s, j) => toast(j, 'หมดเวลา!', 'info', 2200)); clearTimeout(G.tm); G.tm = setTimeout(afterRound, 2400);
 }
@@ -461,6 +471,12 @@ function initDrag(i) {
 function endGame() {
   G.tok++; sfx.end(); fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const sc = G.score;
+  if (G.n === 1 && G.exam) {
+    const ok = sc[0], bad = G.wrongs.length;
+    showOv(0, `<div class="ico">📝</div><h1>จบการสอบ</h1><div class="score">${ok} / ${G.rounds}</div><p class="sm">✔ ถูก ${ok} ข้อ · ✘ ผิด ${bad} ข้อ</p><p class="sm">${bad ? 'ข้อที่ผิด: ' + G.wrongs.join(', ') : 'ถูกทุกข้อ! 🎉'}</p>
+      <button data-act="again">สอบอีกครั้ง</button><p class="sm"><a href="index.html">‹ เลือกเกมอื่น</a></p>`);
+    return;
+  }
   if (G.n === 1) {
     const key = 'duel_best_' + G.cfg.title + '_' + G.rounds; let best = 0, nb = false;
     try { best = +localStorage.getItem(key) || 0; if (sc[0] > best) { best = sc[0]; nb = true; localStorage.setItem(key, best); } } catch (e) {}
