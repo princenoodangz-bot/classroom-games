@@ -17,6 +17,8 @@ function beep(f, d, type = 'sine', v = .12, delay = 0) { try { AC = AC || new (w
 const sfx = { ok() { beep(660, .12, 'triangle'); beep(880, .2, 'triangle', .12, .1); }, bad() { beep(180, .25, 'sawtooth', .08); }, tap() { beep(520, .05, 'triangle', .06); }, tick() { beep(440, .08, 'square', .05); }, end() { [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .12, i * .12)); } };
 document.addEventListener('pointerdown', () => { try { AC && AC.state === 'suspended' && AC.resume(); } catch (e) {} }, { passive: true });
 document.addEventListener('gesturestart', e => e.preventDefault());
+['gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (!e.target.closest('svg')) e.preventDefault(); }, { passive: false });
 
@@ -80,22 +82,22 @@ function placeSVG(ang) {
 }
 function initPlace(i) {
   const s = S[i], svg = $('svg', s.v), g = $('.pg', svg), K = PK; if (!svg) return;
-  const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262; let mode = '', off = [0, 0];
+  const st = { x: 62, y: 232, r: 0 }, W = 400, H = 262; let mode = '', off = [0, 0], pid = null;
   const set = () => g.setAttribute('transform', `translate(${f1(st.x)} ${f1(st.y)}) rotate(${f1(st.r)}) scale(${K}) translate(${-PC.cx} ${-PC.cy})`);
   const loc = e => svgLoc(svg, e);
   set();
   svg.addEventListener('pointerdown', e => {
-    if (!G.roundOpen) return; const q = loc(e); if (!q) return;
+    if (!G.roundOpen || mode) return; const q = loc(e); if (!q) return;
     if (e.target.closest('.rot')) mode = 'rot'; else if (e.target.closest('.pg')) { mode = 'mv'; off = [st.x - q.x, st.y - q.y]; } else return;
-    try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
+    pid = e.pointerId; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault();
   });
   svg.addEventListener('pointermove', e => {
-    if (!mode || !G.roundOpen) return; const q = loc(e); if (!q) return;
+    if (!mode || !G.roundOpen || e.pointerId !== pid) return; const q = loc(e); if (!q) return;
     if (mode === 'mv') { st.x = Math.max(0, Math.min(W, q.x + off[0])); st.y = Math.max(0, Math.min(H, q.y + off[1])); }
     else st.r = Math.atan2(q.y - st.y, q.x - st.x) * 180 / Math.PI + 90;
     set();
   });
-  const end = () => { mode = ''; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  const end = e => { if (e.pointerId === pid) { mode = ''; pid = null; } }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
 /* ---------- เส้นขนาน + เส้นตัดขวาง (มุม 1–8) ---------- */
 function transFig() {
@@ -435,16 +437,16 @@ function afterRound() { G.idx++; if (G.idx >= G.rounds) endGame(); else startRou
 /* ---------- ลากเส้นวัดมุม ---------- */
 function initDrag(i) {
   const s = S[i], svg = $('svg', s.v); s.phi = 90;
-  const ray = $('.ray', svg), hd = $('.hd', svg); let active = false;
+  const ray = $('.ray', svg), hd = $('.hd', svg); let active = false, pid = null;
   const upd = e => {
     const q = svgLoc(svg, e), dx = q.x - PC.cx, dy = PC.cy - q.y;
     let phi = dy <= 0 ? (dx >= 0 ? 0 : 180) : Math.atan2(dy, dx) * 180 / Math.PI;
     phi = Math.max(0, Math.min(180, Math.round(phi))); s.phi = phi;
     const [x, y] = pt(PC.L, phi); ray.setAttribute('x2', f1(x)); ray.setAttribute('y2', f1(y)); hd.setAttribute('cx', f1(x)); hd.setAttribute('cy', f1(y));
   };
-  svg.addEventListener('pointerdown', e => { if (!G.roundOpen) return; active = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} upd(e); });
-  svg.addEventListener('pointermove', e => { if (active && G.roundOpen) upd(e); });
-  const end = () => { active = false; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  svg.addEventListener('pointerdown', e => { if (!G.roundOpen || active) return; active = true; pid = e.pointerId; try { svg.setPointerCapture(e.pointerId); } catch (_) {} upd(e); });
+  svg.addEventListener('pointermove', e => { if (active && G.roundOpen && e.pointerId === pid) upd(e); });
+  const end = e => { if (e.pointerId === pid) { active = false; pid = null; } }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
 
 /* ---------- จบเกม ---------- */
