@@ -90,6 +90,7 @@ const loadRemote = () => fetch('covers/ai/covers.json?t=' + Date.now()).then(r =
 /* ---- เรียก API ---- */
 async function genRaw(prompt) {
   if (!cfg.key) throw new Error('ยังไม่ได้ใส่ API Key');
+  if (/^(github_pat_|ghp_)/.test(cfg.key)) throw new Error('ช่องนี้ต้องใส่ API Key ของ OpenAI/Gemini (ขึ้นต้น sk-... หรือ AIza...) — ที่ใส่มาเป็นโทเคนของ GitHub ให้ใส่ในช่อง GitHub Token ด้านล่างแทน');
   if (cfg.prov === 'openai') {
     const call = body => fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key }, body: JSON.stringify(body) });
     const q = cfg.quality || 'low'; let r;
