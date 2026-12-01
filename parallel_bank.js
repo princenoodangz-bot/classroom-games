@@ -33,10 +33,10 @@ function fig(a1, a2, th) {
   const rayOf = (v, k) => R[v].find(r => r.k === k);
   const reg = (v, lk, tk) => { const a = rayOf(v, lk), b = rayOf(v, tk); return { v, a, b, size: fold(a.d - b.d), name: a.n + nm[v ? 'Q' : 'P'] + b.n }; };
   const regs = []; [0, 1].forEach(v => ['r', 'l'].forEach(lk => ['u', 'd'].forEach(tk => regs.push(reg(v, lk, tk)))));
-  const arc = (r, label, col) => { const p = V[r.v], d1 = r.a.d, d2 = r.b.d, Rr = 24, a1 = [p[0] + Rr * dirv(d1)[0], p[1] + Rr * dirv(d1)[1]], a2 = [p[0] + Rr * dirv(d2)[0], p[1] + Rr * dirv(d2)[1]];
+  const arc = (r, label, col) => { const p = V[r.v], d1 = r.a.d, d2 = r.b.d, Rr = 28, a1 = [p[0] + Rr * dirv(d1)[0], p[1] + Rr * dirv(d1)[1]], a2 = [p[0] + Rr * dirv(d2)[0], p[1] + Rr * dirv(d2)[1]];
     const diff = ((d2 - d1) % 360 + 360) % 360, sw = diff < 180 ? 1 : 0, bx = dirv(d1)[0] + dirv(d2)[0], by = dirv(d1)[1] + dirv(d2)[1], bl = Math.hypot(bx, by) || 1;
-    return `<path d="M${f1(a1[0])} ${f1(a1[1])}A${Rr} ${Rr} 0 0 ${sw} ${f1(a2[0])} ${f1(a2[1])}" fill="none" stroke="${col}" stroke-width="2.6"/>` +
-      `<text x="${f1(p[0] + 47 * bx / bl)}" y="${f1(p[1] + 47 * by / bl)}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="${col}" style="paint-order:stroke;stroke:#fbfaff;stroke-width:3px">${label}°</text>`; };
+    return `<path d="M${f1(p[0])} ${f1(p[1])}L${f1(a1[0])} ${f1(a1[1])}A${Rr} ${Rr} 0 0 ${sw} ${f1(a2[0])} ${f1(a2[1])}Z" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="3"/>` +
+      `<text x="${f1(p[0] + 47 * bx / bl)}" y="${f1(p[1] + 47 * by / bl)}" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="800" fill="${col}" style="paint-order:stroke;stroke:#fbfaff;stroke-width:3px">${label}${label === '?' ? '' : '°'}</text>`; };
   return { nm, V, regs, g, arc, line1: nm.l1 + nm.r1, line2: nm.l2 + nm.r2, wrap: extra => `<svg viewBox="0 0 400 250"><rect x="1" y="1" width="398" height="248" rx="14" fill="#fbfaff" stroke="#e3dcf3" stroke-width="2"/>${g}${extra}</svg>` };
 }
 function pickTheta(a1) { let th, a; do { th = rnd(52, 128); a = th - a1; } while (a < 32 || a > 148 || Math.abs(a - 90) < 8 || Math.abs(th - 90) < 6); return th; }
@@ -48,7 +48,7 @@ function findQ() {
   const gv = pick([0, 1]), given = pick(F.regs.filter(r => r.v === gv)), same = Math.random() < .22;
   const ask = pick(F.regs.filter(r => (same ? r.v === gv : r.v !== gv) && r !== given));
   const arr = choices4(ask.size, given.size);
-  return { kind: 'choice', time: 40, vis: F.wrap(F.arc(given, given.size, '#e0743a')), text: `${F.line1} // ${F.line2}<br>∠${ask.name} มีขนาดเท่าใด?<small>รู้ว่า ∠${given.name} = ${given.size}°</small>`, choices: arr.map(v => v + '°'), correct: arr.indexOf(ask.size) };
+  return { kind: 'choice', time: 40, vis: F.wrap(F.arc(given, given.size, '#e0743a') + F.arc(ask, '?', '#7a3fd0')), text: `${F.line1} // ${F.line2}<br><span style="color:#7a3fd0">∠${ask.name}</span> มีขนาดเท่าใด?<small>รู้ว่า <b style="color:#e0743a">∠${given.name} = ${given.size}°</b></small>`, choices: arr.map(v => v + '°'), correct: arr.indexOf(ask.size) };
 }
 function parQ() {
   const parallel = Math.random() < .45, a1 = rnd(-20, 20), dlt = parallel ? 0 : pick([-1, 1]) * rnd(5, 22), a2 = a1 + dlt, th = pickTheta(Math.min(a1, a2)), F = fig(a1, a2, th);
