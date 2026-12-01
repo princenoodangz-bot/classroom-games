@@ -38,8 +38,9 @@ button:disabled{opacity:.5}
   <div><label>ชื่อโมเดล</label><input id="model" list="mlist"><datalist id="mlist"><option value="gpt-image-1-mini"><option value="gpt-image-1.5"><option value="gpt-image-2"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"></datalist></div></div>
   <label>คุณภาพ (OpenAI) — ภาพปกขนาดเล็ก ระดับ "ประหยัด" ก็พอ</label><select id="qual"><option value="low">ประหยัดสุด (low) — แนะนำ</option><option value="medium">กลาง (medium)</option><option value="high">สูง (high)</option></select>
   <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="withText" style="width:auto"> ใส่ชื่อเกมเป็นตัวหนังสือในภาพ (สวยเหมือนปกตัวอย่าง แต่ AI อาจสะกดภาษาไทยผิด — ใช้โมเดลใหม่เช่น gpt-image-1.5 / gpt-image-2 จะแม่นกว่า)</label>
   <label>สไตล์ภาพปก (ใส่ต่อท้ายคำสั่งของทุกเกม เพื่อให้ปกทั้งหน้าสไตล์เดียวกัน)</label><textarea id="style"></textarea>
-  <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="resetp">คำสั่งอัตโนมัติของทุกเกม ↺ รีเซ็ต</button><span id="msg" class="st"></span></div>
+  <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="resetp">↺ รีเซ็ตคำสั่งและสไตล์</button><span id="msg" class="st"></span></div>
 </div>
 
 <div class="box">
@@ -62,23 +63,26 @@ button:disabled{opacity:.5}
 <script>
 const $ = s => document.querySelector(s);
 const DEF = { openai: 'gpt-image-1-mini', gemini: 'gemini-2.5-flash-image' };
-const STYLE = 'Cute colorful flat vector illustration for a kids classroom game cover, bright pastel colors, friendly rounded shapes, simple clean background, centered main subject, landscape 4:3. Do not include any text, letters, numbers or logos.';
+const STYLE = 'Vibrant 3D voxel / blocky toy-style isometric game illustration, like a polished mobile kids game thumbnail. Cute chibi characters with big heads, glossy shiny materials, bright saturated candy colors, soft cinematic lighting, colorful detailed miniature world, depth and sparkle effects, clean uncluttered composition, landscape 4:3.';
 let cfg = { prov: 'openai', model: DEF.openai, key: '', style: STYLE, quality: 'low' };
-try { const o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); Object.assign(cfg, { prov: o.prov || cfg.prov, model: o.model || cfg.model, key: o.key || '', quality: o.quality || 'low' }); const c = JSON.parse(localStorage.getItem('cover_gen_style') || 'null'); if (c) cfg.style = c; } catch (e) {}
+try { const o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); Object.assign(cfg, { prov: o.prov || cfg.prov, model: o.model || cfg.model, key: o.key || '', quality: o.quality || 'low' }); const c = JSON.parse(localStorage.getItem('cover_gen_style2') || 'null'); if (c) cfg.style = c; } catch (e) {}
 if (cfg.prov === 'openai' && cfg.model === 'gpt-image-1') cfg.model = DEF.openai;
 $('#prov').value = cfg.prov; $('#model').value = cfg.model; $('#key').value = cfg.key; $('#style').value = cfg.style; $('#qual').value = cfg.quality;
 $('#prov').onchange = () => { $('#model').value = DEF[$('#prov').value]; };
 const readCfg = () => { cfg = { prov: $('#prov').value, model: $('#model').value.trim(), key: $('#key').value.trim(), style: $('#style').value.trim(), quality: $('#qual').value }; };
 const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 'st ' + (c || ''); };
 $('#save').onclick = () => { readCfg(); let o = {}; try { o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); } catch (e) {}
-  localStorage.setItem('safety_gen_cfg', JSON.stringify({ ...o, prov: cfg.prov, model: cfg.model, key: cfg.key, quality: cfg.quality })); localStorage.setItem('cover_gen_style', JSON.stringify(cfg.style)); say('บันทึกแล้ว ✔', 'ok'); };
+  localStorage.setItem('safety_gen_cfg', JSON.stringify({ ...o, prov: cfg.prov, model: cfg.model, key: cfg.key, quality: cfg.quality })); localStorage.setItem('cover_gen_style2', JSON.stringify(cfg.style)); say('บันทึกแล้ว ✔', 'ok'); };
 
 /* ---- เกม + คำสั่งอัตโนมัติ ---- */
 const key = g => g.url.replace(/\.html.*$/, '');
 const games = GAMES.filter(g => g.url && g.players >= 1);
-const autoPrompt = g => `Cover art for a classroom game called "${g.title}" (subject: ${g.subject}). What the game is about: ${g.desc} Show a fun, easy-to-understand scene or objects that represent this topic.`;
+const wt = () => $('#withText').checked;
+const autoPrompt = g => `Game cover art for a kids classroom game "${g.title}" (subject: ${g.subject}). The game is about: ${g.desc} Show a fun, easy-to-understand scene with cute characters and objects that represent this topic.` + (wt() ? ` Put the title "${g.title}" as large, bold, colorful bubble-style lettering with a thick outline at the top of the image; spell it exactly.` : ' Do not include any text, letters, numbers or logos.');
 let prompts = {}; try { prompts = JSON.parse(localStorage.getItem('cover_prompts') || '{}'); } catch (e) {}
-$('#resetp').onclick = () => { prompts = {}; localStorage.removeItem('cover_prompts'); render(); };
+$('#withText').checked = localStorage.getItem('cover_withtext') !== '0';
+$('#withText').onchange = () => { localStorage.setItem('cover_withtext', wt() ? '1' : '0'); prompts = {}; localStorage.removeItem('cover_prompts'); render(); };
+$('#resetp').onclick = () => { prompts = {}; localStorage.removeItem('cover_prompts'); $('#style').value = STYLE; render(); };
 
 /* ---- เก็บภาพในเครื่อง (IndexedDB) ---- */
 const open = () => new Promise((res, rej) => { const r = indexedDB.open('cg_covers', 1); r.onupgradeneeded = () => r.result.createObjectStore('imgs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
