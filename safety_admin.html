@@ -60,7 +60,16 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="box">
-  <h2>4) สำรอง / ใช้ข้ามเครื่อง</h2>
+  <h2>4) ☁ อัปโหลดขึ้นเว็บ (ให้ทุกเครื่องเห็นภาพเดียวกัน)</h2>
+  <div class="st">กดแล้วระบบส่งภาพ+ฉากที่สร้างไว้ในเครื่องนี้ขึ้นไปเก็บในที่เก็บโค้ดของเว็บเป็น "การบันทึกครั้งเดียว" แล้ว Vercel จะอัปเดตเว็บเองใน ~1 นาที หลังจากนั้นทุกเครื่องเห็นภาพ</div>
+  <div class="warn" style="margin:8px 0">🔐 ต้องใช้ <b>GitHub Token</b> (สร้างที่ GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → เลือกเฉพาะที่เก็บ classroom-games → Repository permissions → <b>Contents: Read and write</b>) โทเคนเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ใส่ในเครื่องนักเรียน</div>
+  <div class="row"><div><label>ที่เก็บ (owner/repo)</label><input id="ghrepo"></div><div><label>สาขา</label><input id="ghbr"></div></div>
+  <label>GitHub Token</label><input id="ghtoken" type="password" autocomplete="off" placeholder="github_pat_...">
+  <div class="row"><button id="up">☁ อัปโหลดขึ้นเว็บ</button><span id="upm" class="st"></span></div>
+</div>
+
+<div class="box">
+  <h2>5) สำรองเป็นไฟล์</h2>
   <div class="st">ภาพที่สร้างเก็บในเครื่องนี้เท่านั้น ถ้าจะให้เครื่องอื่นเห็นด้วย ให้ดาวน์โหลดไฟล์แล้วส่งให้ผู้ดูแลเว็บใส่ไว้ในโฟลเดอร์ img/safety ของเว็บ</div>
   <div class="row"><button id="exp">⬇ ดาวน์โหลดภาพ+ฉากทั้งหมด (.json)</button><button class="gr" id="impb">⬆ นำเข้าไฟล์</button><input type="file" id="imp" accept=".json" style="display:none"></div>
 </div>
@@ -156,6 +165,34 @@ $('#imp').onchange = async e => {
     if (Array.isArray(j.scenes)) SafetyImg.saveCustom([...SafetyImg.custom().filter(c => !j.scenes.some(x => x.id === c.id)), ...j.scenes]);
     for (const [k, v] of Object.entries(j.images || {})) if (v.startsWith('data:')) await SafetyImg.put(k, v);
     render(); alert('นำเข้าแล้ว'); } catch (er) { alert('ไฟล์ไม่ถูกต้อง'); }
+};
+/* ---- อัปโหลดขึ้นเว็บผ่าน GitHub (1 คอมมิตเดียว: blobs → tree → commit → update ref) ---- */
+let gh = { repo: 'princenoodangz-bot/classroom-games', br: 'main', token: '' };
+try { Object.assign(gh, JSON.parse(localStorage.getItem('safety_gh') || '{}')); } catch (e) {}
+$('#ghrepo').value = gh.repo; $('#ghbr').value = gh.br; $('#ghtoken').value = gh.token;
+$('#up').onclick = async () => {
+  const m = $('#upm'), say2 = (t, c) => { m.textContent = t; m.className = 'st ' + (c || ''); };
+  gh = { repo: $('#ghrepo').value.trim(), br: $('#ghbr').value.trim() || 'main', token: $('#ghtoken').value.trim() };
+  localStorage.setItem('safety_gh', JSON.stringify(gh));
+  if (!gh.token || !/^[^/]+\/[^/]+$/.test(gh.repo)) { say2('ใส่ที่เก็บ (เช่น princenoodangz-bot/classroom-games) และ GitHub Token ก่อน', 'er'); return; }
+  const imgs = Object.entries(SafetyImg.all()).filter(([, v]) => typeof v === 'string' && v.startsWith('data:image/jpeg'));
+  const custom = SafetyImg.custom(); if (!imgs.length && !custom.length) { say2('ยังไม่มีภาพหรือฉากให้อัปโหลด', 'er'); return; }
+  const api = async (path, opt = {}) => { const r = await fetch('https://api.github.com/repos/' + gh.repo + path, { ...opt, headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }); const j = r.status === 204 ? {} : await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.message || 'HTTP ' + r.status)); e.status = r.status; throw e; } return j; };
+  $('#up').disabled = true;
+  try {
+    say2('กำลังอ่านสถานะเว็บ...'); const ref = await api('/git/ref/heads/' + encodeURIComponent(gh.br)), base = ref.object.sha, bc = await api('/git/commits/' + base), tree = [];
+    for (let i = 0; i < imgs.length; i++) { say2(`กำลังส่งภาพ ${i + 1}/${imgs.length}...`); const [id, v] = imgs[i];
+      const b = await api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: v.split(',')[1], encoding: 'base64' }) }); tree.push({ path: 'img/safety/' + id + '.jpg', mode: '100644', type: 'blob', sha: b.sha }); }
+    /* รวมรายการฉากที่เพิ่มเองกับของเดิมบนเว็บ (ไม่ทับฉากที่คนอื่นเพิ่มไว้) */
+    let remote = []; try { const f = await api('/contents/img/safety/scenes.json?ref=' + encodeURIComponent(gh.br)); remote = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); } catch (e) { if (e.status && e.status !== 404) throw e; }
+    const merged = [...remote.filter(x => !custom.some(c => c.id === x.id)), ...custom];
+    const sb = await api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: JSON.stringify(merged, null, 1), encoding: 'utf-8' }) }); tree.push({ path: 'img/safety/scenes.json', mode: '100644', type: 'blob', sha: sb.sha });
+    say2('กำลังบันทึก...'); const nt = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: bc.tree.sha, tree }) });
+    const cm = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: `เพิ่มภาพศึกอุบัติเหตุ ${imgs.length} ภาพ (อัปโหลดจากหน้าตั้งค่า)`, tree: nt.sha, parents: [base] }) });
+    await api('/git/refs/heads/' + encodeURIComponent(gh.br), { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) });
+    say2(`อัปโหลดสำเร็จ ✔ ${imgs.length} ภาพ — รอเว็บอัปเดตประมาณ 1 นาที แล้วทุกเครื่องจะเห็นภาพ`, 'ok');
+  } catch (e) { say2('ไม่สำเร็จ: ' + e.message + (e.status === 401 || e.status === 403 || e.status === 404 ? ' (ตรวจว่าโทเคนมีสิทธิ์ Contents: Read and write ของที่เก็บนี้)' : ''), 'er'); }
+  $('#up').disabled = false;
 };
 showCfg(); SafetyImg.load(Safety.SC.map(x => x.id)).catch(() => {}).then(render);
 </script>
