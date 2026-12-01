@@ -172,9 +172,11 @@ try { Object.assign(gh, JSON.parse(localStorage.getItem('safety_gh') || '{}')); 
 $('#ghrepo').value = gh.repo; $('#ghbr').value = gh.br; $('#ghtoken').value = gh.token;
 $('#up').onclick = async () => {
   const m = $('#upm'), say2 = (t, c) => { m.textContent = t; m.className = 'st ' + (c || ''); };
-  gh = { repo: $('#ghrepo').value.trim(), br: $('#ghbr').value.trim() || 'main', token: $('#ghtoken').value.trim() };
+  gh = { repo: $('#ghrepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, ''), br: $('#ghbr').value.trim() || 'main', token: $('#ghtoken').value.trim() };
   localStorage.setItem('safety_gh', JSON.stringify(gh));
-  if (!gh.token || !/^[^/]+\/[^/]+$/.test(gh.repo)) { say2('ใส่ที่เก็บ (เช่น princenoodangz-bot/classroom-games) และ GitHub Token ก่อน', 'er'); return; }
+  $('#ghrepo').value = gh.repo;
+  if (!/^[^/\s]+\/[^/\s]+$/.test(gh.repo)) { say2('ช่อง "ที่เก็บ" ต้องเป็นรูปแบบ ชื่อผู้ใช้/ชื่อที่เก็บ เช่น princenoodangz-bot/classroom-games', 'er'); return; }
+  if (!gh.token) { say2('ยังไม่ได้ใส่ GitHub Token — วางโทเคน (ขึ้นต้นด้วย github_pat_ หรือ ghp_) ในช่องด้านบนก่อน', 'er'); return; }
   const imgs = Object.entries(SafetyImg.all()).filter(([, v]) => typeof v === 'string' && v.startsWith('data:image/jpeg'));
   const custom = SafetyImg.custom(); if (!imgs.length && !custom.length) { say2('ยังไม่มีภาพหรือฉากให้อัปโหลด', 'er'); return; }
   const api = async (path, opt = {}) => { const r = await fetch('https://api.github.com/repos/' + gh.repo + path, { ...opt, headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }); const j = r.status === 204 ? {} : await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.message || 'HTTP ' + r.status)); e.status = r.status; throw e; } return j; };
