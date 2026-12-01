@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#d9e8ff"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/>
+<g stroke="#4b5272" stroke-width="5" stroke-linecap="round"><line x1="40" y1="95" x2="360" y2="75"/><line x1="40" y1="190" x2="360" y2="170"/><line x1="130" y1="30" x2="260" y2="235" stroke="#6fc79a"/></g>
+<path d="M168 91A22 22 0 0 1 185 112" fill="none" stroke="#e0743a" stroke-width="5"/><path d="M226 168A22 22 0 0 0 213 148" fill="none" stroke="#2a8f6a" stroke-width="5"/>
+<text x="206" y="118" font-family="Kanit,Thonburi,sans-serif" font-size="22" font-weight="800" fill="#e0743a" stroke="#fff" stroke-width="4" paint-order="stroke">?°</text>
+<text x="150" y="152" font-family="Kanit,Thonburi,sans-serif" font-size="22" font-weight="800" fill="#2a8f6a" stroke="#fff" stroke-width="4" paint-order="stroke">70°</text>
+<text x="200" y="272" font-family="Kanit,Thonburi,sans-serif" font-size="40" font-weight="800" text-anchor="middle" fill="#fff" stroke="#5a48b0" stroke-width="8" paint-order="stroke">ศึกเส้นขนาน</text></svg>

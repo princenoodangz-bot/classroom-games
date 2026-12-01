@@ -26,6 +26,8 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.5–ป.6', players:2, url:'protractor_place_duel.html', cover:'covers/protractor_place_duel.svg', score:false },
   { title:'ศึกเส้นตัดขวาง', desc:'ดูภาพเส้นขนานกับเส้นตัดขวาง ตอบมุมภายใน มุมภายนอก มุมแย้ง และมุมภายในข้างเดียวกัน',
     subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'transversal_duel.html', cover:'covers/transversal_duel.svg', score:false },
+  { title:'ศึกเส้นขนาน', desc:'แบบฝึกหัดเส้นขนาน: รู้มุมหนึ่งแล้วหาอีกมุม (∠KPO) และดูมุมภายในข้างเดียวกันว่าเส้นขนานกันหรือไม่ มีโหมดสอบ',
+    subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'parallel_duel.html', cover:'covers/parallel_duel.svg', score:false },
   /* ---------- วิทยาศาสตร์ (เกม AR: ใช้กล้องจับมือ หรือเมาส์/ทัช เล่นคนเดียว) ---------- */
   { title:'AR แยกสารผสม', desc:'ชกลูกโป่งเลือกวิธีแยกสารผสม: กรอง ร่อน ตกตะกอน แม่เหล็ก ระเหย ระเหิด 10 ข้อ',
     subject:'วิทยาศาสตร์', grade:'ป.6', players:1, url:'sci_mixture.html', tag:'AR กล้อง/มือ · 1 ผู้เล่น', cover:'covers/sci_mixture.svg', score:false },

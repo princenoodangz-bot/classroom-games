@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกเส้นขนาน</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="parallel_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกเส้นขนาน', icon: '📏', blurb: 'เส้นขนานกับเส้นตัดขวาง: หาขนาดมุม และตัดสินว่าขนานกันหรือไม่ ใครไวกว่าได้แต้ม',
+  build: Parallel.build,
+  /* รูปแบบเกม: [ชื่อ, tiers] — ชนิดโจทย์: find (หาขนาดมุม) par (ขนานหรือไม่) */
+  modes: [
+    ['📐 หาขนาดมุม', [['find']]],
+    ['✅ ขนานกันหรือไม่?', [['par']]],
+    ['รวมทั้งสองแบบ', [['find'], ['find', 'par'], ['par']]]
+  ],
+  tiers: [['find']]
+});
+</script>
+</body>
+</html>
