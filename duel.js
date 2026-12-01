@@ -346,7 +346,7 @@ function showSetup() {
     ${G.n === 1 ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น (ตอบผิดลองใหม่ได้)', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
-    <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
+    <a class="back" href="index.html">‹ เลือกเกมอื่น</a>${G.cfg.adminUrl ? `<a class="back" href="${G.cfg.adminUrl}" style="display:block;margin-top:6px;opacity:.7">⚙ สร้างภาพ/ตั้งค่า (สำหรับครู)</a>` : ''}</div>`;
 }
 
 /* ---------- แผงผู้เล่น ---------- */

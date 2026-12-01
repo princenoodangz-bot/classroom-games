@@ -11,9 +11,10 @@
 </head>
 <body>
 <script src="duel.js"></script>
+<script src="safety_images.js"></script>
 <script src="safety_bank.js"></script>
 <script>
-Duel.init({
+SafetyImg.load(Safety.SC.map(x => x.id)).catch(() => {}).then(() => Duel.init({
   title: 'ศึกอุบัติเหตุ', icon: '🚑', blurb: 'ดูภาพแล้วตอบ: เป็นอุบัติเหตุไหม เกิดที่ไหน ป้องกันอย่างไร ใครไวกว่าได้แต้ม',
   build: Safety.build,
   /* รูปแบบเกม: [ชื่อ, tiers] — ชนิดโจทย์: one where where2 prevent hazard (ดู safety_bank.js) */
@@ -24,8 +25,8 @@ Duel.init({
     ['วิธีป้องกัน', [['prevent']]],
     ['หาจุดอันตราย', [['hazard']]]
   ],
-  tiers: [['one']]
-});
+  tiers: [['one']], adminUrl: 'safety_admin.html'
+}));
 </script>
 </body>
 </html>

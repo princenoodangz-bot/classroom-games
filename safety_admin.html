@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างภาพ — ศึกอุบัติเหตุ (สำหรับครู)</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Kanit',Thonburi,sans-serif;background:#f3ecff;color:#3b4260;padding:16px;max-width:980px;margin:0 auto}
+h1{margin:6px 0;font-size:30px}h2{margin:0 0 8px;font-size:22px}
+.box{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 8px 22px rgba(120,100,170,.15)}
+label{display:block;font-weight:600;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:2px solid #d9d2f3;border-radius:12px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:9px 16px;background:linear-gradient(90deg,#a8e6cf,#9fd8f0);color:#2f4a55;cursor:pointer}
+button.pk{background:linear-gradient(90deg,#ffc2d9,#ffd9a8)}button.gr{background:#e6e3f3}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 200px}.row>button{flex:0 0 auto}
+.warn{background:#fff3cd;border:2px solid #ffd166;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5}
+.sc{display:grid;grid-template-columns:200px 1fr;gap:12px;padding:12px 0;border-top:2px dashed #eee}
+.th{width:200px;height:150px;border-radius:14px;background:#eef;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.th img,.th svg{width:100%;height:100%;object-fit:contain}
+.st{font-size:14px;margin:4px 0}.ok{color:#177a47}.er{color:#c0392b}
+.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8e6cf,#9fd8f0)}
+@media(max-width:640px){.sc{grid-template-columns:1fr}.th{width:100%;height:200px}}
+</style>
+</head>
+<body>
+<a href="safety_duel.html">‹ กลับไปเกมศึกอุบัติเหตุ</a>
+<h1>🎨 สร้างภาพเกมศึกอุบัติเหตุ</h1>
+
+<div class="box">
+  <h2>1) ตั้งค่า API</h2>
+  <div class="warn">🔐 คีย์ API จะถูกเก็บ <b>เฉพาะในเบราว์เซอร์เครื่องนี้</b> ไม่ถูกส่งไปที่ไหนนอกจากบริการสร้างภาพที่เลือก — ควรตั้งวงเงินการใช้จ่ายในบัญชีผู้ให้บริการ และไม่ใช้หน้านี้บน iPad ของนักเรียน การสร้างภาพมีค่าใช้จ่ายตามราคาของผู้ให้บริการ</div>
+  <div class="row"><div><label>ผู้ให้บริการ</label><select id="prov"><option value="openai">OpenAI (GPT Image)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></div>
+  <div><label>ชื่อโมเดล (แก้ได้ถ้าชื่อเปลี่ยน)</label><input id="model"></div></div>
+  <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
+  <label>สไตล์ภาพ (ใส่ต่อหน้าคำสั่งของทุกภาพ เพื่อให้ภาพทั้งชุดหน้าตาเหมือนกัน)</label><textarea id="style"></textarea>
+  <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="test">ทดลองเชื่อมต่อ</button><span id="msg" class="st"></span></div>
+</div>
+
+<div class="box">
+  <h2>2) ภาพของแต่ละฉาก</h2>
+  <div class="row"><button id="genAll">✨ สร้างภาพทุกฉากที่ยังไม่มี</button><div><div class="bar"><i id="pbar"></i></div><div class="st" id="pt"></div></div></div>
+  <div id="list"></div>
+</div>
+
+<div class="box">
+  <h2>3) เพิ่มฉากใหม่</h2>
+  <label>ชื่อฉาก (ให้ครูเห็นเอง)</label><input id="nn" placeholder="เช่น เด็กเล่นไม้ขีดไฟ">
+  <label>อธิบายภาพ (ภาษาอังกฤษจะได้ภาพตรงกว่า)</label><textarea id="np" placeholder="a Thai child playing with matches near curtains at home, looking scared"></textarea>
+  <div class="row"><div><label>เป็นอุบัติเหตุไหม</label><select id="na"><option value="1">เป็นอุบัติเหตุ</option><option value="0">ไม่ใช่อุบัติเหตุ</option></select></div>
+  <div><label>เกิดที่ไหน (ถ้าเป็นอุบัติเหตุ)</label><select id="npl"><option value="home">ที่บ้าน</option><option value="school">ที่โรงเรียน</option><option value="class">ในห้องเรียน</option></select></div></div>
+  <label>วิธีป้องกัน (ถ้าเป็นอุบัติเหตุ — ไม่บังคับ) บรรทัดแรก = วิธีที่ถูก, อีก 2 บรรทัด = วิธีที่ผิด</label><textarea id="nv" placeholder="ไม่เล่นไม้ขีดไฟ และเก็บให้พ้นมือเด็ก&#10;จุดไม้ขีดไฟเล่นกับเพื่อน&#10;เก็บไม้ขีดไว้ใต้หมอน"></textarea>
+  <div class="row"><button id="add">+ เพิ่มฉาก</button></div>
+</div>
+
+<div class="box">
+  <h2>4) สำรอง / ใช้ข้ามเครื่อง</h2>
+  <div class="st">ภาพที่สร้างเก็บในเครื่องนี้เท่านั้น ถ้าจะให้เครื่องอื่นเห็นด้วย ให้ดาวน์โหลดไฟล์แล้วส่งให้ผู้ดูแลเว็บใส่ไว้ในโฟลเดอร์ img/safety ของเว็บ</div>
+  <div class="row"><button id="exp">⬇ ดาวน์โหลดภาพ+ฉากทั้งหมด (.json)</button><button class="gr" id="impb">⬆ นำเข้าไฟล์</button><input type="file" id="imp" accept=".json" style="display:none"></div>
+</div>
+
+<script src="safety_images.js"></script>
+<script src="safety_bank.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const DEF = { openai: 'gpt-image-1', gemini: 'gemini-2.5-flash-image' };
+let cfg = { prov: 'openai', model: DEF.openai, key: '', style: Safety.STYLE };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}')); } catch (e) {}
+function showCfg() { $('#prov').value = cfg.prov; $('#model').value = cfg.model; $('#key').value = cfg.key; $('#style').value = cfg.style; }
+function readCfg() { cfg = { prov: $('#prov').value, model: $('#model').value.trim(), key: $('#key').value.trim(), style: $('#style').value.trim() }; }
+$('#prov').onchange = () => { $('#model').value = DEF[$('#prov').value]; };
+$('#save').onclick = () => { readCfg(); localStorage.setItem('safety_gen_cfg', JSON.stringify(cfg)); say('บันทึกแล้ว ✔', 'ok'); };
+const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 'st ' + (c || ''); };
+
+/* ---- เรียก API สร้างภาพ (เรียกจากเบราว์เซอร์ของครูโดยตรง) ---- */
+async function genRaw(prompt) {
+  if (!cfg.key) throw new Error('ยังไม่ได้ใส่ API Key');
+  if (cfg.prov === 'openai') {
+    const call = async body => fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key }, body: JSON.stringify(body) });
+    let r = await call({ model: cfg.model, prompt, n: 1, size: '1536x1024' });
+    if (r.status === 400) r = await call({ model: cfg.model, prompt, n: 1 });      // บางโมเดลไม่รองรับขนาดนี้ ลองใหม่แบบไม่ระบุ
+    const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+    const d = j.data && j.data[0]; if (!d) throw new Error('ไม่ได้รับภาพ');
+    return d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
+  }
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
+  const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  const p = parts.find(x => x.inlineData || x.inline_data); if (!p) throw new Error('โมเดลไม่ส่งภาพกลับมา (ลองสร้างใหม่ หรือแก้คำอธิบาย)');
+  const d = p.inlineData || p.inline_data; return `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`;
+}
+/* ย่อภาพให้กว้างไม่เกิน 1000px เป็น JPEG เพื่อประหยัดที่เก็บ */
+const shrink = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const k = Math.min(1, 1000 / i.width), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .86)); }; i.onerror = () => rej(new Error('อ่านภาพไม่ได้')); i.src = src; });
+async function makeFor(sc) { const url = await genRaw(cfg.style + ' ' + $('#p_' + sc.id).value.trim()); await SafetyImg.put(sc.id, await shrink(url)); }
+
+$('#test').onclick = async () => { readCfg(); say('กำลังทดลอง...'); try { await genRaw(cfg.style + ' a simple smiling sun'); say('เชื่อมต่อได้ ✔ (ทดลองนี้มีค่าใช้จ่าย 1 ภาพ)', 'ok'); } catch (e) { say('ไม่สำเร็จ: ' + e.message, 'er'); } };
+
+/* ---- รายการฉาก ---- */
+const allSc = () => [...Safety.SC, ...SafetyImg.custom().map(c => ({ ...c, custom: true, svg: () => '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><text x="200" y="150" text-anchor="middle" font-size="40">🖼️</text></svg>' }))];
+function render() {
+  const L = $('#list'); L.innerHTML = '';
+  allSc().forEach(sc => {
+    const d = document.createElement('div'); d.className = 'sc';
+    const has = SafetyImg.has(sc.id);
+    d.innerHTML = `<div class="th" id="t_${sc.id}">${has ? `<img src="${SafetyImg.url(sc.id)}">` : sc.svg()}</div>
+      <div><b>${sc.name || sc.id}</b> <span class="st">${sc.acc ? '⚠️ อุบัติเหตุ' : '✅ ไม่ใช่อุบัติเหตุ'}${sc.place ? ' · ' + ({ home: 'บ้าน', school: 'โรงเรียน', class: 'ห้องเรียน' })[sc.place] : ''}${has ? ' · <span class="ok">มีภาพที่สร้างแล้ว</span>' : (sc.custom ? ' · <span class="er">ยังไม่มีภาพ (ยังไม่ใช้ในเกม)</span>' : ' · ใช้ภาพการ์ตูนโค้ดอยู่')}</span>
+      <textarea id="p_${sc.id}">${(sc.prompt || '').replace(/</g, '&lt;')}</textarea>
+      <div class="row"><button data-g="${sc.id}">${has ? '🔄 สร้างใหม่' : '✨ สร้างภาพ'}</button>${has ? `<button class="gr" data-d="${sc.id}">ลบภาพ</button>` : ''}${sc.custom ? `<button class="pk" data-x="${sc.id}">ลบฉากนี้</button>` : ''}<span class="st" id="s_${sc.id}"></span></div></div>`;
+    L.appendChild(d);
+  });
+}
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { readCfg(); const sc = allSc().find(x => x.id === b.dataset.g), s = $('#s_' + sc.id); b.disabled = true; s.textContent = 'กำลังสร้าง...'; try { await makeFor(sc); render(); } catch (er) { s.textContent = 'ไม่สำเร็จ: ' + er.message; s.className = 'st er'; b.disabled = false; } }
+  else if (b.dataset.d) { await SafetyImg.del(b.dataset.d); render(); }
+  else if (b.dataset.x) { if (confirm('ลบฉากนี้?')) { SafetyImg.saveCustom(SafetyImg.custom().filter(c => c.id !== b.dataset.x)); await SafetyImg.del(b.dataset.x); render(); } }
+});
+$('#genAll').onclick = async () => {
+  readCfg(); const todo = allSc().filter(s => !SafetyImg.has(s.id)); if (!todo.length) { $('#pt').textContent = 'ทุกฉากมีภาพแล้ว'; return; }
+  if (!confirm(`จะสร้างภาพ ${todo.length} ภาพ (มีค่าใช้จ่ายตามราคาผู้ให้บริการ) ดำเนินการต่อ?`)) return;
+  $('#genAll').disabled = true; let ok = 0, fail = 0;
+  for (let i = 0; i < todo.length; i++) { $('#pt').textContent = `กำลังสร้าง ${i + 1}/${todo.length}: ${todo[i].name || todo[i].id}`; $('#pbar').style.width = (i / todo.length * 100) + '%';
+    try { await makeFor(todo[i]); ok++; } catch (e) { fail++; $('#pt').textContent = 'ผิดพลาด: ' + e.message; if (/key|auth|quota|billing|limit/i.test(e.message)) break; } }
+  $('#pbar').style.width = '100%'; $('#pt').textContent = `เสร็จ: สำเร็จ ${ok} ภาพ${fail ? ' · ไม่สำเร็จ ' + fail : ''}`; $('#genAll').disabled = false; render();
+};
+$('#add').onclick = () => {
+  const name = $('#nn').value.trim(), prompt = $('#np').value.trim(); if (!name || !prompt) { alert('ใส่ชื่อฉากและคำอธิบายภาพก่อน'); return; }
+  const acc = $('#na').value === '1', v = $('#nv').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const sc = { id: 'c' + Date.now().toString(36), name, prompt, acc }; if (acc) { sc.place = $('#npl').value; if (v.length >= 3) sc.prevent = v.slice(0, 3); }
+  SafetyImg.saveCustom([...SafetyImg.custom(), sc]); ['#nn', '#np', '#nv'].forEach(s => $(s).value = ''); render(); say('', '');
+};
+$('#exp').onclick = () => {
+  const blob = new Blob([JSON.stringify({ scenes: SafetyImg.custom(), images: SafetyImg.all() })], { type: 'application/json' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'safety-images.json'; a.click();
+};
+$('#impb').onclick = () => $('#imp').click();
+$('#imp').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text());
+    if (Array.isArray(j.scenes)) SafetyImg.saveCustom([...SafetyImg.custom().filter(c => !j.scenes.some(x => x.id === c.id)), ...j.scenes]);
+    for (const [k, v] of Object.entries(j.images || {})) if (v.startsWith('data:')) await SafetyImg.put(k, v);
+    render(); alert('นำเข้าแล้ว'); } catch (er) { alert('ไฟล์ไม่ถูกต้อง'); }
+};
+showCfg(); SafetyImg.load(Safety.SC.map(x => x.id)).catch(() => {}).then(render);
+</script>
+</body>
+</html>
