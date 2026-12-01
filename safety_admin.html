@@ -35,6 +35,8 @@ button:disabled{opacity:.5}
   <div class="warn">🔐 คีย์ API จะถูกเก็บ <b>เฉพาะในเบราว์เซอร์เครื่องนี้</b> ไม่ถูกส่งไปที่ไหนนอกจากบริการสร้างภาพที่เลือก — ควรตั้งวงเงินการใช้จ่ายในบัญชีผู้ให้บริการ และไม่ใช้หน้านี้บน iPad ของนักเรียน การสร้างภาพมีค่าใช้จ่ายตามราคาของผู้ให้บริการ</div>
   <div class="row"><div><label>ผู้ให้บริการ</label><select id="prov"><option value="openai">OpenAI (GPT Image)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></div>
   <div><label>ชื่อโมเดล (แก้ได้ถ้าชื่อเปลี่ยน)</label><input id="model"></div></div>
+  <label>คุณภาพ/ความละเอียดภาพ (OpenAI) — ยิ่งต่ำยิ่งถูก ภาพในเกมใช้ขนาดไม่ใหญ่ ระดับ "ประหยัด" ก็เพียงพอ</label><select id="qual"><option value="low">ประหยัดสุด (low) — ถูกที่สุด แนะนำ</option><option value="medium">กลาง (medium)</option><option value="high">สูง (high) — แพงที่สุด</option></select>
+  <div class="st">Gemini ไม่มีตัวเลือกคุณภาพ คิดราคาต่อภาพคงที่ (โมเดล flash-image ค่อนข้างถูก)</div>
   <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
   <label>สไตล์ภาพ (ใส่ต่อหน้าคำสั่งของทุกภาพ เพื่อให้ภาพทั้งชุดหน้าตาเหมือนกัน)</label><textarea id="style"></textarea>
   <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="test">ทดลองเชื่อมต่อ</button><span id="msg" class="st"></span></div>
@@ -67,10 +69,10 @@ button:disabled{opacity:.5}
 <script>
 const $ = s => document.querySelector(s);
 const DEF = { openai: 'gpt-image-1', gemini: 'gemini-2.5-flash-image' };
-let cfg = { prov: 'openai', model: DEF.openai, key: '', style: Safety.STYLE };
+let cfg = { prov: 'openai', model: DEF.openai, key: '', style: Safety.STYLE, quality: 'low' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}')); } catch (e) {}
-function showCfg() { $('#prov').value = cfg.prov; $('#model').value = cfg.model; $('#key').value = cfg.key; $('#style').value = cfg.style; }
-function readCfg() { cfg = { prov: $('#prov').value, model: $('#model').value.trim(), key: $('#key').value.trim(), style: $('#style').value.trim() }; }
+function showCfg() { $('#prov').value = cfg.prov; $('#model').value = cfg.model; $('#key').value = cfg.key; $('#style').value = cfg.style; $('#qual').value = cfg.quality || 'low'; }
+function readCfg() { cfg = { prov: $('#prov').value, model: $('#model').value.trim(), key: $('#key').value.trim(), style: $('#style').value.trim(), quality: $('#qual').value }; }
 $('#prov').onchange = () => { $('#model').value = DEF[$('#prov').value]; };
 $('#save').onclick = () => { readCfg(); localStorage.setItem('safety_gen_cfg', JSON.stringify(cfg)); say('บันทึกแล้ว ✔', 'ok'); };
 const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 'st ' + (c || ''); };
@@ -80,8 +82,10 @@ async function genRaw(prompt) {
   if (!cfg.key) throw new Error('ยังไม่ได้ใส่ API Key');
   if (cfg.prov === 'openai') {
     const call = async body => fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key }, body: JSON.stringify(body) });
-    let r = await call({ model: cfg.model, prompt, n: 1, size: '1536x1024' });
-    if (r.status === 400) r = await call({ model: cfg.model, prompt, n: 1 });      // บางโมเดลไม่รองรับขนาดนี้ ลองใหม่แบบไม่ระบุ
+    const q = cfg.quality || 'low';
+    let r = await call({ model: cfg.model, prompt, n: 1, size: '1536x1024', quality: q });
+    if (r.status === 400) r = await call({ model: cfg.model, prompt, n: 1, quality: q });      // บางโมเดลไม่รองรับขนาดนี้ ลองใหม่แบบไม่ระบุขนาด
+    if (r.status === 400) r = await call({ model: cfg.model, prompt, n: 1 });                  // หรือไม่รองรับ quality เลย
     const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
     const d = j.data && j.data[0]; if (!d) throw new Error('ไม่ได้รับภาพ');
     return d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
@@ -93,8 +97,8 @@ async function genRaw(prompt) {
   const p = parts.find(x => x.inlineData || x.inline_data); if (!p) throw new Error('โมเดลไม่ส่งภาพกลับมา (ลองสร้างใหม่ หรือแก้คำอธิบาย)');
   const d = p.inlineData || p.inline_data; return `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`;
 }
-/* ย่อภาพให้กว้างไม่เกิน 1000px เป็น JPEG เพื่อประหยัดที่เก็บ */
-const shrink = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const k = Math.min(1, 1000 / i.width), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .86)); }; i.onerror = () => rej(new Error('อ่านภาพไม่ได้')); i.src = src; });
+/* ย่อภาพให้กว้างไม่เกิน 800px เป็น JPEG เพื่อประหยัดที่เก็บ */
+const shrink = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const k = Math.min(1, 800 / i.width), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .82)); }; i.onerror = () => rej(new Error('อ่านภาพไม่ได้')); i.src = src; });
 async function makeFor(sc) { const url = await genRaw(cfg.style + ' ' + $('#p_' + sc.id).value.trim()); await SafetyImg.put(sc.id, await shrink(url)); }
 
 $('#test').onclick = async () => { readCfg(); say('กำลังทดลอง...'); try { await genRaw(cfg.style + ' a simple smiling sun'); say('เชื่อมต่อได้ ✔ (ทดลองนี้มีค่าใช้จ่าย 1 ภาพ)', 'ok'); } catch (e) { say('ไม่สำเร็จ: ' + e.message, 'er'); } };
