@@ -340,13 +340,13 @@ function showSetup() {
   game.innerHTML = ''; game.className = ''; S = []; mid.style.display = 'none';
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
-  setupEl.innerHTML = `<div class="sbox"><div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
+  setupEl.innerHTML = `<div class="sbox">${G.cfg.adminUrl ? `<a class="adm" href="${G.cfg.adminUrl}">⚙ ตั้งค่า (ครู)</a>` : ''}<div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
     ${G.cfg.modes ? `<h3>รูปแบบเกม</h3><div class="chips">${G.cfg.modes.map((m, k) => chip('m', k, m[0], G.mode === k)).join('')}</div>` : ''}
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     ${G.n === 1 ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น (ตอบผิดลองใหม่ได้)', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
-    <a class="back" href="index.html">‹ เลือกเกมอื่น</a>${G.cfg.adminUrl ? `<a class="back" href="${G.cfg.adminUrl}" style="display:block;margin-top:6px;opacity:.7">⚙ สร้างภาพ/ตั้งค่า (สำหรับครู)</a>` : ''}</div>`;
+    <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
 }
 
 /* ---------- แผงผู้เล่น ---------- */
