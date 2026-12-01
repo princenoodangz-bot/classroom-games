@@ -84,3 +84,8 @@ body.solo .side{padding-top:20px}
 
 /* หลายนิ้วพร้อมกัน: ปิดท่าทางของเบราว์เซอร์ (ซูม/เลื่อน) ให้ทุกนิ้วทำงานแยกกัน */
 *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+
+.a.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.a.three button{font-size:calc(var(--u)*5)}
+.a.long{grid-template-columns:1fr}
+.a.long button{height:auto;min-height:calc(var(--u)*9.6);font-size:calc(var(--u)*3.9);white-space:normal;line-height:1.2;padding:4px 10px}

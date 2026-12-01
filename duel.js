@@ -207,6 +207,7 @@ function choiceQ(o) {
 const MULT20 = [40, 60, 80, 100, 120, 140, 160, 200, 240, 300, 400];
 const PRICES = [200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000];
 function buildQ(type) {
+  if (G.cfg.build) { const cq = G.cfg.build(type); if (cq) return cq; }   /* เกมที่มีโจทย์เอง (เช่น ศึกอุบัติเหตุ) */
   const [t, arg] = type.split(':');
   switch (t) {
     case 'of': {
@@ -305,7 +306,7 @@ const LAYOUT = {
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
 const LOCK_MS = 2000, TOL = 3;
-const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1, exam: false, wrongs: [] };
+const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1, exam: false, wrongs: [], mode: 0 };
 let S = [], game, fill, mid, setupEl;
 
 const ro = new ResizeObserver(es => es.forEach(e => sizePanel(e.target)));
@@ -315,7 +316,8 @@ function sizePanel(el) {
   el.classList.toggle('wide', w / h > 2.1);
 }
 
-function loadCfg() { try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; G.exam = c.exam === true; } } catch (e) {} }
+function loadCfg() { try { G.mode = +localStorage.getItem('duel_mode_' + G.cfg.title) || 0; if (!G.cfg.modes || G.mode >= G.cfg.modes.length) G.mode = 0; } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; G.exam = c.exam === true; } } catch (e) {} }
 function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds, exam: G.exam })); } catch (e) {} }
 
 function init(cfg) {
@@ -326,6 +328,7 @@ function init(cfg) {
     const b = e.target.closest('[data-act]'); if (!b) return; sfx.tap();
     const a = b.dataset.act;
     if (a === 'n') { G.n = +b.dataset.v; if (G.n !== 1) G.exam = false; saveCfg(); showSetup(); }
+    else if (a === 'm') { G.mode = +b.dataset.v; try { localStorage.setItem('duel_mode_' + G.cfg.title, G.mode); } catch (e) {} showSetup(); }
     else if (a === 'exam') { G.exam = b.dataset.v === '1'; saveCfg(); showSetup(); }
     else if (a === 'r') { G.rounds = +b.dataset.v; saveCfg(); showSetup(); }
     else if (a === 'go') { e.preventDefault(); startGame(); }
@@ -338,6 +341,7 @@ function showSetup() {
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox"><div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
+    ${G.cfg.modes ? `<h3>รูปแบบเกม</h3><div class="chips">${G.cfg.modes.map((m, k) => chip('m', k, m[0], G.mode === k)).join('')}</div>` : ''}
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     ${G.n === 1 ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น (ตอบผิดลองใหม่ได้)', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
@@ -373,7 +377,7 @@ function hideOv() { S.forEach(s => s.ov.classList.remove('show')); }
 
 /* ---------- ดำเนินเกม ---------- */
 function startGame() {
-  G.plan = makePlan(G.rounds, G.cfg.tiers); G.score = Array(G.n).fill(0); G.wrongs = []; G.idx = 0; G.tok++;
+  G.plan = makePlan(G.rounds, G.cfg.modes ? G.cfg.modes[G.mode][1] : G.cfg.tiers); G.score = Array(G.n).fill(0); G.wrongs = []; G.idx = 0; G.tok++;
   setupEl.className = ''; buildPanels(); hud();
   fill.style.width = '100%'; fill.style.background = '#ffd77a';
   const steps = ['3', '2', '1', 'ลุย!']; let k = 0; const tok = G.tok;

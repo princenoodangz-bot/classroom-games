@@ -35,4 +35,7 @@ const GAMES = [
     subject:'วิทยาศาสตร์', grade:'ป.6', players:1, url:'sci_rock.html', tag:'AR กล้อง/มือ · 1 ผู้เล่น', cover:'covers/sci_rock.svg', score:false },
   { title:'Project Balloon Punch', desc:'ชกลูกโป่งตอบประเภทโครงงานวิทยาศาสตร์: ทดลอง สำรวจ สิ่งประดิษฐ์ ทฤษฎี',
     subject:'วิทยาศาสตร์', grade:'ป.6', players:1, url:'sci_project.html', tag:'AR กล้อง/มือ · 1 ผู้เล่น', cover:'covers/sci_project.svg', score:false },
+  /* ---------- สุขศึกษา-พลศึกษา ---------- */
+  { title:'ศึกอุบัติเหตุ', desc:'ดูภาพแล้วตอบ: เป็นอุบัติเหตุไหม เกิดที่บ้าน/โรงเรียน/ห้องเรียน วิธีป้องกัน และหาจุดอันตราย มีโหมดสอบ',
+    subject:'สุขศึกษา-พลศึกษา', grade:'ป.5–ป.6', players:2, url:'safety_duel.html', cover:'covers/safety_duel.svg', score:false },
 ];

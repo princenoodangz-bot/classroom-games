@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกอุบัติเหตุ</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="safety_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกอุบัติเหตุ', icon: '🚑', blurb: 'ดูภาพแล้วตอบ: เป็นอุบัติเหตุไหม เกิดที่ไหน ป้องกันอย่างไร ใครไวกว่าได้แต้ม',
+  build: Safety.build,
+  /* รูปแบบเกม: [ชื่อ, tiers] — ชนิดโจทย์: one where where2 prevent hazard (ดู safety_bank.js) */
+  modes: [
+    ['รวมทุกแบบ', [['one', 'one', 'where'], ['where', 'where2', 'hazard'], ['where2', 'prevent', 'hazard']]],
+    ['1 ภาพ: เป็นอุบัติเหตุไหม?', [['one']]],
+    ['เกิดที่ไหน? (1 ภาพ / 2 ภาพ)', [['where'], ['where', 'where2'], ['where2']]],
+    ['วิธีป้องกัน', [['prevent']]],
+    ['หาจุดอันตราย', [['hazard']]]
+  ],
+  tiers: [['one']]
+});
+</script>
+</body>
+</html>

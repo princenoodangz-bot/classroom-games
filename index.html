@@ -54,7 +54,7 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 <script>
 /* รายชื่อเกมอยู่ใน games-list.js — จัดกลุ่มตามหมวด (subject) อัตโนมัติ; หน้านี้ไม่มีลิงก์ไป SchoolQuest */
 /* เพิ่มหมวดใหม่ (เช่น ภาษาอังกฤษ) แค่เพิ่มบรรทัดในนี้ แล้วใส่ subject ให้ตรงใน games-list.js — แท็บจะโผล่เองเมื่อมีเกมในหมวด */
-const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์'],['ภาษาอังกฤษ','🔤','ภาษาอังกฤษ'],['ภาษาไทย','📖','ภาษาไทย'],['ทั่วไป','🎲','ทั่วไป']];
+const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์'],['สุขศึกษา-พลศึกษา','🏃','สุขศึกษา-พละ'],['ภาษาอังกฤษ','🔤','ภาษาอังกฤษ'],['ภาษาไทย','📖','ภาษาไทย'],['ทั่วไป','🎲','ทั่วไป']];
 const wrap=document.getElementById('cats'), tabs=document.getElementById('tabs');
 function card(g){
   const a=document.createElement('a'); a.className='card'; a.href=encodeURI(g.url);
@@ -67,7 +67,7 @@ function card(g){
 CATS.forEach(([sub,ic,name])=>{
   const list=GAMES.filter(g=>g.subject===sub && g.players>=1 && g.url); if(!list.length) return;
   const sec=document.createElement('section'); sec.id='cat-'+sub;
-  sec.innerHTML=`<h2 class="cat ${sub==='วิทยาศาสตร์'?'sci':'math'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2><div class="grid"></div>`;
+  sec.innerHTML=`<h2 class="cat ${sub==='คณิตศาสตร์'?'math':'sci'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2><div class="grid"></div>`;
   list.forEach(g=>sec.querySelector('.grid').appendChild(card(g))); wrap.appendChild(sec);
   const t=document.createElement('button'); t.className='tab'; t.dataset.k=sub; t.innerHTML=`${ic} ${name}<small>${list.length}</small>`; t.onclick=()=>show(sub); tabs.appendChild(t);
 });
