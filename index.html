@@ -39,12 +39,15 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 .cat{display:flex;align-items:baseline;gap:10px;margin:30px 0 14px;font-size:clamp(22px,4vw,32px);font-weight:800;padding:6px 18px;border-radius:20px;width:fit-content}
 .cat small{font-size:15px;font-weight:600;opacity:.8}
 .cat.math{background:#ffe6f0;color:#b04a7a}.cat.sci{background:#dcf5e8;color:#2c7a55}
+.gear{position:absolute;top:14px;right:16px;font-size:26px;text-decoration:none;opacity:.55;padding:6px 10px;border-radius:14px}
+.gear:active{background:#fff}
 .foot{margin-top:30px;font-size:14px;opacity:.7}
 .foot a{color:#6f9be0}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" style="position:relative">
+  <a class="gear" href="covers_admin.html" title="ตั้งค่า (สำหรับครู)">⚙️</a>
   <h1>🏫 เกมในห้องเรียน</h1>
   <p class="sub">เล่นคนเดียวฝึกฝีมือ หรือวาง iPad ไว้ตรงกลางแล้วแข่งกัน 2–4 คน — เลือกเกมได้เลย</p>
   <div class="tabs" id="tabs"></div>
@@ -56,14 +59,17 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 /* เพิ่มหมวดใหม่ (เช่น ภาษาอังกฤษ) แค่เพิ่มบรรทัดในนี้ แล้วใส่ subject ให้ตรงใน games-list.js — แท็บจะโผล่เองเมื่อมีเกมในหมวด */
 const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์'],['สุขศึกษา-พลศึกษา','🏃','สุขศึกษา-พละ'],['ภาษาอังกฤษ','🔤','ภาษาอังกฤษ'],['ภาษาไทย','📖','ภาษาไทย'],['ทั่วไป','🎲','ทั่วไป']];
 const wrap=document.getElementById('cats'), tabs=document.getElementById('tabs');
+let COV={};
 function card(g){
+  const k=g.url.replace(/\.html.*$/,''),o=COV[k],cov=o?o.f+'?v='+o.t:g.cover;
   const a=document.createElement('a'); a.className='card'; a.href=encodeURI(g.url);
-  a.innerHTML=`<div class="cover" style="background-image:url('${g.cover}')"></div>
+  a.innerHTML=`<div class="cover" style="background-image:url('${cov}')"></div>
    <div class="body"><h2></h2><div class="tags"></div><p></p><div class="play">▶ เล่นเลย</div></div>`;
   a.querySelector('h2').textContent=g.title; a.querySelector('p').textContent=g.desc;
   [g.subject,g.tag||'1–4 ผู้เล่น',g.grade].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;a.querySelector('.tags').appendChild(s);});
   return a;
 }
+function build(){
 CATS.forEach(([sub,ic,name])=>{
   const list=GAMES.filter(g=>g.subject===sub && g.players>=1 && g.url); if(!list.length) return;
   const sec=document.createElement('section'); sec.id='cat-'+sub;
@@ -82,6 +88,8 @@ const soon=document.createElement('div'); soon.className='card soon';
 soon.innerHTML='<div class="ic">🛠️</div><h2>เกมใหม่เร็วๆ นี้</h2><p>กำลังสร้างเกมถัดไป</p>';
 const last=wrap.lastElementChild; if(last) last.querySelector('.grid').appendChild(soon);
 let k0='all'; try{k0=localStorage.getItem('cgTab')||'all'}catch(e){} if(!document.querySelector('.tab[data-k="'+k0+'"]')) k0='all'; show(k0);
+}
+fetch('covers/ai/covers.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{COV=j||{};build();});
 </script>
 </body>
 </html>

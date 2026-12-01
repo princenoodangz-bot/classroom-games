@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างภาพปกเกม (สำหรับครู)</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Kanit',Thonburi,sans-serif;background:#f3ecff;color:#3b4260;padding:16px;max-width:980px;margin:0 auto}
+h1{margin:6px 0;font-size:30px}h2{margin:0 0 8px;font-size:22px}
+.box{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 8px 22px rgba(120,100,170,.15)}
+label{display:block;font-weight:600;margin:8px 0 3px}
+input,select,textarea{font:inherit;width:100%;padding:8px 10px;border:2px solid #d9d2f3;border-radius:12px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:9px 16px;background:linear-gradient(90deg,#a8e6cf,#9fd8f0);color:#2f4a55;cursor:pointer}
+button.pk{background:linear-gradient(90deg,#ffc2d9,#ffd9a8)}button.gr{background:#e6e3f3}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 200px}.row>button{flex:0 0 auto}
+.warn{background:#fff3cd;border:2px solid #ffd166;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5}
+.g{display:grid;grid-template-columns:220px 1fr;gap:12px;padding:12px 0;border-top:2px dashed #eee}
+.th{width:220px;height:165px;border-radius:14px;background:#eef center/cover no-repeat}
+.st{font-size:14px;margin:4px 0}.ok{color:#177a47}.er{color:#c0392b}
+.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8e6cf,#9fd8f0)}
+.badge{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:#e3f1ff;color:#4a6fa5;margin-left:6px}
+.badge.n{background:#dff6e8;color:#177a47}
+@media(max-width:640px){.g{grid-template-columns:1fr}.th{width:100%;height:200px}}
+</style>
+</head>
+<body>
+<a href="index.html">‹ กลับหน้าแรก</a>
+<h1>🎨 สร้างภาพปกของแต่ละเกม</h1>
+
+<div class="box">
+  <h2>1) ตั้งค่า API</h2>
+  <div class="warn">🔐 คีย์ API เก็บ <b>เฉพาะในเบราว์เซอร์เครื่องนี้</b> (ใช้ร่วมกับหน้าตั้งค่าของเกมศึกอุบัติเหตุ ใส่ครั้งเดียวพอ) ควรตั้งวงเงินในบัญชีผู้ให้บริการ และไม่ใช้หน้านี้บน iPad ของนักเรียน การสร้างภาพมีค่าใช้จ่าย</div>
+  <div class="row"><div><label>ผู้ให้บริการ</label><select id="prov"><option value="openai">OpenAI (GPT Image)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></div>
+  <div><label>ชื่อโมเดล</label><input id="model" list="mlist"><datalist id="mlist"><option value="gpt-image-1-mini"><option value="gpt-image-1.5"><option value="gpt-image-2"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"></datalist></div></div>
+  <label>คุณภาพ (OpenAI) — ภาพปกขนาดเล็ก ระดับ "ประหยัด" ก็พอ</label><select id="qual"><option value="low">ประหยัดสุด (low) — แนะนำ</option><option value="medium">กลาง (medium)</option><option value="high">สูง (high)</option></select>
+  <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
+  <label>สไตล์ภาพปก (ใส่ต่อท้ายคำสั่งของทุกเกม เพื่อให้ปกทั้งหน้าสไตล์เดียวกัน)</label><textarea id="style"></textarea>
+  <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="resetp">คำสั่งอัตโนมัติของทุกเกม ↺ รีเซ็ต</button><span id="msg" class="st"></span></div>
+</div>
+
+<div class="box">
+  <h2>2) ภาพปกของแต่ละเกม</h2>
+  <div class="st">ระบบอ่านชื่อและคำอธิบายของแต่ละเกมมาเขียนคำสั่งให้เอง (แก้ได้) แล้วกด "สร้างภาพ"</div>
+  <div class="row"><button id="genAll">✨ สร้างปกทุกเกมที่ยังไม่มีภาพ AI</button><div><div class="bar"><i id="pbar"></i></div><div class="st" id="pt"></div></div></div>
+  <div id="list"></div>
+</div>
+
+<div class="box">
+  <h2>3) ☁ อัปโหลดขึ้นเว็บ (ให้ทุกเครื่องเห็นปกใหม่)</h2>
+  <div class="st">ส่งภาพที่สร้างไว้ในเครื่องนี้ขึ้นเว็บเป็นการบันทึกครั้งเดียว Vercel อัปเดตใน ~1 นาที</div>
+  <div class="warn" style="margin:8px 0">🔐 ต้องใช้ <b>GitHub Token</b> สิทธิ์ <b>Contents: Read and write</b> ของที่เก็บ classroom-games (ใช้ตัวเดียวกับหน้าของเกมศึกอุบัติเหตุได้) ห้ามส่งโทเคนมาในแชท</div>
+  <div class="row"><div><label>ที่เก็บ (owner/repo)</label><input id="ghrepo"></div><div><label>สาขา</label><input id="ghbr"></div></div>
+  <label>GitHub Token</label><input id="ghtoken" type="password" autocomplete="off" placeholder="github_pat_...">
+  <div class="row"><button id="up">☁ อัปโหลดขึ้นเว็บ</button><span id="upm" class="st"></span></div>
+</div>
+
+<script src="games-list.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const DEF = { openai: 'gpt-image-1-mini', gemini: 'gemini-2.5-flash-image' };
+const STYLE = 'Cute colorful flat vector illustration for a kids classroom game cover, bright pastel colors, friendly rounded shapes, simple clean background, centered main subject, landscape 4:3. Do not include any text, letters, numbers or logos.';
+let cfg = { prov: 'openai', model: DEF.openai, key: '', style: STYLE, quality: 'low' };
+try { const o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); Object.assign(cfg, { prov: o.prov || cfg.prov, model: o.model || cfg.model, key: o.key || '', quality: o.quality || 'low' }); const c = JSON.parse(localStorage.getItem('cover_gen_style') || 'null'); if (c) cfg.style = c; } catch (e) {}
+if (cfg.prov === 'openai' && cfg.model === 'gpt-image-1') cfg.model = DEF.openai;
+$('#prov').value = cfg.prov; $('#model').value = cfg.model; $('#key').value = cfg.key; $('#style').value = cfg.style; $('#qual').value = cfg.quality;
+$('#prov').onchange = () => { $('#model').value = DEF[$('#prov').value]; };
+const readCfg = () => { cfg = { prov: $('#prov').value, model: $('#model').value.trim(), key: $('#key').value.trim(), style: $('#style').value.trim(), quality: $('#qual').value }; };
+const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 'st ' + (c || ''); };
+$('#save').onclick = () => { readCfg(); let o = {}; try { o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); } catch (e) {}
+  localStorage.setItem('safety_gen_cfg', JSON.stringify({ ...o, prov: cfg.prov, model: cfg.model, key: cfg.key, quality: cfg.quality })); localStorage.setItem('cover_gen_style', JSON.stringify(cfg.style)); say('บันทึกแล้ว ✔', 'ok'); };
+
+/* ---- เกม + คำสั่งอัตโนมัติ ---- */
+const key = g => g.url.replace(/\.html.*$/, '');
+const games = GAMES.filter(g => g.url && g.players >= 1);
+const autoPrompt = g => `Cover art for a classroom game called "${g.title}" (subject: ${g.subject}). What the game is about: ${g.desc} Show a fun, easy-to-understand scene or objects that represent this topic.`;
+let prompts = {}; try { prompts = JSON.parse(localStorage.getItem('cover_prompts') || '{}'); } catch (e) {}
+$('#resetp').onclick = () => { prompts = {}; localStorage.removeItem('cover_prompts'); render(); };
+
+/* ---- เก็บภาพในเครื่อง (IndexedDB) ---- */
+const open = () => new Promise((res, rej) => { const r = indexedDB.open('cg_covers', 1); r.onupgradeneeded = () => r.result.createObjectStore('imgs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const tx = (m, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('imgs', m), q = fn(t.objectStore('imgs')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+let local = {}, remote = {};
+const loadLocal = () => tx('readonly', s => s.getAllKeys()).then(async ks => { for (const k of ks) local[k] = await tx('readonly', s => s.get(k)); }).catch(() => {});
+const loadRemote = () => fetch('covers/ai/covers.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}).then(j => { remote = j || {}; }).catch(() => {});
+
+/* ---- เรียก API ---- */
+async function genRaw(prompt) {
+  if (!cfg.key) throw new Error('ยังไม่ได้ใส่ API Key');
+  if (cfg.prov === 'openai') {
+    const call = body => fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.key }, body: JSON.stringify(body) });
+    const q = cfg.quality || 'low'; let r;
+    for (const extra of [{ size: '1024x768', quality: q }, { size: '1536x1024', quality: q }, { quality: q }, {}]) { r = await call({ model: cfg.model, prompt, n: 1, ...extra }); if (r.status !== 400) break; }
+    const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+    const d = j.data && j.data[0]; if (!d) throw new Error('ไม่ได้รับภาพ'); return d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
+  }
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
+  const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [], p = parts.find(x => x.inlineData || x.inline_data);
+  if (!p) throw new Error('โมเดลไม่ส่งภาพกลับมา'); const d = p.inlineData || p.inline_data; return `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`;
+}
+/* ครอบให้เป็น 4:3 กว้าง 800px (ตรงกับกรอบปกในหน้าแรก) */
+const shrink = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => { const W = 800, H = 600, c = document.createElement('canvas'); c.width = W; c.height = H; const k = Math.max(W / i.width, H / i.height), w = i.width * k, h = i.height * k; c.getContext('2d').drawImage(i, (W - w) / 2, (H - h) / 2, w, h); res(c.toDataURL('image/jpeg', .85)); }; i.onerror = () => rej(new Error('อ่านภาพไม่ได้')); i.src = src; });
+async function makeFor(g) { readCfg(); const p = $('#p_' + key(g)).value.trim(); prompts[key(g)] = p; localStorage.setItem('cover_prompts', JSON.stringify(prompts));
+  const data = await shrink(await genRaw(p + ' ' + cfg.style)); await tx('readwrite', s => s.put(data, key(g))); local[key(g)] = data; }
+
+/* ---- รายการเกม ---- */
+function render() {
+  const L = $('#list'); L.innerHTML = '';
+  games.forEach(g => { const k = key(g), has = local[k], onweb = remote[k], src = has || (onweb ? onweb.f + '?v=' + onweb.t : g.cover);
+    const d = document.createElement('div'); d.className = 'g';
+    d.innerHTML = `<div class="th" style="background-image:url('${src}')"></div><div><b></b>${has ? '<span class="badge n">ภาพ AI ในเครื่องนี้</span>' : onweb ? '<span class="badge n">ภาพ AI บนเว็บแล้ว</span>' : '<span class="badge">ปกเดิม</span>'}
+      <label>คำสั่งสร้างภาพ (แก้ได้)</label><textarea id="p_${k}"></textarea><div class="row"><button data-m="${k}">🎨 ${has || onweb ? 'สร้างใหม่' : 'สร้างภาพ'}</button>${has ? `<button class="gr" data-d="${k}">ลบภาพในเครื่อง</button>` : ''}<span class="st" id="s_${k}"></span></div></div>`;
+    d.querySelector('b').textContent = g.title + ' · ' + g.subject; d.querySelector('textarea').value = prompts[k] || autoPrompt(g); L.appendChild(d); });
+  L.querySelectorAll('[data-m]').forEach(b => b.onclick = async () => { const k = b.dataset.m, g = games.find(x => key(x) === k), s = $('#s_' + k); b.disabled = true; s.textContent = 'กำลังสร้าง...'; s.className = 'st';
+    try { await makeFor(g); render(); } catch (e) { s.textContent = 'ไม่สำเร็จ: ' + e.message; s.className = 'st er'; b.disabled = false; } });
+  L.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { await tx('readwrite', s => s.delete(b.dataset.d)); delete local[b.dataset.d]; render(); });
+}
+$('#genAll').onclick = async () => { readCfg(); const todo = games.filter(g => !local[key(g)] && !remote[key(g)]); if (!todo.length) { $('#pt').textContent = 'ทุกเกมมีภาพ AI แล้ว'; return; }
+  $('#genAll').disabled = true; let n = 0, bad = 0;
+  for (const g of todo) { $('#pt').textContent = `กำลังสร้าง ${n + 1}/${todo.length}: ${g.title}`; try { await makeFor(g); } catch (e) { bad++; $('#pt').textContent = 'ผิดพลาด: ' + e.message; if (/key|auth|quota|billing/i.test(e.message)) break; } n++; $('#pbar').style.width = (n / todo.length * 100) + '%'; }
+  $('#genAll').disabled = false; $('#pt').textContent = `เสร็จ ${n - bad}/${todo.length}` + (bad ? ` (ไม่สำเร็จ ${bad})` : ''); render(); };
+
+/* ---- อัปโหลดขึ้นเว็บ (1 คอมมิต) ---- */
+let gh = { repo: 'princenoodangz-bot/classroom-games', br: 'main', token: '' };
+try { Object.assign(gh, JSON.parse(localStorage.getItem('safety_gh') || '{}')); } catch (e) {}
+$('#ghrepo').value = gh.repo; $('#ghbr').value = gh.br; $('#ghtoken').value = gh.token;
+$('#up').onclick = async () => {
+  const m = $('#upm'), say2 = (t, c) => { m.textContent = t; m.className = 'st ' + (c || ''); };
+  gh = { repo: $('#ghrepo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, ''), br: $('#ghbr').value.trim() || 'main', token: $('#ghtoken').value.trim() };
+  localStorage.setItem('safety_gh', JSON.stringify(gh));
+  if (!/^[^/\s]+\/[^/\s]+$/.test(gh.repo)) { say2('ช่อง "ที่เก็บ" ต้องเป็นรูปแบบ ชื่อผู้ใช้/ชื่อที่เก็บ', 'er'); return; }
+  if (!gh.token) { say2('ยังไม่ได้ใส่ GitHub Token', 'er'); return; }
+  const imgs = Object.entries(local).filter(([, v]) => typeof v === 'string' && v.startsWith('data:image/jpeg')); if (!imgs.length) { say2('ยังไม่มีภาพในเครื่องนี้ให้อัปโหลด', 'er'); return; }
+  const api = async (path, opt = {}) => { const r = await fetch('https://api.github.com/repos/' + gh.repo + path, { ...opt, headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || 'HTTP ' + r.status); e.status = r.status; throw e; } return j; };
+  $('#up').disabled = true;
+  try {
+    say2('กำลังอ่านสถานะเว็บ...'); const ref = await api('/git/ref/heads/' + encodeURIComponent(gh.br)), base = ref.object.sha, bc = await api('/git/commits/' + base), tree = [], t = Date.now();
+    let mp = {}; try { const f = await api('/contents/covers/ai/covers.json?ref=' + encodeURIComponent(gh.br)); mp = JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\n/g, ''))))); } catch (e) { if (e.status && e.status !== 404) throw e; }
+    for (let i = 0; i < imgs.length; i++) { say2(`กำลังส่งภาพ ${i + 1}/${imgs.length}...`); const [k, v] = imgs[i];
+      const b = await api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: v.split(',')[1], encoding: 'base64' }) }); tree.push({ path: 'covers/ai/' + k + '.jpg', mode: '100644', type: 'blob', sha: b.sha }); mp[k] = { f: 'covers/ai/' + k + '.jpg', t }; }
+    const jb = await api('/git/blobs', { method: 'POST', body: JSON.stringify({ content: JSON.stringify(mp, null, 1), encoding: 'utf-8' }) }); tree.push({ path: 'covers/ai/covers.json', mode: '100644', type: 'blob', sha: jb.sha });
+    say2('กำลังบันทึก...'); const nt = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: bc.tree.sha, tree }) });
+    const cm = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: `เพิ่มภาพปกเกม ${imgs.length} ภาพ (อัปโหลดจากหน้าตั้งค่า)`, tree: nt.sha, parents: [base] }) });
+    await api('/git/refs/heads/' + encodeURIComponent(gh.br), { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) });
+    say2(`อัปโหลดสำเร็จ ✔ ${imgs.length} ภาพ — รอเว็บอัปเดตประมาณ 1 นาที`, 'ok');
+  } catch (e) { say2('ไม่สำเร็จ: ' + e.message + (e.status === 401 || e.status === 403 || e.status === 404 ? ' (ตรวจว่าโทเคนมีสิทธิ์ Contents: Read and write ของที่เก็บนี้)' : ''), 'er'); }
+  $('#up').disabled = false;
+};
+Promise.all([loadLocal(), loadRemote()]).then(render);
+</script>
+</body>
+</html>
