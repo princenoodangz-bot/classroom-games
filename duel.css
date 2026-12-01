@@ -92,3 +92,11 @@ body.solo .side{padding-top:20px}
 
 #setup{align-items:flex-start}.sbox{margin:auto;position:relative}
 .sbox .adm{position:absolute;top:10px;right:14px;font-size:14px;font-weight:700;color:#6a6f94;background:#f0ecfb;border-radius:99px;padding:5px 12px;text-decoration:none}
+
+/* หน้าตั้งค่าบนจอเตี้ย (iPad แนวนอน/มีแถบเบราว์เซอร์): ย่อให้กระชับ และตรึงปุ่มเริ่มไว้ล่างจอเสมอ */
+.sbox .go{position:sticky;bottom:10px;z-index:5}
+@media (max-height:1000px){
+  .sbox{padding:14px 20px 12px}.sbox .sico{font-size:38px}.sbox h1{margin:0}.sbox .blurb{margin:0 0 4px}
+  .sbox h3{margin:8px 0 4px}.chips{gap:7px}.chip{padding:6px 14px;font-size:clamp(16px,2.6vw,21px);border-width:2px}.go{margin-top:10px;padding:9px 46px}
+}
+@media (max-height:820px){.sbox .sico,.sbox .blurb{display:none}.sbox h1{font-size:26px;margin:2px 0 0}.sbox h3{margin:6px 0 3px;font-size:15px}.chip{padding:5px 12px;font-size:17px}}
