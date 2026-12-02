@@ -206,43 +206,54 @@ function choiceQ(o) {
 }
 const MULT20 = [40, 60, 80, 100, 120, 140, 160, 200, 240, 300, 400];
 const PRICES = [200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000];
-function buildQ(type) {
+let EXP = null;
+const pgrid = p => `<div class="pg" title="100 ช่อง">${Array.from({ length: 100 }, (_, i) => `<i class="${i < p ? 'on' : ''}" style="--d:${i * 14}ms"></i>`).join('')}</div>`;
+const B = t => `<b>${t}</b>`;
+function buildQ(type) { EXP = null; const q = buildQ0(type); if (q && EXP) q.exp = EXP; EXP = null; return q; }
+function buildQ0(type) {
   if (G.cfg.build) { const cq = G.cfg.build(type); if (cq) return cq; }   /* เกมที่มีโจทย์เอง (เช่น ศึกอุบัติเหตุ) */
   const [t, arg] = type.split(':');
   switch (t) {
     case 'of': {
       const p = pick([5, 10, 20, 25, 30, 40, 50, 60, 75, 80]), n = pick(MULT20), a = n * p / 100;
+      EXP = { vis: pgrid(p), steps: [`${p}% คือ ${fr(p, 100)}`, `${p}% ของ ${n} = ${fr(p, 100)} × ${n}`, `= ${p * n} ÷ 100 = ${B(a)}`] };
       return choiceQ({ time: 25, ans: a, vis: card(`<div class="big">💯</div>${p}% ของ ${n}<br>เท่ากับเท่าไร?`),
         opts: { extra: [n - a, a * 2, Math.round(n / p)], step: stepFor(a) } });
     }
     case 'score': {
       let tt, p, a; do { tt = pick([20, 40, 50, 100, 200]); p = pick([10, 20, 25, 30, 40, 50, 60, 75, 80, 90]); a = tt * p / 100; } while (!Number.isInteger(a));
+      EXP = { vis: pgrid(p), steps: [`ร้อยละ = ${fr(a, tt)} × 100`, `= ${a * 100} ÷ ${tt}`, `= ${B(p + '%')}`] };
       return choiceQ({ time: 25, ans: p, vis: card(`<div class="big">📝</div>สอบได้ ${a} คะแนน<br>จากคะแนนเต็ม ${tt}<br>คิดเป็นร้อยละเท่าไร?`),
         opts: { extra: [100 - p], step: 5, min: 5, max: 95 }, fmt: v => v + '%' });
     }
     case 'frac': {
       const [a, b, p] = pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 5, 20], [2, 5, 40], [3, 5, 60], [4, 5, 80], [1, 10, 10], [3, 10, 30], [7, 10, 70], [9, 10, 90], [1, 20, 5]]);
+      EXP = { vis: pgrid(p), steps: [`ทำตัวส่วนให้เป็น 100 : ${b} × ${100 / b} = 100`, `${fr(a, b)} = ${fr(a * 100 / b, 100)}  (คูณทั้งบนและล่างด้วย ${100 / b})`, `${fr(a * 100 / b, 100)} คือ ${B(p + '%')}`] };
       return choiceQ({ time: 25, ans: p, vis: card(`<div class="big">🍰</div>${fr(a, b)} คิดเป็น<br>ร้อยละเท่าไร?`),
         opts: { step: 5, min: 5, max: 95 }, fmt: v => v + '%' });
     }
     case 'dec': {
       const p = pick([5, 7, 8, 9, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85, 90]);
       const d = p % 10 === 0 ? (p / 100).toFixed(1) : (p / 100).toFixed(2);
+      EXP = { vis: pgrid(p), steps: [`ร้อยละ = นำ 100 ไปคูณ`, `${d} × 100 = ${p}`, `ดังนั้นคือ ${B(p + '%')}`] };
       return choiceQ({ time: 25, ans: p, vis: card(`<div class="big">🔢</div>ทศนิยม ${d}<br>คิดเป็นร้อยละเท่าไร?`),
         opts: { extra: [p * 10, Math.round(p / 10)], step: 5, min: 1, max: 99 }, fmt: v => v + '%' });
     }
     case 'whole': {
       const p = pick([10, 20, 25, 40, 50, 5]), n = pick(MULT20), a = n * p / 100;
+      EXP = { vis: pgrid(p), steps: [`${p}% ของจำนวนนั้น = ${a}`, `1% = ${a} ÷ ${p} = ${parseFloat((a / p).toFixed(4))}`, `100% = ${parseFloat((a / p).toFixed(4))} × 100 = ${B(n)}`] };
       return choiceQ({ time: 35, ans: n, vis: card(`<div class="big">🧮</div>${p}% ของจำนวนหนึ่ง<br>เท่ากับ ${a}<br>จำนวนนั้นคือเท่าไร?`),
         opts: { extra: [a * 2, a * 10, a + p], step: stepFor(n) } });
     }
     case 'disc': {
       const p = pick([5, 10, 15, 20, 25, 30, 40, 50]), n = pick(PRICES), a = n * p / 100;
+      EXP = { vis: pgrid(p), steps: [`ลด ${p}% คือ ${fr(p, 100)} ของราคา`, `${fr(p, 100)} × ${fmt(n)} = ${fmt(p * n)} ÷ 100`, `ลดไป ${B(fmt(a) + ' บาท')}`] };
       return choiceQ({ time: 35, ans: a, vis: card(`<div class="big">🏷️</div>ขนมราคา ${fmt(n)} บาท<br>ลดราคา ${p}%<br>ลดไปกี่บาท?`),
         opts: { extra: [n - a], step: stepFor(a) * (a >= 100 ? 5 : 1) }, fmt: v => fmt(v) });
     }
     case 'pay': {
       const p = pick([5, 10, 15, 20, 25, 30, 40, 50]), n = pick(PRICES), a = n * p / 100;
+      EXP = { vis: pgrid(p), steps: [`ส่วนลด = ${fr(p, 100)} × ${fmt(n)} = ${fmt(a)} บาท`, `จ่ายจริง = ราคาเดิม − ส่วนลด`, `${fmt(n)} − ${fmt(a)} = ${B(fmt(n - a) + ' บาท')}`] };
       return choiceQ({ time: 35, ans: n - a, vis: card(`<div class="big">👕</div>เสื้อราคา ${fmt(n)} บาท<br>ลดราคา ${p}%<br>ต้องจ่ายกี่บาท?`),
         opts: { extra: [a], step: stepFor(a) * (a >= 100 ? 5 : 1) }, fmt: v => fmt(v) });
     }
@@ -306,7 +317,7 @@ const LAYOUT = {
   4: [{ c: 0, pos: [2, 1], flip: false }, { c: 1, pos: [2, 2], flip: false }, { c: 2, pos: [1, 2], flip: true }, { c: 3, pos: [1, 1], flip: true }]
 };
 const LOCK_MS = 2000, TOL = 3;
-const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1, exam: false, wrongs: [], mode: 0 };
+const G = { cfg: null, n: 2, rounds: 10, plan: [], idx: 0, score: [], q: null, roundOpen: false, tok: 0, tm: null, raf: 0, t0: 0, dur: 1, exam: false, wrongs: [], mode: 0, notimer: false, explain: false, waitNext: false };
 let S = [], game, fill, mid, setupEl;
 
 const ro = new ResizeObserver(es => es.forEach(e => sizePanel(e.target)));
@@ -317,8 +328,8 @@ function sizePanel(el) {
 }
 
 function loadCfg() { try { G.mode = +localStorage.getItem('duel_mode_' + G.cfg.title) || 0; if (!G.cfg.modes || G.mode >= G.cfg.modes.length) G.mode = 0; } catch (e) {}
-  try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; G.exam = c.exam === true; } } catch (e) {} }
-function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds, exam: G.exam })); } catch (e) {} }
+  try { const c = JSON.parse(localStorage.getItem('duel_cfg')); if (c) { if ([1, 2, 4].includes(c.n)) G.n = c.n; if ([5, 10, 15, 20].includes(c.rounds)) G.rounds = c.rounds; G.exam = c.exam === true; G.notimer = c.notimer === true; G.explain = c.explain === true; } } catch (e) {} }
+function saveCfg() { try { localStorage.setItem('duel_cfg', JSON.stringify({ n: G.n, rounds: G.rounds, exam: G.exam, notimer: G.notimer, explain: G.explain })); } catch (e) {} }
 
 function init(cfg) {
   G.cfg = cfg; document.title = cfg.title; loadCfg();
@@ -330,13 +341,15 @@ function init(cfg) {
     if (a === 'n') { G.n = +b.dataset.v; if (G.n !== 1) G.exam = false; saveCfg(); showSetup(); }
     else if (a === 'm') { G.mode = +b.dataset.v; try { localStorage.setItem('duel_mode_' + G.cfg.title, G.mode); } catch (e) {} showSetup(); }
     else if (a === 'exam') { G.exam = b.dataset.v === '1'; saveCfg(); showSetup(); }
+    else if (a === 'nt') { G.notimer = b.dataset.v === '1'; saveCfg(); showSetup(); }
+    else if (a === 'ex') { G.explain = b.dataset.v === '1'; saveCfg(); showSetup(); }
     else if (a === 'r') { G.rounds = +b.dataset.v; saveCfg(); showSetup(); }
     else if (a === 'go') { e.preventDefault(); startGame(); }
   });
   showSetup();
 }
 function showSetup() {
-  clearTimeout(G.tm); cancelAnimationFrame(G.raf); G.tok++; G.roundOpen = false;
+  clearTimeout(G.tm); cancelAnimationFrame(G.raf); G.tok++; G.roundOpen = false; G.waitNext = false;
   game.innerHTML = ''; game.className = ''; S = []; mid.style.display = 'none';
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
@@ -344,6 +357,8 @@ function showSetup() {
     ${G.cfg.modes ? `<h3>รูปแบบเกม</h3><div class="chips">${G.cfg.modes.map((m, k) => chip('m', k, m[0], G.mode === k)).join('')}</div>` : ''}
     <h3>จำนวนผู้เล่น</h3><div class="chips">${chip('n', 1, '1 คน (ฝึกเดี่ยว)', G.n === 1)}${chip('n', 2, '2 คน', G.n === 2)}${chip('n', 4, '4 คน', G.n === 4)}</div>
     ${G.n === 1 ? `<h3>โหมด</h3><div class="chips">${chip('exam', 0, 'ฝึกเล่น (ตอบผิดลองใหม่ได้)', !G.exam)}${chip('exam', 1, '📝 โหมดสอบ (ผิดข้ามข้อทันที)', G.exam)}</div>` : ''}
+    <h3>เวลา</h3><div class="chips">${chip('nt', 0, '⏱ จับเวลา', !G.notimer)}${chip('nt', 1, '♾ ไม่จับเวลา', G.notimer)}</div>
+    ${G.cfg.explain ? `<h3>เฉลย</h3><div class="chips">${chip('ex', 0, 'ไม่มีเฉลย', !G.explain)}${chip('ex', 1, '💡 โหมดเฉลย (ดูวิธีทำทุกข้อ)', G.explain)}</div>` : ''}
     <h3>จำนวนข้อ</h3><div class="chips">${[5, 10, 15, 20].map(r => chip('r', r, r + ' ข้อ', G.rounds === r)).join('')}</div>
     <button class="go" data-act="go">▶ เริ่มแข่ง!</button>
     <a class="back" href="index.html">‹ เลือกเกมอื่น</a></div>`;
@@ -351,15 +366,16 @@ function showSetup() {
 
 /* ---------- แผงผู้เล่น ---------- */
 function buildPanels() {
-  document.body.classList.toggle('solo', G.n === 1); game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
+  document.body.classList.toggle('solo', G.n === 1); document.body.classList.toggle('notimer', G.notimer); game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
   S = LAYOUT[G.n].map((L, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + COLORS[L.c].k + (L.flip ? ' flip' : '');
     el.style.gridRow = L.pos[0]; el.style.gridColumn = L.pos[1];
-    el.innerHTML = '<header class="hud"><span class="badge me"></span><span class="lv"></span><span class="opp"></span></header><div class="q"></div><div class="v"></div><div class="a"></div><div class="toast"></div><div class="ov"></div>';
+    el.innerHTML = '<header class="hud"><span class="badge me"></span><span class="lv"></span><span class="opp"></span><button class="skip">ข้ามข้อ ⏭</button></header><div class="q"></div><div class="v"></div><div class="a"></div><div class="toast"></div><div class="ov"></div>';
     game.appendChild(el);
     const s = { i, el, meta: COLORS[L.c], me: $('.me', el), lv: $('.lv', el), opp: $('.opp', el), q: $('.q', el), v: $('.v', el), a: $('.a', el), toastEl: $('.toast', el), ov: $('.ov', el), phi: 90, tt: 0 };
-    s.ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (b && b.dataset.act === 'again') { e.preventDefault(); sfx.tap(); showSetup(); } });
+    s.ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (b.dataset.act === 'again') { e.preventDefault(); sfx.tap(); showSetup(); } else if (b.dataset.act === 'next' && G.waitNext) { e.preventDefault(); sfx.tap(); G.waitNext = false; hideOv(); afterRound(); } });
+    $('.skip', el).addEventListener('pointerdown', e => { e.preventDefault(); skipRound(); });
     sizePanel(el); ro.observe(el);
     return s;
   });
@@ -373,7 +389,7 @@ function hud() {
 }
 function toast(i, msg, cls, ms = 1600) { const s = S[i]; clearTimeout(s.tt); s.toastEl.textContent = msg; s.toastEl.className = 'toast show ' + cls; s.tt = setTimeout(() => s.toastEl.classList.remove('show'), ms); }
 function showOv(i, html) { S[i].ov.innerHTML = html; S[i].ov.classList.add('show'); }
-function hideOv() { S.forEach(s => s.ov.classList.remove('show')); }
+function hideOv() { S.forEach(s => { s.ov.classList.remove('show'); s.ov.classList.remove('exp'); }); }
 
 /* ---------- ดำเนินเกม ---------- */
 function startGame() {
@@ -407,7 +423,8 @@ function renderSide(i) {
   }
 }
 function startTimer(sec) {
-  cancelAnimationFrame(G.raf); G.t0 = performance.now(); G.dur = sec * 1000;
+  cancelAnimationFrame(G.raf);
+  if (G.notimer) { fill.style.width = '100%'; fill.style.background = '#c9d6f5'; return; } G.t0 = performance.now(); G.dur = sec * 1000;
   const f = () => { const r = Math.max(0, 1 - (performance.now() - G.t0) / G.dur); fill.style.width = (r * 100) + '%'; fill.style.background = r < .25 ? '#f08a8a' : r < .5 ? '#f5b184' : '#ffd77a';
     if (r <= 0) { timeUp(); return; } G.raf = requestAnimationFrame(f); };
   G.raf = requestAnimationFrame(f);
@@ -430,17 +447,17 @@ function submitDrag(i) {
 function win(i) {
   G.roundOpen = false; cancelAnimationFrame(G.raf); G.score[i]++; sfx.ok(); hud(); reveal();
   S.forEach((s, j) => j === i ? toast(j, 'ถูกต้อง! +1 ⭐', 'good', 1900) : toast(j, G.n === 2 ? 'เพื่อนตอบถูกก่อน' : `${S[i].meta.n}ตอบถูกก่อน`, 'info', 1900));
-  clearTimeout(G.tm); G.tm = setTimeout(afterRound, 2100);
+  later(2100);
 }
 /* โหมดสอบ: ตอบผิด/หมดเวลา = นับเป็นข้อผิด แล้วเปลี่ยนข้อทันที (ไม่ให้ตอบใหม่) */
 function examWrong(msg) {
   G.roundOpen = false; cancelAnimationFrame(G.raf); G.wrongs.push(G.idx + 1); sfx.bad(); hud(); reveal();
-  toast(0, msg + ' → ข้อถัดไป', 'badc', 1200); clearTimeout(G.tm); G.tm = setTimeout(afterRound, 1300);
+  toast(0, msg + ' → ข้อถัดไป', 'badc', 1200); later(1300);
 }
 function timeUp() {
   if (G.exam && G.roundOpen) return examWrong('หมดเวลา');
   if (!G.roundOpen) return; G.roundOpen = false; sfx.bad(); reveal();
-  S.forEach((s, j) => toast(j, 'หมดเวลา!', 'info', 2200)); clearTimeout(G.tm); G.tm = setTimeout(afterRound, 2400);
+  S.forEach((s, j) => toast(j, 'หมดเวลา!', 'info', 2200)); later(2400);
 }
 function reveal() {
   const q = G.q;
@@ -453,6 +470,16 @@ function reveal() {
       svg.insertAdjacentHTML('beforeend', `<line x1="${PC.cx}" y1="${PC.cy}" x2="${f1(x)}" y2="${f1(y)}" stroke="#6fc79a" stroke-width="5" stroke-linecap="round"/><text x="200" y="228" text-anchor="middle" font-size="20" font-weight="800" fill="#6fc79a">คำตอบ ${q.target}°</text>`);
     }
   });
+}
+function later(ms) { clearTimeout(G.tm); const q = G.q, ex = G.explain && q && q.exp; G.tm = setTimeout(() => { if (ex) showExp(q); else afterRound(); }, ex ? Math.min(ms, 1100) : ms); }
+function showExp(q) {
+  G.waitNext = true; const n = q.exp.steps.length;
+  const html = `<h1>💡 วิธีทำ</h1><div class="ex">${q.exp.vis || ''}<ol class="st">${q.exp.steps.map((t, k) => `<li style="--k:${k}">${t}</li>`).join('')}</ol></div><button data-act="next" style="--k:${n}">ข้อถัดไป ›</button>`;
+  S.forEach((s, i) => { showOv(i, html); s.ov.classList.add('exp'); });
+}
+function skipRound() {
+  if (!G.roundOpen) return; if (G.exam) return examWrong('ข้าม');
+  G.roundOpen = false; cancelAnimationFrame(G.raf); reveal(); S.forEach((s, j) => toast(j, 'ข้ามข้อ', 'info', 1800)); later(1900);
 }
 function afterRound() { G.idx++; if (G.idx >= G.rounds) endGame(); else startRound(); }
 
