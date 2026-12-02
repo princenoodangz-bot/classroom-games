@@ -119,3 +119,7 @@ body.notimer .skip{display:inline-block}
 .ov.exp>button{opacity:0;animation:stin .4s both;animation-delay:calc(.7s + var(--k)*1.1s)}
 @keyframes stin{from{opacity:0;transform:translateY(calc(var(--u)*2))}to{opacity:1;transform:none}}
 .frac{vertical-align:middle}
+
+.sbox .adm.guide{right:auto;left:14px}
+.exfig{width:calc(var(--u)*34)}
+.exfig svg{width:100%;height:auto;display:block}

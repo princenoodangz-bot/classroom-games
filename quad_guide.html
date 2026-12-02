@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมบัติของรูปสี่เหลี่ยม</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Kanit',Thonburi,sans-serif;background:linear-gradient(180deg,#f3ecff,#e3eeff);color:#3b4260;padding:16px;max-width:1000px;margin:0 auto}
+a.b{color:#5a48b0;font-weight:800;text-decoration:none}
+h1{margin:6px 0 4px;font-size:clamp(26px,4.5vw,38px)}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px;font-size:16px}.leg span{background:#fff;border-radius:99px;padding:4px 14px;box-shadow:0 3px 8px rgba(120,100,170,.15)}.leg b{color:#e0743a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.c{background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 26px rgba(120,100,170,.18)}
+.c h2{margin:0 0 6px;font-size:22px}
+.c svg{width:100%;height:auto;display:block}
+.c ul{margin:8px 0 0;padding-left:22px;line-height:1.55;font-size:17px}
+</style>
+</head>
+<body>
+<a class="b" href="quad_duel.html">‹ กลับไปเกม</a>
+<h1>🔷 สมบัติของรูปสี่เหลี่ยม</h1>
+<div class="leg"><span><b>▷</b> ด้านขนานกัน</span><span><b>|</b> ด้านยาวเท่ากัน (ขีดจำนวนเท่ากัน)</span><span><b>⌐</b> มุมฉาก</span><span><b>⌒</b> มุมเท่ากัน</span></div>
+<div class="grid" id="g"></div>
+<script src="quad_bank.js"></script>
+<script>
+const g = document.getElementById('g');
+Quad.KEYS.forEach(k => { const d = document.createElement('div'); d.className = 'c';
+  d.innerHTML = `<h2>${Quad.NAME[k]}</h2>${Quad.drawShape(k, { rot: 0 })}<ul>${Quad.PROPS[k].map(p => `<li>${p}</li>`).join('')}</ul>`; g.appendChild(d); });
+</script>
+</body>
+</html>
