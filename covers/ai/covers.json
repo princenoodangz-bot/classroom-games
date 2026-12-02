@@ -1,7 +1,7 @@
 {
  "percent_duel": {
   "f": "covers/ai/percent_duel.jpg",
-  "t": 1796134799699
+  "t": 1796255120572
  },
  "sci_mixture": {
   "f": "covers/ai/sci_mixture.jpg",
@@ -22,5 +22,13 @@
  "safety_duel": {
   "f": "covers/ai/safety_duel.jpg",
   "t": 1796134799699
+ },
+ "angle_duel": {
+  "f": "covers/ai/angle_duel.jpg",
+  "t": 1796255120572
+ },
+ "tap_race": {
+  "f": "covers/ai/tap_race.jpg",
+  "t": 1796255120572
  }
 }
