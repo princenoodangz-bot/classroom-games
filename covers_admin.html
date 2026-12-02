@@ -22,6 +22,7 @@ button:disabled{opacity:.5}
 .th{width:220px;height:165px;border-radius:14px;background:#eef center/cover no-repeat}
 .st{font-size:14px;margin:4px 0}.ok{color:#177a47}.er{color:#c0392b}
 .bar{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8e6cf,#9fd8f0)}
+.mch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mch button{padding:5px 12px;font-size:14px;border-radius:99px;background:#e6e3f3;color:#4a3aa8}.mch button.on{background:#a8e6cf;color:#1d5a40}
 .badge{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:#e3f1ff;color:#4a6fa5;margin-left:6px}
 .badge.n{background:#dff6e8;color:#177a47}
 @media(max-width:640px){.g{grid-template-columns:1fr}.th{width:100%;height:200px}}
@@ -35,7 +36,7 @@ button:disabled{opacity:.5}
   <h2>1) ตั้งค่า API</h2>
   <div class="warn">🔐 คีย์ API เก็บ <b>เฉพาะในเบราว์เซอร์เครื่องนี้</b> (ใช้ร่วมกับหน้าตั้งค่าของเกมศึกอุบัติเหตุ ใส่ครั้งเดียวพอ) ควรตั้งวงเงินในบัญชีผู้ให้บริการ และไม่ใช้หน้านี้บน iPad ของนักเรียน การสร้างภาพมีค่าใช้จ่าย</div>
   <div class="row"><div><label>ผู้ให้บริการ</label><select id="prov"><option value="openai">OpenAI (GPT Image)</option><option value="gemini">Google Gemini (Nano Banana)</option></select></div>
-  <div><label>ชื่อโมเดล</label><input id="model" list="mlist"><datalist id="mlist"><option value="gpt-image-1-mini"><option value="gpt-image-1.5"><option value="gpt-image-2"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"></datalist></div></div>
+  <div><label>ชื่อโมเดล</label><input id="model" list="mlist"><div id="mchips" class="mch"></div><datalist id="mlist"><option value="gpt-image-1-mini"><option value="gpt-image-1.5"><option value="gpt-image-2"><option value="gemini-2.5-flash-image"><option value="gemini-3.1-flash-image"></datalist></div></div>
   <label>คุณภาพ (OpenAI) — ภาพปกขนาดเล็ก ระดับ "ประหยัด" ก็พอ</label><select id="qual"><option value="low">ประหยัดสุด (low) — แนะนำ</option><option value="medium">กลาง (medium)</option><option value="high">สูง (high)</option></select>
   <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="withText" style="width:auto"> ใส่ชื่อเกมเป็นตัวหนังสือในภาพ (สวยเหมือนปกตัวอย่าง แต่ AI อาจสะกดภาษาไทยผิด — ใช้โมเดลใหม่เช่น gpt-image-1.5 / gpt-image-2 จะแม่นกว่า)</label>
@@ -74,11 +75,14 @@ const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 's
 $('#save').onclick = () => { readCfg(); let o = {}; try { o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); } catch (e) {}
   localStorage.setItem('safety_gen_cfg', JSON.stringify({ ...o, prov: cfg.prov, model: cfg.model, key: cfg.key, quality: cfg.quality })); localStorage.setItem('cover_gen_style2', JSON.stringify(cfg.style)); say('บันทึกแล้ว ✔', 'ok'); };
 
+function chips(ids) { const box = $('#mchips'); box.innerHTML = ''; ids.forEach(i => { const b = document.createElement('button'); b.type = 'button'; b.textContent = i; b.className = i === $('#model').value.trim() ? 'on' : '';
+    b.onclick = () => { $('#model').value = i; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#save').click(); }; box.appendChild(b); }); }
+chips(['gpt-image-1.5', 'gpt-image-2', 'gpt-image-1-mini', 'gemini-2.5-flash-image']);
 $('#mods').onclick = async () => { readCfg(); if (!cfg.key) { say('ใส่ API Key ก่อน', 'er'); return; } say('กำลังดึงรายชื่อ...');
   try { const r = cfg.prov === 'openai' ? await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + cfg.key } }) : await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': cfg.key } });
     const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
     const ids = cfg.prov === 'openai' ? (j.data || []).map(m => m.id).filter(i => /image|dall/i.test(i)) : (j.models || []).map(m => m.name.replace('models/', '')).filter(i => /image/i.test(i));
-    $('#mlist').innerHTML = ids.map(i => `<option value="${i}">`).join(''); say(ids.length ? 'โมเดลภาพที่บัญชีนี้ใช้ได้: ' + ids.join(', ') + ' (กดช่องชื่อโมเดลเพื่อเลือก)' : 'ไม่พบโมเดลภาพในบัญชีนี้', ids.length ? 'ok' : 'er');
+    $('#mlist').innerHTML = ids.map(i => `<option value="${i}">`).join(''); chips(ids); say(ids.length ? 'ดึงรายชื่อแล้ว — แตะชื่อโมเดลด้านบนเพื่อเลือก' : 'ไม่พบโมเดลภาพในบัญชีนี้', ids.length ? 'ok' : 'er');
   } catch (e) { say('ไม่สำเร็จ: ' + e.message, 'er'); } };
 /* ---- เกม + คำสั่งอัตโนมัติ ---- */
 const key = g => g.url.replace(/\.html.*$/, '');
