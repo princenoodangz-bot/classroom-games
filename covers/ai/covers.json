@@ -1,34 +1,46 @@
 {
  "percent_duel": {
   "f": "covers/ai/percent_duel.jpg",
-  "t": 1796255120572
+  "t": 1796255247544
  },
  "sci_mixture": {
   "f": "covers/ai/sci_mixture.jpg",
-  "t": 1796134799699
+  "t": 1796255247544
  },
  "sci_digest": {
   "f": "covers/ai/sci_digest.jpg",
-  "t": 1796134799699
+  "t": 1796255247544
  },
  "sci_rock": {
   "f": "covers/ai/sci_rock.jpg",
-  "t": 1796134799699
+  "t": 1796255247544
  },
  "sci_project": {
   "f": "covers/ai/sci_project.jpg",
-  "t": 1796134799699
+  "t": 1796255247544
  },
  "safety_duel": {
   "f": "covers/ai/safety_duel.jpg",
-  "t": 1796134799699
+  "t": 1796255247544
  },
  "angle_duel": {
   "f": "covers/ai/angle_duel.jpg",
-  "t": 1796255120572
+  "t": 1796255247544
  },
  "tap_race": {
   "f": "covers/ai/tap_race.jpg",
-  "t": 1796255120572
+  "t": 1796255247544
+ },
+ "protractor_measure_duel": {
+  "f": "covers/ai/protractor_measure_duel.jpg",
+  "t": 1796255247544
+ },
+ "mathduel": {
+  "f": "covers/ai/mathduel.jpg",
+  "t": 1796255247544
+ },
+ "protractor_read_duel": {
+  "f": "covers/ai/protractor_read_duel.jpg",
+  "t": 1796255247544
  }
 }
