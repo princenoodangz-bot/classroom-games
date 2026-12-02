@@ -40,7 +40,7 @@ button:disabled{opacity:.5}
   <label>API Key</label><input id="key" type="password" placeholder="วางคีย์ที่นี่" autocomplete="off">
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="withText" style="width:auto"> ใส่ชื่อเกมเป็นตัวหนังสือในภาพ (สวยเหมือนปกตัวอย่าง แต่ AI อาจสะกดภาษาไทยผิด — ใช้โมเดลใหม่เช่น gpt-image-1.5 / gpt-image-2 จะแม่นกว่า)</label>
   <label>สไตล์ภาพปก (ใส่ต่อท้ายคำสั่งของทุกเกม เพื่อให้ปกทั้งหน้าสไตล์เดียวกัน)</label><textarea id="style"></textarea>
-  <div class="row"><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="resetp">↺ รีเซ็ตคำสั่งและสไตล์</button><span id="msg" class="st"></span></div>
+  <div class="row"><button class="gr" id="mods">ดูรายชื่อโมเดลภาพที่ใช้ได้</button><button id="save">บันทึกการตั้งค่า</button><button class="gr" id="resetp">↺ รีเซ็ตคำสั่งและสไตล์</button><span id="msg" class="st"></span></div>
 </div>
 
 <div class="box">
@@ -74,6 +74,12 @@ const say = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = 's
 $('#save').onclick = () => { readCfg(); let o = {}; try { o = JSON.parse(localStorage.getItem('safety_gen_cfg') || '{}'); } catch (e) {}
   localStorage.setItem('safety_gen_cfg', JSON.stringify({ ...o, prov: cfg.prov, model: cfg.model, key: cfg.key, quality: cfg.quality })); localStorage.setItem('cover_gen_style2', JSON.stringify(cfg.style)); say('บันทึกแล้ว ✔', 'ok'); };
 
+$('#mods').onclick = async () => { readCfg(); if (!cfg.key) { say('ใส่ API Key ก่อน', 'er'); return; } say('กำลังดึงรายชื่อ...');
+  try { const r = cfg.prov === 'openai' ? await fetch('https://api.openai.com/v1/models', { headers: { Authorization: 'Bearer ' + cfg.key } }) : await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': cfg.key } });
+    const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
+    const ids = cfg.prov === 'openai' ? (j.data || []).map(m => m.id).filter(i => /image|dall/i.test(i)) : (j.models || []).map(m => m.name.replace('models/', '')).filter(i => /image/i.test(i));
+    $('#mlist').innerHTML = ids.map(i => `<option value="${i}">`).join(''); say(ids.length ? 'โมเดลภาพที่บัญชีนี้ใช้ได้: ' + ids.join(', ') + ' (กดช่องชื่อโมเดลเพื่อเลือก)' : 'ไม่พบโมเดลภาพในบัญชีนี้', ids.length ? 'ok' : 'er');
+  } catch (e) { say('ไม่สำเร็จ: ' + e.message, 'er'); } };
 /* ---- เกม + คำสั่งอัตโนมัติ ---- */
 const key = g => g.url.replace(/\.html.*$/, '');
 const games = GAMES.filter(g => g.url && g.players >= 1);

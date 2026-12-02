@@ -350,7 +350,7 @@ function init(cfg) {
 }
 function showSetup() {
   clearTimeout(G.tm); cancelAnimationFrame(G.raf); G.tok++; G.roundOpen = false; G.waitNext = false;
-  game.innerHTML = ''; game.className = ''; S = []; mid.style.display = 'none';
+  game.innerHTML = ''; game.className = ''; S = []; mid.style.display = 'none'; document.body.classList.remove('multi');
   const chip = (act, v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   setupEl.className = 'show';
   setupEl.innerHTML = `<div class="sbox">${G.cfg.adminUrl ? `<a class="adm" href="${G.cfg.adminUrl}">⚙ ตั้งค่า (ครู)</a>` : ''}${G.cfg.guideUrl ? `<a class="adm guide" href="${G.cfg.guideUrl}">📖 ดูสมบัติรูปสี่เหลี่ยม</a>` : ''}<div class="sico">${G.cfg.icon || '⚔️'}</div><h1>${G.cfg.title}</h1><p class="blurb">${G.cfg.blurb || ''}</p>
@@ -366,7 +366,7 @@ function showSetup() {
 
 /* ---------- แผงผู้เล่น ---------- */
 function buildPanels() {
-  document.body.classList.toggle('solo', G.n === 1); document.body.classList.toggle('notimer', G.notimer); game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
+  document.body.classList.toggle('solo', G.n === 1); document.body.classList.toggle('multi', G.n > 1); document.body.classList.toggle('notimer', G.notimer); game.innerHTML = ''; game.className = 'p' + G.n; mid.style.display = 'flex';
   S = LAYOUT[G.n].map((L, i) => {
     const el = document.createElement('section');
     el.className = 'side c-' + COLORS[L.c].k + (L.flip ? ' flip' : '');

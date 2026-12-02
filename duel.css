@@ -123,3 +123,4 @@ body.notimer .skip{display:inline-block}
 .sbox .adm.guide{right:auto;left:14px}
 .exfig{width:calc(var(--u)*34)}
 .exfig svg{width:100%;height:auto;display:block}
+body.solo .hud{padding-left:34px}
