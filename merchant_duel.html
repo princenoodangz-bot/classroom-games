@@ -17,11 +17,12 @@ Duel.init({
   title: 'ศึกพ่อค้าแม่ค้า', icon: '🛒', blurb: 'โจทย์ปัญหาซื้อ–ขาย กำไร เงินทอน ทศนิยมและหน่วย แนว O-NET ป.6 ตอบ 4 ตัวเลือก',
   build: Merchant.build, explain: true,
   modes: [
-    ['ค่อยๆ ยากขึ้น', [['sell', 'change'], ['split', 'profit', 'sum3'], ['trips', 'split', 'profit', 'sum3']]],
-    ['🧾 ซื้อ-ขาย-กำไร-เงินทอน', [['sell', 'change', 'profit', 'split']]],
-    ['👛 รวมเงิน / ขนส่ง', [['sum3', 'trips']]]
+    ['🛒 ซื้อ-ขาย-กำไร', [['trade']]],
+    ['👛 เงินทอน / รวมเงิน', [['money']]],
+    ['⚖️ หน่วยและการขนส่ง', [['unit']]],
+    ['🎲 ผสมทุกเรื่อง', [['trade', 'money', 'unit']]]
   ],
-  tiers: [['sell', 'change']]
+  tiers: [['trade']]
 });
 </script>
 <script src="exit_btn.js"></script>
