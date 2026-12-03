@@ -30,6 +30,8 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'parallel_duel.html', cover:'covers/parallel_duel.svg', score:false },
   { title:'ศึกรูปสี่เหลี่ยม', desc:'จำแนกรูปสี่เหลี่ยม จัตุรัส ผืนผ้า ด้านขนาน ขนมเปียกปูน คางหมู ว่าว มีโหมดเฉลยสมบัติของแต่ละรูป',
     subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'quad_duel.html', cover:'covers/quad_duel.svg', score:false },
+  { title:'ศึกพ่อค้าแม่ค้า', desc:'โจทย์ปัญหาซื้อ–ขาย กำไร เงินทอน ทศนิยม และหน่วย แนว O-NET ป.6 ตอบ 4 ตัวเลือก มีโหมดเฉลยวิธีทำ',
+    subject:'คณิตศาสตร์', grade:'ป.6', players:2, url:'merchant_duel.html', cover:'covers/merchant_duel.svg', score:false },
   { title:'สร้างเส้นขนาน (มุมแย้ง)', desc:'เครื่องมือสอน: ทำตามขั้นที่ 1–4 ในหนังสือ ลากนิ้วสร้างมุมแย้งให้เท่ากัน แล้วได้เส้นขนาน',
     subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'parallel_build.html', cover:'covers/parallel_build.svg', score:false, tag:'เครื่องมือสอน · ลากนิ้ว' },
   /* ---------- วิทยาศาสตร์ (เกม AR: ใช้กล้องจับมือ หรือเมาส์/ทัช เล่นคนเดียว) ---------- */

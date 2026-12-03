@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกพ่อค้าแม่ค้า</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="merchant_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกพ่อค้าแม่ค้า', icon: '🛒', blurb: 'โจทย์ปัญหาซื้อ–ขาย กำไร เงินทอน ทศนิยมและหน่วย แนว O-NET ป.6 ตอบ 4 ตัวเลือก',
+  build: Merchant.build, explain: true,
+  modes: [
+    ['ค่อยๆ ยากขึ้น', [['sell', 'change'], ['split', 'profit', 'sum3'], ['trips', 'split', 'profit', 'sum3']]],
+    ['🧾 ซื้อ-ขาย-กำไร-เงินทอน', [['sell', 'change', 'profit', 'split']]],
+    ['👛 รวมเงิน / ขนส่ง', [['sum3', 'trips']]]
+  ],
+  tiers: [['sell', 'change']]
+});
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>
