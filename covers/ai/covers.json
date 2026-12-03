@@ -1,46 +1,78 @@
 {
  "percent_duel": {
   "f": "covers/ai/percent_duel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "sci_mixture": {
   "f": "covers/ai/sci_mixture.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "sci_digest": {
   "f": "covers/ai/sci_digest.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "sci_rock": {
   "f": "covers/ai/sci_rock.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "sci_project": {
   "f": "covers/ai/sci_project.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "safety_duel": {
   "f": "covers/ai/safety_duel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "angle_duel": {
   "f": "covers/ai/angle_duel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "tap_race": {
   "f": "covers/ai/tap_race.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "protractor_measure_duel": {
   "f": "covers/ai/protractor_measure_duel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "mathduel": {
   "f": "covers/ai/mathduel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
  },
  "protractor_read_duel": {
   "f": "covers/ai/protractor_read_duel.jpg",
-  "t": 1796255247544
+  "t": 1796284275234
+ },
+ "bingo_math": {
+  "f": "covers/ai/bingo_math.jpg",
+  "t": 1796284275234
+ },
+ "merchant_duel": {
+  "f": "covers/ai/merchant_duel.jpg",
+  "t": 1796284275234
+ },
+ "parallel_build": {
+  "f": "covers/ai/parallel_build.jpg",
+  "t": 1796284275234
+ },
+ "parallel_duel": {
+  "f": "covers/ai/parallel_duel.jpg",
+  "t": 1796284275234
+ },
+ "protractor_place_duel": {
+  "f": "covers/ai/protractor_place_duel.jpg",
+  "t": 1796284275234
+ },
+ "quad_duel": {
+  "f": "covers/ai/quad_duel.jpg",
+  "t": 1796284275234
+ },
+ "transversal_duel": {
+  "f": "covers/ai/transversal_duel.jpg",
+  "t": 1796284275234
+ },
+ "tug_math": {
+  "f": "covers/ai/tug_math.jpg",
+  "t": 1796284275234
  }
 }
