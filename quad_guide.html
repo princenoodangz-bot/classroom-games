@@ -15,20 +15,20 @@ h1{margin:6px 0 4px;font-size:clamp(26px,4.5vw,38px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .c{background:#fff;border-radius:22px;padding:14px;box-shadow:0 10px 26px rgba(120,100,170,.18)}
 .c h2{margin:0 0 6px;font-size:22px}
-.c svg{width:100%;height:auto;display:block}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.figs svg:only-child{grid-column:1/3;max-width:60%;margin:auto}.c svg{width:100%;height:auto;display:block}
 .c ul{margin:8px 0 0;padding-left:22px;line-height:1.55;font-size:17px}
 </style>
 </head>
 <body>
 <a class="b" href="quad_duel.html">‹ กลับไปเกม</a>
 <h1>🔷 สมบัติของรูปสี่เหลี่ยม</h1>
-<div class="leg"><span><b>▷</b> ด้านขนานกัน</span><span><b>|</b> ด้านยาวเท่ากัน (ขีดจำนวนเท่ากัน)</span><span><b>⌐</b> มุมฉาก</span><span><b>⌒</b> มุมเท่ากัน</span></div>
+<div class="leg"><span><b>▷</b> ด้านขนานกัน</span><span><b>|</b> ด้านยาวเท่ากัน (ขีดจำนวนเท่ากัน)</span><span><b>⌐</b> มุมฉาก</span><span><b>⌒</b> มุมเท่ากัน</span><span>รูปขวา = เส้นทแยงมุม (ขีดที่ครึ่งเส้น = แบ่งครึ่งกัน)</span></div>
 <div class="grid" id="g"></div>
 <script src="quad_bank.js"></script>
 <script>
 const g = document.getElementById('g');
 Quad.KEYS.forEach(k => { const d = document.createElement('div'); d.className = 'c';
-  d.innerHTML = `<h2>${Quad.NAME[k]}</h2>${Quad.drawShape(k, { rot: 0 })}<ul>${Quad.PROPS[k].map(p => `<li>${p}</li>`).join('')}</ul>`; g.appendChild(d); });
+  d.innerHTML = `<h2>${Quad.NAME[k]}</h2><div class="figs">${Quad.drawShape(k, { rot: 0, big: true })}${k === 'trap' ? '' : Quad.drawShape(k, { rot: 0, big: true, diag: true })}</div><ul>${Quad.PROPS[k].map(p => `<li>${p}</li>`).join('')}</ul>`; g.appendChild(d); });
 </script>
 </body>
 </html>

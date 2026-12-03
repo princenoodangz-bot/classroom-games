@@ -6,13 +6,13 @@ const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 const f1 = v => Math.round(v * 10) / 10, rad = d => d * Math.PI / 180;
 const NAME = { square: 'สี่เหลี่ยมจัตุรัส', rect: 'สี่เหลี่ยมผืนผ้า', para: 'สี่เหลี่ยมด้านขนาน', rhombus: 'สี่เหลี่ยมขนมเปียกปูน', trap: 'สี่เหลี่ยมคางหมู', kite: 'สี่เหลี่ยมรูปว่าว' };
 const KEYS = Object.keys(NAME);
-const PROPS = {
-  square: ['ด้านตรงข้ามขนานกัน 2 คู่', 'ด้านทั้ง 4 ยาวเท่ากัน', 'มีมุมฉาก 4 มุม', 'เส้นทแยงมุมยาวเท่ากัน และตั้งฉากกัน', 'เส้นทแยงมุมแบ่งครึ่งกัน'],
-  rect: ['ด้านตรงข้ามขนานกัน 2 คู่', 'ด้านตรงข้ามยาวเท่ากัน', 'มีมุมฉาก 4 มุม', 'เส้นทแยงมุมยาวเท่ากัน', 'เส้นทแยงมุมแบ่งครึ่งกัน'],
-  para: ['ด้านตรงข้ามขนานกัน 2 คู่', 'ด้านตรงข้ามยาวเท่ากัน', 'มุมตรงข้ามเท่ากัน', 'เส้นทแยงมุมแบ่งครึ่งกัน'],
-  rhombus: ['ด้านตรงข้ามขนานกัน 2 คู่', 'ด้านทั้ง 4 ยาวเท่ากัน', 'มุมตรงข้ามเท่ากัน', 'เส้นทแยงมุมตั้งฉากกัน', 'เส้นทแยงมุมแบ่งครึ่งกัน'],
-  trap: ['มีด้านขนานกันเพียง 1 คู่', 'ด้านที่ไม่ขนานเรียกว่า "ขา"', 'คางหมูหน้าจั่ว: ขาทั้งสองยาวเท่ากัน'],
-  kite: ['ด้านที่ติดกันยาวเท่ากัน 2 คู่', 'เส้นทแยงมุมตั้งฉากกัน', 'มุมตรงข้ามเท่ากัน 1 คู่ ด้านตรงข้ามไม่ขนานกัน']
+const PROPS = {   /* ตามหนังสือเรียน ป.5 บทที่ 7 (หน้า 98–99) */
+  square: ['มุมทุกมุมเป็นมุมฉาก', 'ด้านทุกด้านยาวเท่ากัน และด้านตรงข้ามขนานกัน 2 คู่', 'เส้นทแยงมุมยาวเท่ากัน แบ่งครึ่งซึ่งกันและกัน และตัดกันเป็นมุมฉาก'],
+  rect: ['มุมทุกมุมเป็นมุมฉาก', 'ด้านตรงข้ามยาวเท่ากัน แต่ด้านที่อยู่ติดกันยาวไม่เท่ากัน และด้านตรงข้ามขนานกัน 2 คู่', 'เส้นทแยงมุมยาวเท่ากัน และแบ่งครึ่งซึ่งกันและกัน'],
+  para: ['มุมที่อยู่ตรงข้ามกันมีขนาดเท่ากัน', 'ด้านตรงข้ามยาวเท่ากัน และขนานกัน 2 คู่', 'เส้นทแยงมุมแบ่งครึ่งซึ่งกันและกัน'],
+  rhombus: ['มุมทุกมุมไม่เป็นมุมฉาก และมุมที่อยู่ตรงข้ามกันมีขนาดเท่ากัน', 'ด้านทุกด้านยาวเท่ากัน และด้านตรงข้ามขนานกัน 2 คู่', 'เส้นทแยงมุมแบ่งครึ่งซึ่งกันและกัน และตัดกันเป็นมุมฉาก'],
+  trap: ['ด้านตรงข้ามขนานกัน 1 คู่'],
+  kite: ['ด้านที่อยู่ติดกันยาวเท่ากัน 2 คู่', 'มุมที่อยู่ตรงข้ามกันมีขนาดเท่ากัน 1 คู่', 'เส้นทแยงมุมตัดกันเป็นมุมฉาก และมีเส้นทแยงมุมเพียงเส้นเดียวที่ถูกแบ่งครึ่งด้วยเส้นทแยงมุมอีกเส้นหนึ่ง']
 };
 const WHY = {   /* เหตุผลจากเครื่องหมายในรูป */
   square: ['ด้านทั้ง 4 มีขีดเท่ากัน → ยาวเท่ากัน', 'มีมุมฉากทั้ง 4 มุม'],
@@ -38,26 +38,34 @@ const GEN = { square: ['rect', 'rhombus', 'para'], rect: ['para'], rhombus: ['pa
 /* ---------- วาดรูป ---------- */
 function shape(t) {
   const th = rad(rnd(55, 72));
-  if (t === 'square') { const s = 100; return { V: [[0, 0], [s, 0], [s, s], [0, s]], m: [[0, 'tick', 1], [1, 'tick', 1], [2, 'tick', 1], [3, 'tick', 1], [0, 'rt'], [1, 'rt'], [2, 'rt'], [3, 'rt']] }; }
-  if (t === 'rect') { const w = rnd(135, 170), h = rnd(75, 100); return { V: [[0, 0], [w, 0], [w, h], [0, h]], m: [[0, 'tick', 2], [2, 'tick', 2], [1, 'tick', 1], [3, 'tick', 1], [0, 'rt'], [1, 'rt'], [2, 'rt'], [3, 'rt']] }; }
+  if (t === 'square') { const s = 100; return { V: [[0, 0], [s, 0], [s, s], [0, s]], d: [1, 1, 1], m: [[0, 'tick', 1], [1, 'tick', 1], [2, 'tick', 1], [3, 'tick', 1], [0, 'rt'], [1, 'rt'], [2, 'rt'], [3, 'rt']] }; }
+  if (t === 'rect') { const w = rnd(135, 170), h = rnd(75, 100); return { V: [[0, 0], [w, 0], [w, h], [0, h]], d: [1, 1, 0], m: [[0, 'tick', 2], [2, 'tick', 2], [1, 'tick', 1], [3, 'tick', 1], [0, 'rt'], [1, 'rt'], [2, 'rt'], [3, 'rt']] }; }
   if (t === 'para') { const b = rnd(125, 160), c = rnd(70, 90), dx = c * Math.cos(th), h = c * Math.sin(th);
-    return { V: [[dx, 0], [dx + b, 0], [b, h], [0, h]], m: Math.random() < .5 ? [[0, 'par', 1], [2, 'par', 1], [1, 'par', 2], [3, 'par', 2]] : [[0, 'tick', 1], [2, 'tick', 1], [1, 'tick', 2], [3, 'tick', 2]] }; }
-  if (t === 'rhombus') { const s = rnd(88, 105), dx = s * Math.cos(th), h = s * Math.sin(th); return { V: [[dx, 0], [dx + s, 0], [s, h], [0, h]], m: [[0, 'tick', 1], [1, 'tick', 1], [2, 'tick', 1], [3, 'tick', 1]] }; }
+    return { V: [[dx, 0], [dx + b, 0], [b, h], [0, h]], d: [1, 2, 0], m: Math.random() < .5 ? [[0, 'par', 1], [2, 'par', 1], [1, 'par', 2], [3, 'par', 2]] : [[0, 'tick', 1], [2, 'tick', 1], [1, 'tick', 2], [3, 'tick', 2]] }; }
+  if (t === 'rhombus') { const s = rnd(88, 105), dx = s * Math.cos(th), h = s * Math.sin(th); return { V: [[dx, 0], [dx + s, 0], [s, h], [0, h]], d: [1, 2, 1], m: [[0, 'tick', 1], [1, 'tick', 1], [2, 'tick', 1], [3, 'tick', 1]] }; }
   if (t === 'trap') { const tp = rnd(80, 110), b = tp + rnd(50, 80), h = rnd(70, 90);
     return Math.random() < .5 ? { V: [[(b - tp) / 2, 0], [(b - tp) / 2 + tp, 0], [b, h], [0, h]], m: [[0, 'par', 1], [2, 'par', 1], [1, 'tick', 1], [3, 'tick', 1]] }
       : { V: [[0, 0], [tp, 0], [b, h], [0, h]], m: [[0, 'par', 1], [2, 'par', 1], [0, 'rt'], [3, 'rt']] }; }
   const p = rnd(60, 80), r = p + rnd(30, 45), q = rnd(58, 78);   /* kite */
-  return { V: [[0, 0], [q, p], [0, p + r], [-q, p]], m: [[0, 'tick', 1], [3, 'tick', 1], [1, 'tick', 2], [2, 'tick', 2], [1, 'arc', 1], [3, 'arc', 1]] };
+  return { V: [[0, 0], [q, p], [0, p + r], [-q, p]], d: [0, 1, 1], m: [[0, 'tick', 1], [3, 'tick', 1], [1, 'tick', 2], [2, 'tick', 2], [1, 'arc', 1], [3, 'arc', 1]] };
 }
 function drawShape(t, o = {}) {
-  const { V, m } = shape(t), ang = rad((o.rot !== undefined ? o.rot : (Math.random() < .3 ? 90 : 0) + rnd(-32, 32)));
+  const { V, m, d: DG } = shape(t), ang = rad((o.rot !== undefined ? o.rot : (Math.random() < .3 ? 90 : 0) + rnd(-32, 32)));
   const cx = V.reduce((a, p) => a + p[0], 0) / 4, cy = V.reduce((a, p) => a + p[1], 0) / 4;
   let P = V.map(([x, y]) => { const dx = x - cx, dy = y - cy; return [dx * Math.cos(ang) - dy * Math.sin(ang), dx * Math.sin(ang) + dy * Math.cos(ang)]; });
-  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), k = Math.min(290 / w, 175 / h, 1.5), mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys), k = Math.min(300 / w, 185 / h, o.big ? 2.3 : 1.5), mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
   P = P.map(([x, y]) => [200 + (x - mx) * k, 125 + (y - my) * k]);
   let g = `<polygon points="${P.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="#e6f0ff" stroke="#3b4468" stroke-width="3.4" stroke-linejoin="round"/>`;
   const C = '#e0743a', unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
-  m.forEach(([i, kind, n]) => {
+  if (o.diag && DG) {   /* เส้นทแยงมุม: ขีดที่ครึ่งของเส้น = แบ่งครึ่งกัน, สี่เหลี่ยมเล็ก = ตั้งฉากกัน */
+    const [a0, a1, a2, a3] = P, den = (a0[0] - a2[0]) * (a1[1] - a3[1]) - (a0[1] - a2[1]) * (a1[0] - a3[0]);
+    const tt = ((a0[0] - a1[0]) * (a1[1] - a3[1]) - (a0[1] - a1[1]) * (a1[0] - a3[0])) / den, O = [a0[0] + (a2[0] - a0[0]) * tt, a0[1] + (a2[1] - a0[1]) * tt];
+    g += `<line x1="${f1(a0[0])}" y1="${f1(a0[1])}" x2="${f1(a2[0])}" y2="${f1(a2[1])}" stroke="#3b4468" stroke-width="2.6"/><line x1="${f1(a1[0])}" y1="${f1(a1[1])}" x2="${f1(a3[0])}" y2="${f1(a3[1])}" stroke="#3b4468" stroke-width="2.6"/>`;
+    [[a0, DG[0]], [a2, DG[0]], [a1, DG[1]], [a3, DG[1]]].forEach(([E, n]) => { if (!n) return; const M = [(O[0] + E[0]) / 2, (O[1] + E[1]) / 2], u = unit(O, E), nr = [-u[1], u[0]];
+      for (let j = 0; j < n; j++) { const off = (j - (n - 1) / 2) * 9, c = [M[0] + u[0] * off, M[1] + u[1] * off]; g += `<line x1="${f1(c[0] - nr[0] * 7)}" y1="${f1(c[1] - nr[1] * 7)}" x2="${f1(c[0] + nr[0] * 7)}" y2="${f1(c[1] + nr[1] * 7)}" stroke="${C}" stroke-width="3" stroke-linecap="round"/>`; } });
+    if (DG[2]) { const u1 = unit(O, a0), u2 = unit(O, a1), s = 13; g += `<polyline points="${f1(O[0] + u1[0] * s)},${f1(O[1] + u1[1] * s)} ${f1(O[0] + (u1[0] + u2[0]) * s)},${f1(O[1] + (u1[1] + u2[1]) * s)} ${f1(O[0] + u2[0] * s)},${f1(O[1] + u2[1] * s)}" fill="none" stroke="${C}" stroke-width="3"/>`; }
+  } else if (o.diag) { /* คางหมู: ไม่มีสมบัติเส้นทแยงมุม */ }
+  (o.diag ? [] : m).forEach(([i, kind, n]) => {
     if (kind === 'tick' || kind === 'par') {
       const A = P[i], B = P[(i + 1) % 4], M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], d = unit(A, B), nr = [-d[1], d[0]];
       for (let j = 0; j < n; j++) { const off = (j - (n - 1) / 2) * 12, c = [M[0] + d[0] * off, M[1] + d[1] * off];
@@ -71,7 +79,7 @@ function drawShape(t, o = {}) {
   });
   return `<svg viewBox="0 0 400 250"><rect x="1" y="1" width="398" height="248" rx="14" fill="#fbfaff" stroke="#e3dcf3" stroke-width="2"/>${g}</svg>`;
 }
-const exVis = t => `<div class="exfig">${drawShape(t, { rot: 0 })}</div>`;
+const exVis = (t, diag) => `<div class="exfig">${drawShape(t, { rot: 0, big: true, diag: !!diag && t !== 'trap' })}</div>`;
 const card = (big, h) => `<div class="card"><div class="big">${big}</div>${h}</div>`;
 const lines = a => a.join('<br>');
 
@@ -86,7 +94,7 @@ function tfQ() {
   do { t = pick(KEYS); k = pick(Object.keys(ST)); } while (TR[t][k] !== want && ++g < 400);
   const ok = TR[t][k] === 1, ch = ['✔ จริง', '✘ ไม่จริง'];
   return { kind: 'choice', time: 20, vis: card('🔷', `<b>${NAME[t]}</b><br>${ST[k]}`), text: 'ข้อความนี้จริงหรือไม่?', choices: ch, correct: ok ? 0 : 1, aclass: 'two',
-    exp: { vis: exVis(t), steps: [ok ? `✔ <b>จริง</b> — ${NAME[t]}${ST[k]}` : `✘ <b>ไม่จริง</b> — ${NAME[t]}ไม่ใช่แบบนี้: ${ST[k]}`, `สมบัติของ${NAME[t]}:<br>${lines(PROPS[t])}`] } };
+    exp: { vis: exVis(t, ['perp', 'deq', 'bis'].includes(k)), steps: [ok ? `✔ <b>จริง</b> — ${NAME[t]}${ST[k]}` : `✘ <b>ไม่จริง</b> — ${NAME[t]}ไม่ใช่แบบนี้: ${ST[k]}`, `สมบัติของ${NAME[t]}:<br>${lines(PROPS[t])}`] } };
 }
 function countQ() {
   if (Math.random() < .55) { const t = pick(KEYS), n = PAIRS[t], ch = ['0 คู่', '1 คู่', '2 คู่', '3 คู่'];
@@ -96,5 +104,5 @@ function countQ() {
   return { kind: 'choice', time: 20, vis: card('📐', `${NAME[t]}<br>มีมุมฉากกี่มุม?`), text: '', choices: ch, correct: ch.findIndex(c => c.startsWith(n + ' ')), aclass: 'two',
     exp: { vis: exVis(t), steps: [`${NAME[t]} มีมุมฉาก <b>${n} มุม</b>`, `สมบัติของ${NAME[t]}:<br>${lines(PROPS[t])}`] } };
 }
-return { build: t => t === 'name' ? nameQ() : t === 'tf' ? tfQ() : t === 'count' ? countQ() : null, drawShape, NAME, PROPS, KEYS };
+return { shape, build: t => t === 'name' ? nameQ() : t === 'tf' ? tfQ() : t === 'count' ? countQ() : null, drawShape, NAME, PROPS, KEYS };
 })();
