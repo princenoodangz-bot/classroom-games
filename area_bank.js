@@ -16,6 +16,7 @@ const poly = (pts, fill, o = {}) => `<polygon points="${pts.map(p => p[0].toFixe
 const tx = (x, y, t, a = 'middle', sz = 19, fill = C.ink) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" font-size="${sz}" font-weight="700" font-family="Kanit,Thonburi,sans-serif" fill="${fill}" stroke="#fff" stroke-width="4" paint-order="stroke" dominant-baseline="middle">${t}</text>`;
 const dash = (x1, y1, x2, y2, col = C.ink) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
 const rt = (px, py, dx, dy, z = 11) => `<path d="M${px + dx * z},${py} L${px + dx * z},${py + dy * z} L${px},${py + dy * z}" fill="none" stroke="${C.ink}" stroke-width="2"/>`;
+const HIc = () => C.hi;
 const D = { C, VW, VH, box, svg, poly, tx, dash, rt, fmt };
 const U = R => R.pick(['ซม.', 'ซม.', 'ม.', 'วา']);
 const L = (v, u) => fmt(v) + ' ' + u;
@@ -90,6 +91,105 @@ const G = {
         rt(X(0), Y(H), 1, -1) + rt(X(W), Y(H), -1, -1) + tx(X(d + c / 2), Y(0) - 16, L(c, u)) + tx(X(c + d / 2), Y(H) + 22, L(d, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end')); };
       return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร', ans, u, bad: [W * H, c * H, d * H / 2, W * H / 2, (c + d) * H - c * d],
         steps: [`ส่วนที่ระบายสีเป็นสามเหลี่ยม 2 รูป ที่ใหญ่เท่ากัน`, `ฐานของแต่ละรูป = ${B(L(d, u))} สูง = ${B(L(H, u))}`, `สามเหลี่ยม 1 รูป = ½ × ${fmt(d)} × ${fmt(H)} = ${fmt(d * H / 2)} ตร.${u}`, `2 รูป = ${fmt(d * H / 2)} × 2 = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  tri: { name: 'สามเหลี่ยม', basic: true,
+    rand(R) { const t = R.pick(TRI), k = R.pick([1, 1, 2, 0.5]), kk = t[0] * k > 12 ? 1 : k; const o = t[1] * kk; return { b: Math.max(R.int(5, 14), Math.ceil(o) + 2), h: t[0] * kk, o, s: t[2] * kk, u: U(R) }; },
+    make(P) { const { b, h, o, s, u } = P, ans = r2(b * h / 2);
+      const f = sol => { const m = box(b, h), X = m.X, Y = m.Y; return svg(
+        poly([[X(0), Y(h)], [X(b), Y(h)], [X(o), Y(0)]], C.grn) + dash(X(o), Y(0), X(o), Y(h), sol ? C.hi : C.ink) + rt(X(o), Y(h), 1, -1) +
+        tx(X(b / 2), Y(h) + 22, L(b, u)) + tx(X(o) + 8, Y(h / 2), L(h, u), 'start') + tx(X(o / 2) - 10, Y(h / 2) - 4, L(s, u), 'end')); };
+      return { svg: f, ask: 'พื้นที่ของรูปนี้เท่าไร', ans, u, bad: [b * h, b * s / 2, b * s, (b + h) / 2, b * h / 2 + s],
+        steps: [`ฐาน = ${B(L(b, u))} ความสูง = ${B(L(h, u))} (เส้นประตั้งฉากกับฐาน)`, `ด้านเอียง ${L(s, u)} ไม่ใช้หาพื้นที่`, `พื้นที่ = ½ × ฐาน × สูง = ½ × ${fmt(b)} × ${fmt(h)}`, `= ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  par_v: { name: 'ด้านขนาน (ฐานตั้ง)', basic: true,
+    rand(R) { const t = R.pick(TRI.filter(x => x[0] <= 10 && x[1] <= x[0])), k = R.pick([1, 1, 2]); const kk = t[0] * k > 12 ? 1 : k, w = t[0] * kk, o = t[1] * kk; return { hh: Math.max(R.int(5, 12), Math.ceil(o) + 1), w, o, s: t[2] * kk, u: U(R) }; },
+    make(P) { const { hh, w, o, s, u } = P, ans = r2(hh * w);
+      const f = sol => { const m = box(w, o + hh, 100, 40), X = m.X, Y = m.Y; return svg(
+        poly([[X(0), Y(o)], [X(w), Y(0)], [X(w), Y(hh)], [X(0), Y(o + hh)]], C.blue) + dash(X(0), Y(hh), X(w), Y(hh), sol ? C.hi : C.ink) + rt(X(0), Y(hh), 1, -1) +
+        tx(X(0) - 8, Y(o + hh / 2), L(hh, u), 'end') + tx(X(w / 2), Y(hh) - 14, L(w, u)) + tx(X(w / 2), Y(o / 2) - 16, L(s, u))); };
+      return { svg: f, ask: 'พื้นที่ของรูปนี้เท่าไร', ans, u, bad: [hh * s, hh * w / 2, (hh + w) * 2, hh * w + s, o * w],
+        steps: [`ฐานคือด้านตั้ง = ${B(L(hh, u))}`, `ความสูงต้องตั้งฉากกับฐาน = ${B(L(w, u))} (เส้นประ) ด้านเอียง ${L(s, u)} ไม่ใช้`, `พื้นที่ = ฐาน × สูง = ${fmt(hh)} × ${fmt(w)}`, `= ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  frame: { name: 'กรอบรูป (เติม-ลบ)',
+    rand(R) { const W = R.int(8, 16), H = R.int(6, 12), t = R.int(1, 3); return { W, H, t, u: U(R) }; },
+    make(P) { const { W, H, t, u } = P, iw = W - 2 * t, ih = H - 2 * t, ans = r2(W * H - iw * ih);
+      const f = sol => { const m = box(W, H, 70, 42), X = m.X, Y = m.Y; return svg(
+        poly([[X(0), Y(0)], [X(W), Y(0)], [X(W), Y(H)], [X(0), Y(H)]], C.org) + poly([[X(t), Y(t)], [X(W - t), Y(t)], [X(W - t), Y(H - t)], [X(t), Y(H - t)]], '#fff', sol ? { dash: '7 5', stroke: C.hi, sw: 2.5 } : {}) +
+        (sol ? tx(X(W / 2), Y(H / 2), fmt(iw) + ' × ' + fmt(ih), 'middle', 17, C.hi) : '') +
+        tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end') + tx(X(W / 2), Y(0) - 16, 'กรอบกว้าง ' + L(t, u), 'middle', 17)); };
+      return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสี (กรอบ) เท่าไร', ans, u, bad: [W * H, iw * ih, 2 * t * (W + H), W * H - t * t * 4 + 4, (W - t) * (H - t)],
+        steps: [`คิดแบบ <b>เติมแล้วลบ</b>: รูปใหญ่ทั้งหมด ลบช่องว่างตรงกลาง`, `รูปใหญ่ = ${fmt(W)} × ${fmt(H)} = ${fmt(W * H)} ตร.${u}`, `ช่องว่าง กว้าง ${fmt(W)} − ${fmt(2 * t)} = ${fmt(iw)}, ยาว ${fmt(H)} − ${fmt(2 * t)} = ${fmt(ih)} → ${fmt(iw)} × ${fmt(ih)} = ${fmt(iw * ih)} ตร.${u}`, `พื้นที่กรอบ = ${fmt(W * H)} − ${fmt(iw * ih)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  ring_tri: { name: 'สามเหลี่ยมเจาะรู',
+    rand(R) { return { B: R.pick([8, 10, 12, 14, 16]), H: R.pick([6, 8, 10, 12]), u: U(R) }; },
+    make(P) { const { B: Bb, H, u } = P, b = Bb / 2, h = H / 2, ans = r2(Bb * H / 2 - b * h / 2), ax = Math.round(Bb * 0.35);
+      const gx = (Bb + ax) / 3, gy = 2 * H / 3, I = v => [gx + 0.5 * (v[0] - gx), gy + 0.5 * (v[1] - gy)];
+      const f = sol => { const m = box(Bb, H, 66, 46), X = m.X, Y = m.Y, T = v => [X(v[0]), Y(v[1])];
+        return svg(poly([[0, H], [Bb, H], [ax, 0]].map(T), C.pur) + poly([[0, H], [Bb, H], [ax, 0]].map(I).map(T), '#fff', sol ? { dash: '7 5', stroke: C.hi, sw: 2.5 } : {}) +
+          dash(X(ax), Y(0), X(ax), Y(H), sol ? C.hi : C.ink) + rt(X(ax), Y(H), 1, -1, 9) + tx(X(ax) + 8, Y(H * 0.2), L(H, u), 'start', 17) + tx(X(Bb / 2), Y(H) + 22, L(Bb, u)) +
+          tx(VW - 8, 18, 'รูเจาะ: ฐาน ' + L(b, u), 'end', 16, HIc()) + tx(VW - 8, 40, 'สูง ' + L(h, u), 'end', 16, HIc())); };
+      return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร', ans, u, bad: [Bb * H / 2, b * h / 2, (Bb - b) * (H - h) / 2, Bb * H / 2 + b * h / 2, Bb * H - b * h],
+        steps: [`คิดแบบ <b>เติมแล้วลบ</b>: สามเหลี่ยมใหญ่ ลบรูที่เจาะ`, `สามเหลี่ยมใหญ่ = ½ × ${fmt(Bb)} × ${fmt(H)} = ${fmt(Bb * H / 2)} ตร.${u}`, `รูที่เจาะ = ½ × ${fmt(b)} × ${fmt(h)} = ${fmt(b * h / 2)} ตร.${u}`, `ส่วนที่ระบายสี = ${fmt(Bb * H / 2)} − ${fmt(b * h / 2)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  star6: { name: 'ดอกไม้ขนมเปียกปูน 6 รูป',
+    rand(R) { const t = R.pick([[4, 3.46], [5, 4.33], [6, 5.2], [8, 6.93], [10, 8.66], [2, 1.73]]); return { s: t[0], h: t[1], u: U(R) }; },
+    make(P) { const { s, h, u } = P, ans = r2(6 * s * h), hh = s * Math.sqrt(3) / 2;
+      const f = sol => { const R2 = s * Math.sqrt(3), m = box(2 * R2, 2 * R2, 70, 36), X = x => m.X(x + R2), Y = y => m.Y(y + R2), cols = [C.blue, C.org, C.pur, C.grn, C.pink, '#fff1b8'];
+        const Pt = a => [s * Math.cos(a * Math.PI / 3), -s * Math.sin(a * Math.PI / 3)], T = v => [X(v[0]), Y(v[1])];
+        let o = ''; for (let k = 0; k < 6; k++) { const A = Pt(k), Bv = Pt(k + 1); o += poly([[0, 0], A, [A[0] + Bv[0], A[1] + Bv[1]], Bv].map(T), cols[k]); }
+        return svg(o + dash(X(s / 2), Y(-hh), X(s / 2), Y(0), sol ? C.hi : C.ink) + rt(X(s / 2), Y(0), 1, -1, 9) + tx(X(s / 2) + 6, Y(-hh / 2), L(h, u), 'start', 16) + tx(X(s / 2), Y(0) + 14, L(s, u), 'middle', 16)); };
+      return { svg: f, ask: 'พื้นที่ของรูปนี้เท่าไร<small>(ประกอบจากสี่เหลี่ยมขนมเปียกปูนที่เท่ากันทุกรูป)</small>', ans, u, bad: [s * h, 3 * s * h, 6 * s * s, 12 * s * h, 6 * s * h / 2],
+        steps: [`รูปนี้ประกอบด้วยสี่เหลี่ยมขนมเปียกปูนที่เท่ากัน ${B('6 รูป')}`, `รูปละ ฐาน ${B(L(s, u))} สูง ${B(L(h, u))}`, `1 รูป = ${fmt(s)} × ${fmt(h)} = ${fmt(s * h)} ตร.${u}`, `6 รูป = ${fmt(s * h)} × 6 = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  par_rect: { name: 'ด้านขนานเจาะรู',
+    rand(R) { const t = R.pick(TRI.filter(x => x[0] >= 6 && x[0] <= 12 && x[1] <= 8)); const h = t[0], o = t[1], k = Math.max(2, Math.floor(h / 3)), b = Math.max(R.int(9, 15), o + 6); const w = b - Math.ceil(o * k / h) - 3; return { b, h, o, k, w, u: U(R) }; },
+    make(P) { const { b, h, o, k, w, u } = P, ans = r2(b * h - w * k), xc = (o + b) / 2;
+      const f = sol => { const m = box(o + b, h, 66, 40), X = m.X, Y = m.Y; return svg(
+        poly([[X(0), Y(h)], [X(b), Y(h)], [X(o + b), Y(0)], [X(o), Y(0)]], C.blue) + poly([[X(xc - w / 2), Y(h / 2 - k / 2)], [X(xc + w / 2), Y(h / 2 - k / 2)], [X(xc + w / 2), Y(h / 2 + k / 2)], [X(xc - w / 2), Y(h / 2 + k / 2)]], '#fff', sol ? { dash: '7 5', stroke: C.hi, sw: 2.5 } : {}) +
+        tx(X(xc), Y(h / 2 - k / 2) - 11, L(w, u), 'middle', 15) + tx(X(xc + w / 2) + 6, Y(h / 2), L(k, u), 'start', 15) +
+        dash(X(o), Y(0), X(o), Y(h), sol ? C.hi : C.ink) + rt(X(o), Y(h), 1, -1, 9) + tx(X(o) + 6, Y(h * 0.85), L(h, u), 'start', 15) + tx(X(b / 2), Y(h) + 22, L(b, u))); };
+      return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร', ans, u, bad: [b * h, w * k, b * h + w * k, (b - w) * h, b * h / 2 - w * k],
+        steps: [`คิดแบบ <b>เติมแล้วลบ</b>: สี่เหลี่ยมด้านขนานทั้งรูป ลบรูที่เจาะ`, `ด้านขนาน = ฐาน × สูง = ${fmt(b)} × ${fmt(h)} = ${fmt(b * h)} ตร.${u}`, `รูที่เจาะ (ผืนผ้า) = ${fmt(w)} × ${fmt(k)} = ${fmt(w * k)} ตร.${u}`, `ส่วนที่ระบายสี = ${fmt(b * h)} − ${fmt(w * k)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  flag: { name: 'ธง (แบ่งแล้วบวก)',
+    rand(R) { return { W: R.int(4, 12), H: R.pick([4, 6, 8, 10]), t: R.int(2, 6), u: U(R) }; },
+    make(P) { const { W, H, t, u } = P, ans = r2(W * H + H * t / 2);
+      const f = sol => { const m = box(W + t, H, 66, 46), X = m.X, Y = m.Y; return svg(
+        poly([[X(0), Y(0)], [X(W), Y(0)], [X(W), Y(H)], [X(0), Y(H)]], C.blue) + poly([[X(W), Y(0)], [X(W + t), Y(H / 2)], [X(W), Y(H)]], C.org) +
+        dash(X(W), Y(H / 2), X(W + t), Y(H / 2), sol ? C.hi : C.ink) + (sol ? dash(X(W), Y(0), X(W), Y(H), C.hi) : '') + tx(X(W + t / 2), Y(H / 2) - 14, L(t, u), 'middle', 16) +
+        tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end')); };
+      return { svg: f, ask: 'พื้นที่ของรูปนี้เท่าไร', ans, u, bad: [W * H, W * H + H * t, (W + t) * H / 2, H * t / 2, W * H - H * t / 2],
+        steps: [`คิดแบบ <b>แบ่งแล้วบวก</b>: สี่เหลี่ยมผืนผ้า กับ สามเหลี่ยมด้านขวา`, `สี่เหลี่ยมผืนผ้า = ${fmt(W)} × ${fmt(H)} = ${fmt(W * H)} ตร.${u}`, `สามเหลี่ยม ฐาน ${fmt(H)} สูง ${fmt(t)} = ½ × ${fmt(H)} × ${fmt(t)} = ${fmt(H * t / 2)} ตร.${u}`, `รวม = ${fmt(W * H)} + ${fmt(H * t / 2)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  cross: { name: 'รูปกากบาท',
+    rand(R) { const k = R.int(2, 4); return { W: R.int(k + 4, 13), H: R.int(k + 4, 12), k, u: U(R) }; },
+    make(P) { const { W, H, k, u } = P, ans = r2(W * k + H * k - k * k), x1 = (W - k) / 2, x2 = (W + k) / 2, y1 = (H - k) / 2, y2 = (H + k) / 2;
+      const f = sol => { const m = box(W, H, 66, 46), X = m.X, Y = m.Y; return svg(
+        poly([[x1, 0], [x2, 0], [x2, y1], [W, y1], [W, y2], [x2, y2], [x2, H], [x1, H], [x1, y2], [0, y2], [0, y1], [x1, y1]].map(v => [X(v[0]), Y(v[1])]), C.grn) +
+        (sol ? poly([[x1, y1], [x2, y1], [x2, y2], [x1, y2]].map(v => [X(v[0]), Y(v[1])]), C.rm, { dash: '6 4', stroke: C.hi, sw: 2.5 }) : '') +
+        tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(x1) - 8, Y(y1 / 2), L(H, u), 'end') + tx(X(W / 2), Y(0) - 16, 'แขนกว้าง ' + L(k, u), 'middle', 17)); };
+      return { svg: f, ask: 'พื้นที่ของรูปนี้เท่าไร', ans, u, bad: [W * k + H * k, W * H, W * k + H * k - 2 * k * k, W * H - k * k, (W + H) * k / 2],
+        steps: [`รูปกากบาท = แถบนอน + แถบตั้ง แต่ ${B('ตรงกลางซ้อนกัน 1 ครั้ง')}`, `แถบนอน = ${fmt(W)} × ${fmt(k)} = ${fmt(W * k)} และ แถบตั้ง = ${fmt(H)} × ${fmt(k)} = ${fmt(H * k)}`, `ส่วนที่ซ้อนกัน = ${fmt(k)} × ${fmt(k)} = ${fmt(k * k)} ตร.${u}`, `พื้นที่ = ${fmt(W * k)} + ${fmt(H * k)} − ${fmt(k * k)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  corner: { name: 'ตัดมุม 4 มุม',
+    rand(R) { return { W: R.int(8, 14), H: R.int(6, 12), a: R.int(1, 3), c: R.int(1, 3), u: U(R) }; },
+    make(P) { const { W, H, a, c, u } = P, ans = r2(W * H - 2 * a * c);
+      const f = sol => { const m = box(W, H, 70, 46), X = m.X, Y = m.Y, T = v => [X(v[0]), Y(v[1])];
+        return svg((sol ? [[[0, 0], [a, 0], [0, c]], [[W, 0], [W - a, 0], [W, c]], [[0, H], [a, H], [0, H - c]], [[W, H], [W - a, H], [W, H - c]]].map(t => poly(t.map(T), C.rm, { dash: '5 4', stroke: C.hi, sw: 2 })).join('') : '') +
+          poly([[a, 0], [W - a, 0], [W, c], [W, H - c], [W - a, H], [a, H], [0, H - c], [0, c]].map(T), C.pur) +
+          tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end') + tx(X(a / 2), Y(0) - 16, L(a, u), 'middle', 16) + tx(X(0) - 8, Y(c / 2) - 14, L(c, u), 'end', 16)); };
+      return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร<small>(มุมที่ตัดออกทั้ง 4 มุมเท่ากัน)</small>', ans, u, bad: [W * H, W * H - a * c, W * H - 4 * a * c, W * H - a * a * 2, (W - a) * (H - c)],
+        steps: [`คิดแบบ <b>เติมแล้วลบ</b>: สี่เหลี่ยมผืนผ้าใหญ่ ลบสามเหลี่ยมที่ตัดออก 4 มุม`, `สี่เหลี่ยมผืนผ้า = ${fmt(W)} × ${fmt(H)} = ${fmt(W * H)} ตร.${u}`, `สามเหลี่ยม 1 มุม = ½ × ${fmt(a)} × ${fmt(c)} = ${fmt(a * c / 2)} → 4 มุม = ${fmt(2 * a * c)} ตร.${u}`, `พื้นที่ = ${fmt(W * H)} − ${fmt(2 * a * c)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
+
+  stair: { name: 'บันได',
+    rand(R) { return { n: R.int(3, 5), w: R.int(2, 4), t: R.int(1, 3), u: U(R) }; },
+    make(P) { const { n, w, t, u } = P, tot = n * (n + 1) / 2, ans = r2(w * t * tot);
+      const f = sol => { const m = box(n * w, n * t, 66, 46), X = m.X, Y = m.Y; let pts = [[0, n * t]]; for (let i = 0; i < n; i++) { pts.push([i * w, i * t], [(i + 1) * w, i * t]); } pts.push([n * w, n * t]);
+        let o = poly(pts.map(v => [X(v[0]), Y(v[1])]), C.org);
+        if (sol) for (let i = 1; i < n; i++) o += dash(X(0), Y(i * t), X(i * w), Y(i * t), C.hi);
+        return svg(o + tx(X(w / 2), Y(0) - 16, L(w, u), 'middle', 16) + tx(X(w) + 8, Y(t / 2), L(t, u), 'start', 16) + tx(X(n * w / 2), Y(n * t) + 22, n + ' ขั้น เท่ากัน', 'middle', 17)); };
+      return { svg: f, ask: 'พื้นที่ของรูปบันไดเท่าไร<small>(' + n + ' ขั้น ทุกขั้นกว้างและสูงเท่ากัน)</small>', ans, u, bad: [n * w * n * t, w * t * n, w * t * (tot + n), n * w * n * t / 2, w * t * (tot - n)],
+        steps: [`ตัดแนวนอนเป็นแถบ ${n} แถบ แต่ละแถบสูง ${fmt(t)} ${u}`, `ความยาวของแถบ คือ ${Array.from({ length: n }, (_, i) => fmt((n - i) * w)).join(', ')} ${u}`, `ผลรวมความยาว = ${fmt(tot * w)} ${u}`, `พื้นที่ = ${fmt(tot * w)} × ${fmt(t)} = ${B(fmt(ans) + ' ตร.' + u)}`] }; } },
 
   tiles: { name: 'สี่เหลี่ยมขนมเปียกปูน 3 รูป',
     rand(R) { const t = R.pick([[4, 3.46], [5, 4.33], [6, 5.2], [8, 6.93], [10, 8.66], [2, 1.73]]); return { s: t[0], h: t[1], u: U(R) }; },
