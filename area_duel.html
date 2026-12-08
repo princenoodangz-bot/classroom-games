@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกพื้นที่รูปประกอบ</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="area_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกพื้นที่รูปประกอบ', icon: '📐', blurb: 'หาพื้นที่สี่เหลี่ยมด้านขนาน คางหมู และรูปประกอบ (แบ่งแล้วบวก / เติมแล้วลบ) ตอบ 4 ตัวเลือก มีโหมดเฉลยวิธีทำ',
+  build: Area.build, explain: true,
+  guideUrl: 'area_teach.html', guideLabel: '📘 โหมดสอน',
+  adminUrl: 'area_set.html', adminLabel: '📝 ชุดข้อสอบ 5 ข้อ',
+  modes: [
+    ['🔰 ขั้นพื้นฐาน (ด้านขนาน-คางหมู)', [['basic']]],
+    ['🧩 รูปประกอบ (ส่วนที่ระบายสี)', [['compose']]],
+    ['🎲 ผสมทุกแบบ', [['basic', 'compose']]]
+  ],
+  tiers: [['basic']]
+});
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

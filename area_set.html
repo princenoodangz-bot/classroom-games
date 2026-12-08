@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ชุดข้อสอบพื้นที่ 5 ข้อ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:'Kanit',Thonburi,sans-serif;background:linear-gradient(180deg,#f3ecff,#e3eeff);color:#3b4260;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+.top{display:flex;align-items:center;gap:10px;padding:8px 14px 4px 64px;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(20px,3vw,32px);flex:1;min-width:180px}
+.top a,.top button{font:800 15px Kanit,sans-serif;color:#5a48b0;background:#fff;border:0;border-radius:99px;padding:6px 14px;text-decoration:none;box-shadow:0 3px 8px rgba(120,100,170,.15)}
+.timer{font:800 clamp(24px,4vw,44px) Kanit,sans-serif;background:#fff;border-radius:18px;padding:2px 16px;min-width:130px;text-align:center;box-shadow:0 4px 12px rgba(120,100,170,.2)}
+.timer.low{background:#ffe0e0;color:#d33;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.55}}
+.qn{display:flex;gap:6px}
+.qn button{width:clamp(34px,4.4vw,52px);height:clamp(34px,4.4vw,52px);border-radius:50%;border:0;font:800 clamp(16px,2.2vw,24px) Kanit,sans-serif;background:#fff;color:#7a74a0;box-shadow:0 2px 6px rgba(120,100,170,.2)}
+.qn button.on{background:#7a3fd0;color:#fff}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 14px 10px}
+.home{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-content:start;padding:6px 0 20px}
+.sc{background:#fff;border:0;border-radius:22px;padding:14px;text-align:left;font-family:Kanit,sans-serif;color:#3b4260;box-shadow:0 8px 20px rgba(120,100,170,.18);position:relative}
+.sc b{display:block;font-size:clamp(22px,3vw,32px);color:#7a3fd0}
+.sc small{display:block;color:#8a86ad;font-size:13px;line-height:1.35;margin-top:2px}
+.sc i{position:absolute;right:12px;top:12px;font-style:normal;background:#d8ffe0;color:#1a7a40;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800}
+.sc.new{background:#fff7d6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(18px,2.4vw,26px);color:#8a6a00;text-align:center}
+.cen{margin:auto;text-align:center;max-width:760px}
+.cen h2{margin:0 0 6px;font-size:clamp(28px,5vw,52px);color:#7a3fd0}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.chips button{border:0;border-radius:99px;padding:12px 24px;font:800 clamp(17px,2.4vw,26px) Kanit,sans-serif;background:#fff;color:#7a74a0;box-shadow:0 3px 10px rgba(120,100,170,.2)}
+.chips button.on{background:#7a3fd0;color:#fff}
+.big{border:0;border-radius:99px;font:800 clamp(20px,3vw,34px) Kanit,sans-serif;padding:14px 44px;background:#7a3fd0;color:#fff;box-shadow:0 8px 20px rgba(122,63,208,.4);margin:6px}
+.big.alt{background:#fff;color:#5a48b0;box-shadow:0 4px 12px rgba(120,100,170,.22)}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.fig{background:#fff;border-radius:26px;box-shadow:0 10px 26px rgba(120,100,170,.18);padding:8px;min-height:0;display:flex}
+.fig svg{width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.ask{background:#fff;border-radius:22px;padding:16px 20px;font-size:clamp(20px,3vw,38px);font-weight:800;line-height:1.35;box-shadow:0 6px 16px rgba(120,100,170,.16)}
+.ask small{display:block;font-size:.55em;color:#8a86ad;font-weight:600}
+.ask .no{color:#7a3fd0;font-size:1.25em}
+.hint{font-size:clamp(15px,2vw,24px);color:#6a6f94;font-weight:600;background:#fff8d9;border-radius:18px;padding:10px 16px}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;counter-reset:n}
+li{counter-increment:n;background:#fff;border-radius:16px;padding:10px 14px 10px 50px;position:relative;font-size:clamp(17px,2.3vw,30px);line-height:1.4;font-weight:600;box-shadow:0 4px 12px rgba(120,100,170,.14);animation:pop .35s both}
+li:before{content:counter(n);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#ffd36b;color:#6a4a00;font-weight:800;font-size:.7em;display:flex;align-items:center;justify-content:center}
+li b{color:#e0743a}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ans{background:linear-gradient(135deg,#ffe9a8,#ffd36b);border-radius:22px;padding:14px 20px;font-size:clamp(24px,4vw,50px);font-weight:800;text-align:center;color:#6a4a00;animation:pop .4s both;box-shadow:0 8px 20px rgba(200,150,0,.3)}
+.ans small{display:block;font-size:.4em;font-weight:600}
+.bar{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:8px;flex-wrap:wrap}
+.bar button{border:0;border-radius:99px;font:800 clamp(17px,2.4vw,26px) Kanit,sans-serif;padding:10px 28px;background:#fff;color:#5a48b0;box-shadow:0 4px 12px rgba(120,100,170,.22)}
+.bar button.go{background:#7a3fd0;color:#fff}
+.bar button.sub{background:#e0743a;color:#fff}
+.bar button:disabled{opacity:.35}
+.ov{position:fixed;inset:0;background:rgba(40,30,80,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+.ov div{background:#fff;border-radius:28px;padding:26px 34px;text-align:center;max-width:90vw}
+.ov h2{margin:0 0 10px;font-size:clamp(24px,4vw,44px);color:#7a3fd0}
+table{border-collapse:collapse;margin:8px auto;font-size:clamp(17px,2.4vw,28px);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(120,100,170,.16)}
+td,th{padding:8px 18px;text-align:left}th{background:#7a3fd0;color:#fff}tr:nth-child(even) td{background:#f6f2ff}
+@media (max-width:760px){.work{grid-template-columns:1fr;grid-template-rows:45% 1fr}}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="mn"></main>
+<script src="area_bank.js"></script>
+<script>
+const $ = id => document.getElementById(id), fmt = Area.fmt, B = t => `<b>${t}</b>`;
+const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const S = { scr: 'home', n: 1, items: [], qi: 0, timed: true, mins: 15, left: 0, el: 0, paused: false, r: 0, tm: 0, used: 0 };
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const setCount = () => Math.max(10, LS.get('area_sets_n', 10));
+const log = () => LS.get('area_sets_log', {});
+
+function load(n) { S.n = n; S.items = Area.makeSet(n).map(it => Area.make(it.type, it.P)); }
+function stop() { clearInterval(S.tm); S.tm = 0; }
+function go(scr) { S.scr = scr; render(); }
+
+function render() {
+  const top = $('top'), mn = $('mn'), sc = S.scr;
+  if (sc === 'home') {
+    top.innerHTML = `<h1>📝 ชุดข้อสอบพื้นที่ 5 ข้อ</h1><a href="area_teach.html">📘 โหมดสอน</a><a href="area_duel.html">⚔️ เกมฝึก</a>`;
+    const lg = log(), n = setCount();
+    mn.innerHTML = `<div class="home">${Array.from({ length: n }, (_, i) => { const k = i + 1, its = Area.makeSet(k);
+      return `<button class="sc" data-open="${k}">${lg[k] ? `<i>เล่นแล้ว ✓</i>` : ''}<b>ชุดที่ ${k}</b><small>${its.map(x => Area.NAME[x.type]).join(' · ')}</small></button>`; }).join('')}<button class="sc new" data-newset="1">➕ สร้างชุดใหม่<br>(ชุดที่ ${n + 1})</button></div>`;
+    return;
+  }
+  if (sc === 'prep') {
+    top.innerHTML = `<h1>ชุดที่ ${S.n}</h1><button data-a="home">‹ เลือกชุด</button>`;
+    mn.innerHTML = `<div class="cen"><h2>ชุดที่ ${S.n} · 5 ข้อ</h2><div style="font-size:clamp(16px,2.2vw,24px);font-weight:600;color:#6a6f94">ข้อ 1–2 พื้นฐาน · ข้อ 3–5 รูปประกอบ · เขียนคำตอบพร้อมหน่วย</div>
+      <div class="chips"><button data-t="1" class="${S.timed ? 'on' : ''}">⏱ จับเวลา</button><button data-t="0" class="${S.timed ? '' : 'on'}">♾ ไม่จับเวลา</button></div>
+      ${S.timed ? `<div class="chips">${[10, 15, 20, 30].map(m => `<button data-m="${m}" class="${S.mins === m ? 'on' : ''}">${m} นาที</button>`).join('')}</div>` : ''}
+      <button class="big" data-a="start">▶ เริ่มทำข้อสอบ</button><br><button class="big alt" data-a="peek">👀 ดูเฉลยทั้งชุดเลย (ครู)</button></div>`;
+    return;
+  }
+  if (sc === 'test') {
+    const q = S.items[S.qi];
+    top.innerHTML = `<h1>ชุดที่ ${S.n}</h1><div class="qn">${S.items.map((_, i) => `<button data-q="${i}" class="${i === S.qi ? 'on' : ''}">${i + 1}</button>`).join('')}</div><div class="timer" id="tmr"></div><button data-a="pause">⏸</button>`;
+    mn.innerHTML = `<div class="work"><div class="fig">${q.svg(false)}</div><div class="side"><div class="ask"><span class="no">ข้อ ${S.qi + 1}</span><br>${q.ask}<small>ตอบเป็น ตร.${q.u}</small></div><div class="hint">✍️ คิดและเขียนคำตอบลงสมุด · ดูให้ดีว่าต้องใช้ตัวเลขตัวไหน</div></div></div>
+      <div class="bar"><button data-a="prev" ${S.qi === 0 ? 'disabled' : ''}>‹ ข้อก่อน</button>${S.qi < 4 ? `<button class="go" data-a="next">ข้อถัดไป ›</button>` : `<button class="sub" data-a="submit">📤 ส่งคำตอบ</button>`}</div>`;
+    tick(true); return;
+  }
+  if (sc === 'review') {
+    const q = S.items[S.qi], n = q.steps.length, last = S.r >= n;
+    top.innerHTML = `<h1>เฉลย · ชุดที่ ${S.n}</h1><div class="qn">${S.items.map((_, i) => `<button data-q="${i}" class="${i === S.qi ? 'on' : ''}">${i + 1}</button>`).join('')}</div><button data-a="done">สรุปชุด</button>`;
+    mn.innerHTML = `<div class="work"><div class="fig">${q.svg(S.r > 0)}</div><div class="side"><div class="ask"><span class="no">ข้อ ${S.qi + 1}</span><br>${q.ask}</div>
+      <ol>${q.steps.slice(0, S.r).map((l, i) => `<li ${i < S.r - 1 ? 'style="animation:none"' : ''}>${l}</li>`).join('')}</ol>${last ? `<div class="ans"><small>คำตอบ</small>${fmt(q.ans)} ตร.${q.u}</div>` : ''}</div></div>
+      <div class="bar">${!last ? `<button class="go" data-a="step">💡 ${S.r ? 'ขั้นต่อไป' : 'ดูวิธีทำทีละขั้น'}</button><button data-a="all">แสดงทั้งหมด</button>` : (S.qi < 4 ? `<button class="go" data-a="rnext">ข้อถัดไป ›</button>` : `<button class="go" data-a="done">สรุปชุด ›</button>`)}</div>`;
+    return;
+  }
+  if (sc === 'done') {
+    top.innerHTML = `<h1>จบชุดที่ ${S.n} 🎉</h1>`;
+    mn.innerHTML = `<div class="cen"><h2>เฉลยทั้งชุด</h2>${S.used ? `<div style="font-weight:700;font-size:clamp(16px,2.2vw,24px)">ใช้เวลา ${mmss(S.used)}</div>` : ''}
+      <table><tr><th>ข้อ</th><th>รูป</th><th>คำตอบ</th></tr>${S.items.map((q, i) => `<tr><td>${i + 1}</td><td>${Area.NAME[q.type]}</td><td><b>${fmt(q.ans)} ตร.${q.u}</b></td></tr>`).join('')}</table>
+      <button class="big" data-a="again">🔁 ทำชุดนี้อีกครั้ง</button><button class="big alt" data-a="rev0">ดูเฉลยทีละข้อ</button><button class="big alt" data-a="nextset">ชุดถัดไป ›</button><button class="big alt" data-a="home">หน้าเลือกชุด</button></div>`;
+  }
+}
+function tick(init) {
+  const t = $('tmr'); if (!t) return;
+  if (S.timed) { t.textContent = '⏱ ' + mmss(S.left); t.classList.toggle('low', S.left <= 60); } else t.textContent = '♾ ' + mmss(S.el);
+}
+function startTimer() {
+  stop(); S.tm = setInterval(() => {
+    if (S.scr !== 'test' || S.paused) return;
+    S.el++; if (S.timed) { S.left--; if (S.left <= 0) { tick(); return finish(true); } } tick();
+  }, 1000);
+}
+function finish(timeout) {
+  stop(); S.used = S.el; const lg = log(); lg[S.n] = { d: new Date().toISOString().slice(0, 10), t: S.el, timed: S.timed }; LS.set('area_sets_log', lg);
+  S.qi = 0; S.r = 0;
+  if (timeout) { S.scr = 'review'; render(); const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div><h2>⏰ หมดเวลา!</h2><p style="font-size:24px;font-weight:700">ส่งคำตอบแล้ว มาดูเฉลยกัน</p><button class="big" id="okb">ดูเฉลย</button></div>`; document.body.appendChild(o); o.querySelector('#okb').onclick = () => o.remove(); return; }
+  go('review');
+}
+function confirmSubmit() {
+  const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = `<div><h2>ส่งคำตอบแล้วดูเฉลยไหม?</h2><p style="font-size:22px;font-weight:600">เมื่อส่งแล้วจะกลับไปแก้ไม่ได้</p><button class="big alt" id="cn">กลับไปทำต่อ</button><button class="big" id="ok">ส่งคำตอบ ✔</button></div>`;
+  document.body.appendChild(o); o.querySelector('#cn').onclick = () => o.remove(); o.querySelector('#ok').onclick = () => { o.remove(); finish(false); };
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open],[data-newset],[data-a],[data-t],[data-m],[data-q]'); if (!t) return; const d = t.dataset;
+  if (d.open) { load(+d.open); go('prep'); }
+  else if (d.newset) { const n = setCount() + 1; LS.set('area_sets_n', n); load(n); go('prep'); }
+  else if (d.t != null) { S.timed = d.t === '1'; render(); }
+  else if (d.m) { S.mins = +d.m; render(); }
+  else if (d.q != null) { S.qi = +d.q; S.r = 0; if (S.scr === 'review') S.r = 0; render(); }
+  else switch (d.a) {
+    case 'home': stop(); go('home'); break;
+    case 'start': S.qi = 0; S.el = 0; S.left = S.mins * 60; S.paused = false; go('test'); startTimer(); break;
+    case 'peek': stop(); S.qi = 0; S.r = 0; S.used = 0; go('review'); break;
+    case 'prev': S.qi--; render(); break;
+    case 'next': S.qi++; render(); break;
+    case 'submit': confirmSubmit(); break;
+    case 'pause': { S.paused = true; const o = document.createElement('div'); o.className = 'ov'; o.innerHTML = `<div><h2>⏸ หยุดเวลาไว้</h2><button class="big" id="rs">▶ ทำต่อ</button></div>`; document.body.appendChild(o); o.querySelector('#rs').onclick = () => { S.paused = false; o.remove(); }; break; }
+    case 'step': S.r++; render(); break;
+    case 'all': S.r = S.items[S.qi].steps.length; render(); break;
+    case 'rnext': S.qi++; S.r = 0; render(); break;
+    case 'done': go('done'); break;
+    case 'rev0': S.qi = 0; S.r = 0; go('review'); break;
+    case 'again': load(S.n); go('prep'); break;
+    case 'nextset': load(S.n + 1 > setCount() ? 1 : S.n + 1); go('prep'); break;
+  }
+});
+render();
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

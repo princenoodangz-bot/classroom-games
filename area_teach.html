@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>โหมดสอน: พื้นที่รูปประกอบ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:'Kanit',Thonburi,sans-serif;background:linear-gradient(180deg,#f3ecff,#e3eeff);color:#3b4260;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px 4px 64px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,3vw,30px);flex:1;min-width:200px}
+header a{font-weight:800;color:#5a48b0;background:#fff;border-radius:99px;padding:5px 14px;text-decoration:none;font-size:15px;box-shadow:0 3px 8px rgba(120,100,170,.15)}
+.dots{display:flex;gap:6px;padding:2px 14px 6px 64px;flex-wrap:wrap}
+.dots button{border:0;border-radius:99px;min-width:34px;height:34px;padding:0 10px;font:800 15px Kanit,sans-serif;background:#fff;color:#7a74a0;box-shadow:0 2px 6px rgba(120,100,170,.18)}
+.dots button.on{background:#7a3fd0;color:#fff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;padding:6px 14px}
+.fig{background:#fff;border-radius:26px;box-shadow:0 10px 26px rgba(120,100,170,.18);padding:8px;display:flex;align-items:center;justify-content:center;min-height:0}
+.fig svg{width:100%;height:100%;max-height:100%}
+.side{display:flex;flex-direction:column;min-height:0;gap:8px}
+.side h2{margin:0;font-size:clamp(22px,3.2vw,38px);color:#7a3fd0;line-height:1.2}
+.side h2 small{display:block;font-size:.5em;color:#8a86ad;font-weight:600}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;overflow:auto;counter-reset:n}
+li{counter-increment:n;background:#fff;border-radius:16px;padding:10px 14px 10px 50px;position:relative;font-size:clamp(17px,2.35vw,30px);line-height:1.4;font-weight:600;box-shadow:0 4px 12px rgba(120,100,170,.14);animation:pop .35s both}
+li:before{content:counter(n);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#ffd36b;color:#6a4a00;font-weight:800;font-size:.7em;display:flex;align-items:center;justify-content:center}
+li.cur{outline:3px solid #7a3fd0}
+li b{color:#e0743a}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px 12px}
+nav button{border:0;border-radius:99px;font:800 clamp(17px,2.4vw,26px) Kanit,sans-serif;padding:10px 26px;background:#fff;color:#5a48b0;box-shadow:0 4px 12px rgba(120,100,170,.22)}
+nav button.go{background:#7a3fd0;color:#fff}
+nav button:disabled{opacity:.35}
+nav span{font-weight:800;color:#6a6f94;min-width:70px;text-align:center}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:42% 1fr}}
+</style>
+</head>
+<body>
+<header><h1>📘 โหมดสอน: พื้นที่รูปประกอบ</h1><a href="area_duel.html">⚔️ เกมฝึก</a><a href="area_set.html">📝 ชุดข้อสอบ 5 ข้อ</a></header>
+<div class="dots" id="dots"></div>
+<main><div class="fig" id="fig"></div><div class="side"><h2 id="ttl"></h2><ol id="ls"></ol></div></main>
+<nav><button id="pv">‹ ย้อน</button><span id="pg"></span><button id="nx" class="go">ถัดไป ›</button></nav>
+<script src="area_bank.js"></script>
+<script>
+const { C, box, svg, poly, tx, dash, rt, fmt } = Area.D;
+const BL = C.blue, OR = C.org, PU = C.pur, GR = C.grn, PK = C.pink, HI = C.hi;
+const mk = (t, P) => Area.make(t, P);
+const B = t => `<b>${t}</b>`;
+
+/* ----- ตัวอย่างหลักในหนังสือ: คางหมูมุมฉาก ด้านตั้ง 3 กับ 5 ฐาน 3 → 12 ตร.ซม. ----- */
+const p0 = 3, q0 = 5, w0 = 3;
+const trapLab = (X, Y, rc = true) => tx(X(0) - 10, Y(q0 - p0 / 2) , '3 ซม.', 'end') + tx(X(w0) + 10, Y(q0 / 2), '5 ซม.', 'start') + tx(X(w0 / 2), Y(q0) + 22, '3 ซม.') + (rc ? rt(X(0), Y(q0), 1, -1) + rt(X(w0), Y(q0), -1, -1) : '');
+
+const slides = [
+  { t: 'รู้จักสูตรพื้นที่ที่ต้องใช้', sub: 'จำ 4 สูตรนี้ให้ได้ก่อน',
+    lines: [`สี่เหลี่ยมผืนผ้า = ${B('กว้าง × ยาว')}`, `สามเหลี่ยม = ${B('½ × ฐาน × สูง')}`, `สี่เหลี่ยมด้านขนาน = ${B('ฐาน × สูง')}`, `คางหมู = ${B('½ × (ด้านคู่ขนานบน + ล่าง) × สูง')}`],
+    fig(k) { const hl = i => k === i ? `<rect x="${i % 2 ? 214 : 6}" y="${i < 2 ? 6 : 146}" width="200" height="130" rx="16" fill="none" stroke="#7a3fd0" stroke-width="4"/>` : '';
+      return svg(hl(0) + hl(1) + hl(2) + hl(3) +
+        (k >= 0 ? poly([[55, 34], [155, 34], [155, 80], [55, 80]], BL) + tx(105, 20, 'ยาว', 'middle', 16) + tx(46, 57, 'กว้าง', 'end', 16) + tx(105, 112, 'ผืนผ้า', 'middle', 16, HI) : '') +
+        (k >= 1 ? poly([[260, 80], [370, 80], [315, 30]], OR) + dash(315, 30, 315, 80) + rt(315, 80, 1, -1, 9) + tx(322, 56, 'สูง', 'start', 16) + tx(300, 96, 'ฐาน', 'middle', 16) + tx(315, 118, 'สามเหลี่ยม', 'middle', 16, HI) : '') +
+        (k >= 2 ? poly([[50, 222], [150, 222], [180, 170], [80, 170]], GR) + dash(80, 170, 80, 222) + rt(80, 222, 1, -1, 9) + tx(88, 196, 'สูง', 'start', 16) + tx(100, 238, 'ฐาน', 'middle', 16) + tx(120, 262, 'ด้านขนาน', 'middle', 16, HI) : '') +
+        (k >= 3 ? poly([[250, 222], [380, 222], [350, 170], [290, 170]], PU) + dash(290, 170, 290, 222) + rt(290, 222, 1, -1, 9) + tx(298, 196, 'สูง', 'start', 16) + tx(320, 156, 'บน', 'middle', 15) + tx(315, 238, 'ล่าง', 'middle', 15) + tx(315, 262, 'คางหมู', 'middle', 16, HI) : '')); } },
+
+  { t: 'ฐานกับความสูง ต้องตั้งฉากกัน', sub: 'ตัวอย่าง สี่เหลี่ยมด้านขนาน',
+    lines: ['ในรูปมีตัวเลข 3 ตัว: 8, 4 และ 5', `ฐาน = ${B('8 ซม.')} (ด้านล่าง)`, `ความสูง = ${B('4 ซม.')} (เส้นประ ตั้งฉากกับฐาน)`, `ด้านเอียง 5 ซม. ${B('ไม่ใช้')} หาพื้นที่`, `พื้นที่ = 8 × 4 = ${B('32 ตร.ซม.')}`],
+    fig(k) { const m = box(11, 4), X = m.X, Y = m.Y;
+      return svg(poly([[X(0), Y(4)], [X(8), Y(4)], [X(11), Y(0)], [X(3), Y(0)]], BL) +
+        (k === 1 ? `<line x1="${X(0)}" y1="${Y(4)}" x2="${X(8)}" y2="${Y(4)}" stroke="${HI}" stroke-width="8" stroke-linecap="round"/>` : '') +
+        dash(X(3), Y(0), X(3), Y(4), k >= 2 ? '#1a9a55' : C.ink) + rt(X(3), Y(4), 1, -1) + (k >= 2 ? `<line x1="${X(3)}" y1="${Y(0)}" x2="${X(3)}" y2="${Y(4)}" stroke="#1a9a55" stroke-width="6" stroke-dasharray="8 6"/>` : '') +
+        (k >= 3 ? `<line x1="${X(0)}" y1="${Y(4)}" x2="${X(3)}" y2="${Y(0)}" stroke="#d33" stroke-width="7"/>` + tx(X(1.5) - 14, Y(2), '✗ ไม่ใช้', 'end', 17, '#d33') : tx(X(1.5) - 12, Y(2), '5 ซม.', 'end')) +
+        tx(X(4), Y(4) + 24, '8 ซม.') + tx(X(3) + 8, Y(2), '4 ซม.', 'start')); } },
+
+  { t: 'รูปประกอบ คิดได้ 3 วิธี', sub: 'เลือกวิธีที่ง่ายที่สุดสำหรับรูปนั้น',
+    lines: [`${B('แบ่งแล้วบวก')} — แบ่งเป็นรูปย่อยที่รู้สูตร แล้วนำพื้นที่มารวมกัน`, `${B('เติมแล้วลบ')} — เติมให้เป็นรูปใหญ่ที่รู้สูตร แล้วลบส่วนที่เติมออก`, `${B('ต่อแล้วหาร')} — ต่อรูปที่เหมือนกันให้เป็นรูปง่าย ๆ แล้วหารครึ่ง`],
+    fig(k) { const hl = i => k === i ? `<rect x="${6 + i * 138}" y="30" width="130" height="220" rx="16" fill="none" stroke="#7a3fd0" stroke-width="4"/>` : '';
+      return svg(hl(0) + hl(1) + hl(2) +
+        poly([[28, 70], [70, 70], [70, 100], [112, 100], [112, 150], [28, 150]], BL) + dash(28, 100, 70, 100, HI) + dash(70, 100, 70, 150, HI) + tx(70, 190, 'แบ่ง + บวก', 'middle', 17, HI) +
+        poly([[166, 70], [250, 70], [250, 150], [166, 150]], '#fff', { dash: '6 5', sw: 2 }) + poly([[166, 70], [210, 70], [210, 100], [250, 100], [250, 150], [166, 150]], BL) + tx(208, 190, 'เติม − ลบ', 'middle', 17, HI) +
+        poly([[304, 150], [350, 150], [350, 100], [304, 120]], PU) + poly([[304, 120], [350, 100], [350, 70], [304, 70]], '#fff', { dash: '6 5', sw: 2 }) + tx(346, 190, 'ต่อ ÷ 2', 'middle', 17, HI)); } },
+
+  { t: 'วิธีที่ 1: ต่อแล้วหาร', sub: 'รูปคางหมูมุมฉาก ด้านตั้ง 3 ซม. กับ 5 ซม. ฐาน 3 ซม.',
+    lines: ['พื้นที่ของรูปนี้เท่าไร? (ด้านตั้ง 3 และ 5 ฐาน 3)', `ต่ออีกรูปที่${B('เหมือนกัน')} กลับหัวมาประกบ`, `ได้ ${B('สี่เหลี่ยมผืนผ้า')} กว้าง 3 ยาว 3 + 5 = 8 → 3 × 8 = ${B('24')}`, `รูปเดิมเป็นครึ่งหนึ่ง = 24 ÷ 2 = ${B('12 ตร.ซม.')}`],
+    fig(k) { const m = box(w0, p0 + q0, 130, 24), X = m.X, Y = m.Y, S = p0 + q0;
+      return svg((k >= 1 ? poly([[X(0), Y(5)], [X(w0), Y(3)], [X(w0), Y(0)], [X(0), Y(0)]], '#fff1b8', { dash: '6 5', sw: 2.5 }) : '') +
+        poly([[X(0), Y(S)], [X(w0), Y(S)], [X(w0), Y(3)], [X(0), Y(5)]], PU) +
+        rt(X(0), Y(S), 1, -1) + rt(X(w0), Y(S), -1, -1) +
+        (k < 2 ? tx(X(0) - 10, Y(S - p0 / 2), '3 ซม.', 'end') + tx(X(w0) + 10, Y(S - q0 / 2), '5 ซม.', 'start') + tx(X(w0 / 2), Y(S) + 22, '3 ซม.')
+          : tx(X(0) - 10, Y(S / 2), '3 + 5 = 8 ซม.', 'end') + tx(X(w0 / 2), Y(S) + 22, '3 ซม.') + (k >= 2 ? poly([[X(0), Y(0)], [X(w0), Y(0)], [X(w0), Y(S)], [X(0), Y(S)]], 'none', { stroke: HI, sw: 4 }) : ''))); } },
+
+  { t: 'วิธีที่ 2: แบ่งแล้วบวก', sub: 'แบ่งเป็นสี่เหลี่ยมผืนผ้า กับ สามเหลี่ยม',
+    lines: ['รูปเดิม: ด้านตั้ง 3 กับ 5 ฐาน 3', `ลากเส้นประแบ่งเป็น ${B('สี่เหลี่ยมผืนผ้า')} (ล่าง) กับ ${B('สามเหลี่ยม')} (บน)`, `ผืนผ้า = 3 × 3 = ${B('9')} ตร.ซม.`, `สามเหลี่ยม สูง 5 − 3 = 2 → ½ × 3 × 2 = ${B('3')} ตร.ซม.`, `รวม = 9 + 3 = ${B('12 ตร.ซม.')}`],
+    fig(k) { const m = box(w0, q0, 130, 30), X = m.X, Y = m.Y;
+      return svg((k < 1 ? poly([[X(0), Y(5)], [X(3), Y(5)], [X(3), Y(0)], [X(0), Y(2)]], PU)
+        : poly([[X(0), Y(5)], [X(3), Y(5)], [X(3), Y(2)], [X(0), Y(2)]], BL) + poly([[X(0), Y(2)], [X(3), Y(2)], [X(3), Y(0)]], OR) + dash(X(0), Y(2), X(3), Y(2), HI)) +
+        rt(X(0), Y(5), 1, -1) + rt(X(3), Y(5), -1, -1) +
+        tx(X(0) - 10, Y(3.5), '3 ซม.', 'end') + tx(X(3) + 10, Y(2.5), '5 ซม.', 'start') + tx(X(1.5), Y(5) + 22, '3 ซม.') +
+        (k >= 3 ? tx(X(3) + 10, Y(1), '2 ซม.', 'start', 17, HI) : '') + (k >= 2 ? tx(X(1.5), Y(3.5), '9', 'middle', 24, '#2a6f9a') : '') + (k >= 3 ? tx(X(2.2), Y(1.45), '3', 'middle', 20, HI) : '')); } },
+
+  { t: 'วิธีที่ 3: เติมแล้วลบ', sub: 'เติมให้เป็นสี่เหลี่ยมผืนผ้า แล้วลบส่วนที่เติม',
+    lines: ['รูปเดิม: ด้านตั้ง 3 กับ 5 ฐาน 3', `เติมให้เป็น ${B('สี่เหลี่ยมผืนผ้า')} 3 × 5 = ${B('15')} ตร.ซม.`, `ส่วนที่เติมเป็นสามเหลี่ยม สูง 2 → ½ × 3 × 2 = ${B('3')} ตร.ซม.`, `พื้นที่รูปเดิม = 15 − 3 = ${B('12 ตร.ซม.')}`],
+    fig(k) { const m = box(w0, q0, 130, 30), X = m.X, Y = m.Y;
+      return svg((k >= 1 ? poly([[X(0), Y(5)], [X(3), Y(5)], [X(3), Y(0)], [X(0), Y(0)]], '#fff1b8', { dash: '6 5', sw: 2.5 }) : '') +
+        (k >= 2 ? poly([[X(0), Y(0)], [X(3), Y(0)], [X(0), Y(2)]], PK, { dash: '6 5', stroke: HI, sw: 2.5 }) + tx(X(0.9), Y(0.55), '3', 'middle', 20, HI) : '') +
+        poly([[X(0), Y(5)], [X(3), Y(5)], [X(3), Y(0)], [X(0), Y(2)]], PU) +
+        rt(X(0), Y(5), 1, -1) + rt(X(3), Y(5), -1, -1) +
+        tx(X(0) - 10, Y(3.5), '3 ซม.', 'end') + tx(X(3) + 10, Y(2.5), '5 ซม.', 'start') + tx(X(1.5), Y(5) + 22, '3 ซม.') + (k >= 1 ? tx(X(1.5), Y(3.5), '15 − 3', 'middle', 20, '#5a48b0') : '')); } },
+
+  { t: 'ส่วนที่ระบายสี: เติมแล้วลบ', sub: 'สี่เหลี่ยมผืนผ้าที่มีสามเหลี่ยมสีขาว',
+    ex: () => mk('rect_tri', { W: 8, H: 6, b: 4, u: 'ซม.' }), figOn: 1 },
+  { t: 'รูปบ้าน: แบ่งแล้วบวก', sub: 'หลังคาสามเหลี่ยม + ตัวบ้านสี่เหลี่ยม',
+    ex: () => mk('house', { W: 8, H: 4, t: 3, u: 'ซม.' }), figOn: 1 },
+  { t: 'แถบเฉียง: สามเหลี่ยมสองรูป', sub: 'ส่วนที่ระบายสีเป็นสามเหลี่ยมที่เท่ากัน',
+    ex: () => mk('band', { c: 2, d: 4, H: 6, u: 'ซม.' }), figOn: 99 },
+  { t: 'รูปที่ประกอบจากรูปเท่ากันซ้ำ ๆ', sub: 'หา 1 รูป แล้วคูณจำนวนรูป',
+    ex: () => mk('tiles', { s: 4, h: 3.46, u: 'ซม.' }), figOn: 1 },
+
+  { t: '4 ขั้นตอนทำโจทย์พื้นที่', sub: 'จำไว้ใช้ทุกข้อ',
+    lines: [`${B('อ่านโจทย์')} ดูว่าถามส่วนไหน (ส่วนที่ระบายสี หรือทั้งรูป)`, `${B('เลือกวิธี')} แบ่งแล้วบวก · เติมแล้วลบ · ต่อแล้วหาร`, `${B('หาฐานกับสูง')} ที่ตั้งฉากกัน (ด้านเอียงไม่ใช้)`, `${B('คำนวณ')} แล้วเขียนหน่วย <b>ตารางหน่วย</b> เช่น ตร.ซม.`],
+    fig(k) { const bx = (i, c, h, t) => i <= k ? `<rect x="14" y="${12 + i * 66}" width="392" height="58" rx="16" fill="${c}"/>` + tx(32, 41 + i * 66, h + '  ' + t, 'start', 22) : '';
+      return svg(bx(0, '#ffe3a8', '1', 'อ่านโจทย์') + bx(1, '#c8e8ff', '2', 'เลือกวิธี') + bx(2, '#d8ffd8', '3', 'หาฐาน-สูง') + bx(3, '#f1d8ff', '4', 'คำนวณ + หน่วย')); } }
+];
+slides.forEach(s => { if (s.ex) { const q = s.ex(); s.lines = q.steps; s.fig = k => q.svg(k >= s.figOn); s.lines = ['โจทย์: ' + q.ask.replace(/<small>.*<\/small>/, '')].concat(q.steps); } });
+
+let si = 0, k = 0;
+const $ = id => document.getElementById(id);
+function draw() {
+  const s = slides[si], n = s.lines.length;
+  $('dots').innerHTML = slides.map((_, i) => `<button class="${i === si ? 'on' : ''}" data-i="${i}">${i + 1}</button>`).join('');
+  $('ttl').innerHTML = `${s.t}<small>${s.sub}</small>`;
+  $('fig').innerHTML = s.fig(k);
+  $('ls').innerHTML = s.lines.slice(0, k + 1).map((l, i) => `<li class="${i === k ? 'cur' : ''}" ${i < k ? 'style="animation:none"' : ''}>${l}</li>`).join('');
+  $('ls').scrollTop = 1e6;
+  $('pg').textContent = `${si + 1}/${slides.length}`;
+  $('pv').disabled = si === 0 && k === 0; $('nx').disabled = si === slides.length - 1 && k === n - 1;
+  $('nx').textContent = k === n - 1 && si < slides.length - 1 ? 'หัวข้อถัดไป ›' : 'ถัดไป ›';
+}
+function next() { const n = slides[si].lines.length; if (k < n - 1) k++; else if (si < slides.length - 1) { si++; k = 0; } draw(); }
+function prev() { if (k > 0) k--; else if (si > 0) { si--; k = slides[si].lines.length - 1; } draw(); }
+$('nx').onclick = next; $('pv').onclick = prev;
+$('dots').onclick = e => { const b = e.target.closest('button'); if (b) { si = +b.dataset.i; k = 0; draw(); } };
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') next(); else if (e.key === 'ArrowLeft') prev(); });
+draw();
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>
