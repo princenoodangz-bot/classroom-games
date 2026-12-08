@@ -56,7 +56,7 @@ const G = {
     rand(R) { const W = R.int(6, 14), H = R.int(6, 12); return { W, H, w: R.int(2, W - 3), h: R.int(2, H - 3), u: U(R) }; },
     make(P) { const { W, H, w, h, u } = P, ans = r2(W * H - w * h);
       const f = sol => { const m = box(W, H, 70, 40), X = m.X, Y = m.Y; return svg(
-        (sol ? poly([[X(W - w), Y(0)], [X(W), Y(0)], [X(W), Y(h)], [X(W - w), Y(h)]], C.rm, { dash: '7 5', stroke: C.hi, sw: 2.5 }) + (w * m.s > 54 ? tx(X(W - w / 2), Y(h / 2), 'ตัดออก', 'middle', 14, C.hi) : '') : '') +
+        poly([[X(W - w), Y(0)], [X(W), Y(0)], [X(W), Y(h)], [X(W - w), Y(h)]], sol ? C.rm : 'none', { dash: '7 5', stroke: sol ? C.hi : '#8a8fb0', sw: 2.5 }) + (sol && w * m.s > 54 ? tx(X(W - w / 2), Y(h / 2), 'ตัดออก', 'middle', 14, C.hi) : '') +
         poly([[X(0), Y(0)], [X(W - w), Y(0)], [X(W - w), Y(h)], [X(W), Y(h)], [X(W), Y(H)], [X(0), Y(H)]], C.blue) +
         tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end') + tx(X(W - w / 2), Y(0) - 16, L(w, u)) + tx(X(W) + 8, Y(h / 2), L(h, u), 'start')); };
       return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร', ans, u, bad: [W * H, w * h, W * H + w * h, (W - w) * (H - h), (W - w) * H],
@@ -175,7 +175,7 @@ const G = {
     rand(R) { return { W: R.int(8, 14), H: R.int(6, 12), a: R.int(1, 3), c: R.int(1, 3), u: U(R) }; },
     make(P) { const { W, H, a, c, u } = P, ans = r2(W * H - 2 * a * c);
       const f = sol => { const m = box(W, H, 70, 46), X = m.X, Y = m.Y, T = v => [X(v[0]), Y(v[1])];
-        return svg((sol ? [[[0, 0], [a, 0], [0, c]], [[W, 0], [W - a, 0], [W, c]], [[0, H], [a, H], [0, H - c]], [[W, H], [W - a, H], [W, H - c]]].map(t => poly(t.map(T), C.rm, { dash: '5 4', stroke: C.hi, sw: 2 })).join('') : '') +
+        return svg([[[0, 0], [a, 0], [0, c]], [[W, 0], [W - a, 0], [W, c]], [[0, H], [a, H], [0, H - c]], [[W, H], [W - a, H], [W, H - c]]].map(t => poly(t.map(T), sol ? C.rm : 'none', { dash: '5 4', stroke: sol ? C.hi : '#8a8fb0', sw: 2.5 })).join('') +
           poly([[a, 0], [W - a, 0], [W, c], [W, H - c], [W - a, H], [a, H], [0, H - c], [0, c]].map(T), C.pur) +
           tx(X(W / 2), Y(H) + 22, L(W, u)) + tx(X(0) - 8, Y(H / 2), L(H, u), 'end') + tx(X(a / 2), Y(0) - 16, L(a, u), 'middle', 16) + tx(X(0) - 8, Y(c / 2) - 14, L(c, u), 'end', 16)); };
       return { svg: f, ask: 'พื้นที่ส่วนที่ระบายสีเท่าไร<small>(มุมที่ตัดออกทั้ง 4 มุมเท่ากัน)</small>', ans, u, bad: [W * H, W * H - a * c, W * H - 4 * a * c, W * H - a * a * 2, (W - a) * (H - c)],
