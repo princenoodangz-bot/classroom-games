@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ชุดข้อสอบแปลงหน่วยปริมาตร</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="set_page.css">
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="mn"></main>
+<script src="vol_bank.js"></script>
+<script src="set_page.js"></script>
+<script>
+SetPage({ bank: Vol, key: 'vol_sets', title: 'ชุดข้อสอบแปลงหน่วยปริมาตร', teach: 'vol_teach.html', duel: 'vol_duel.html', col: 'เรื่อง',
+  mins: [5, 10, 15, 20], note: 'แปลงหน่วย มล. · ลิตร · ลบ.ซม. · ลบ.ม. · เขียนคำตอบพร้อมหน่วย',
+  hint: '✍️ คิดและเขียนคำตอบลงสมุด · หน่วยใหญ่ไปเล็กหรือเล็กไปใหญ่?',
+  unit: q => q.unitHint, ans: q => q.ansText });
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

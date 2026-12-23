@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกแปลงหน่วยปริมาตร</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="vol_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกแปลงหน่วยปริมาตร', icon: '💧', blurb: 'แปลงหน่วย มิลลิลิตร ลิตร ลูกบาศก์เซนติเมตร ลูกบาศก์เมตร และหาความจุของกล่อง มีโหมดเฉลยวิธีทำ',
+  build: Vol.build, explain: true,
+  guideUrl: 'vol_teach.html', guideLabel: '📘 โหมดสอน',
+  adminUrl: 'vol_set.html', adminLabel: '📝 ชุดข้อสอบ',
+  modes: [
+    ['🥛 มล. · ลิตร · ลบ.ซม.', [['small']]],
+    ['🛢️ ลิตร · ลบ.ม.', [['big']]],
+    ['✅ ถูกหรือผิด', [['tf']]],
+    ['📦 ความจุของกล่อง', [['box']]],
+    ['🎲 ผสมทุกแบบ', [['small', 'big', 'tf', 'box']]]
+  ],
+  tiers: [['small']]
+});
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

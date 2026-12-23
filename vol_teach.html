@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>โหมดสอน: แปลงหน่วยปริมาตร</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="teach_page.css">
+<style>.pour{animation:pour 1.6s ease-out both}@keyframes pour{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}</style>
+</head>
+<body>
+<header><h1>📘 โหมดสอน: แปลงหน่วยปริมาตร</h1><a href="vol_duel.html">⚔️ เกมฝึก</a><a href="vol_set.html">📝 ชุดข้อสอบ</a></header>
+<div class="dots" id="dots"></div>
+<main><div class="fig" id="fig"></div><div class="side"><h2 id="ttl"></h2><ol id="ls"></ol></div></main>
+<nav><button id="pv">‹ ย้อน</button><span id="pg"></span><button id="nx" class="go">ถัดไป ›</button></nav>
+<script src="vol_bank.js"></script>
+<script src="teach_page.js"></script>
+<script>
+const { svg, tx, cuboid, INK, HI, WA } = Vol.D;
+const B = t => `<b>${t}</b>`;
+const strip = (t, y = 24) => `<rect x="50" y="${y - 20}" width="320" height="40" rx="20" fill="#ffe9a8"/>` + tx(210, y + 1, t, 21, '#8a4a00');
+/* แผนผังหน่วย: ลบ.ม. → ลิตร → มล. = ลบ.ซม. */
+const node = (y, t, c, on) => `<rect x="110" y="${y}" width="200" height="50" rx="16" fill="${on ? c : '#f2f2f7'}" stroke="${on ? INK : '#c9cbdc'}" stroke-width="3"/><text x="210" y="${y + 26}" text-anchor="middle" dominant-baseline="middle" font-size="21" font-weight="800" font-family="Kanit,Thonburi,sans-serif" fill="${on ? INK : '#b5b8cc'}">${t}</text>`;
+const arr = (x, y1, y2, col) => { const d = y2 > y1 ? -9 : 9; return `<path d="M${x} ${y1} V${y2} M${x - 8} ${y2 + d} L${x} ${y2} L${x + 8} ${y2 + d}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`; };
+const chart = k => svg(node(12, '1 ลบ.ม.', '#d8c8ff', true) + node(115, '1 ลิตร', '#bfe6f7', true) + node(218, '1 มล. = 1 ลบ.ซม.', '#b8e8c8', true) +
+  (k >= 1 ? arr(80, 36, 138, HI) + arr(80, 142, 244, HI) + tx(38, 88, '× 1,000', 17, HI) + tx(38, 194, '× 1,000', 17, HI) : '') +
+  (k >= 2 ? arr(340, 138, 36, '#1a9a55') + arr(340, 244, 142, '#1a9a55') + tx(382, 88, '÷ 1,000', 17, '#1a9a55') + tx(382, 194, '÷ 1,000', 17, '#1a9a55') : ''));
+const ex = (t, sub, type, P) => { const q = Vol.make(type, P); return { t, sub, lines: ['โจทย์: ' + q.ask.replace(/<br>/g, ' ')].concat(q.steps), fig: k => q.svg(k >= q.steps.length) }; };
+
+const slides = [
+  { t: 'กล่อง 10 × 10 × 10 จุ 1 ลิตร', sub: 'ทดลองเทน้ำ 1 ลิตรลงกล่อง',
+    lines: ['กล่องทรงสี่เหลี่ยมมุมฉาก วัดภายในยาวด้านละ 10 เซนติเมตร', `ความจุ = 10 × 10 × 10 = ${B('1,000 ลูกบาศก์เซนติเมตร')}`, `เทน้ำ 1 ลิตรลงไป น้ำ ${B('เต็มกล่องพอดี')}`, `ดังนั้น ${B('1 ลิตร = 1,000 ลูกบาศก์เซนติเมตร')}`],
+    fig: k => svg(cuboid(210, 238, 130, 130, 130, { water: k >= 2 ? 1 : 0, anim: k === 2, lab: ['10 ซม.', '10 ซม.', '10 ซม.'] }) + (k === 1 ? strip('1,000 ลบ.ซม.') : k === 2 ? strip('💧 น้ำ 1 ลิตร') : k === 3 ? strip('1 ลิตร = 1,000 ลบ.ซม.') : '')) },
+  { t: '1 ลบ.ซม. = 1 มล.', sub: 'หน่วยเล็กสองหน่วยนี้เท่ากันพอดี',
+    lines: [`เรารู้แล้วว่า 1 ลิตร = ${B('1,000 ลูกบาศก์เซนติเมตร')}`, `และ 1 ลิตร = ${B('1,000 มิลลิลิตร')}`, 'แสดงว่า 1,000 ลูกบาศก์เซนติเมตร = 1,000 มิลลิลิตร', `ดังนั้น ${B('1 ลูกบาศก์เซนติเมตร = 1 มิลลิลิตร')}`],
+    fig: k => k < 3 ? svg(cuboid(210, 238, 130, 130, 130, { water: 1 }) + tx(168, 178, k === 0 ? '1,000 ลบ.ซม.' : k === 1 ? '1,000 มล.' : 'เท่ากัน!', 22, '#1f5f86') + strip('1 ลิตร'))
+      : svg(cuboid(210, 200, 70, 70, 70, { water: 1, lab: ['1 ซม.', '1 ซม.', '1 ซม.'] }) + strip('1 ลบ.ซม. = 1 มล.', 40)) },
+  { t: '1 ลบ.ม. = 1,000 ลิตร', sub: 'กล่องใหญ่ยาวด้านละ 1 เมตร',
+    lines: ['กล่องยาวด้านละ 1 เมตร คือ 100 เซนติเมตร', `ความจุ = 100 × 100 × 100 = ${B('1,000,000 ลูกบาศก์เซนติเมตร')}`, 'ทุก 1,000 ลูกบาศก์เซนติเมตร คือ 1 ลิตร', `1,000,000 ÷ 1,000 = ${B('1,000 ลิตร')}`, `ดังนั้น ${B('1 ลูกบาศก์เมตร = 1,000 ลิตร')}`],
+    fig: k => svg(cuboid(210, 238, 130, 130, 130, { water: k >= 3 ? 1 : 0, anim: k === 3, lab: k === 0 || k > 1 ? ['1 ม.', '1 ม.', '1 ม.'] : ['100 ซม.', '100 ซม.', '100 ซม.'] }) + (k === 1 ? strip('1,000,000 ลบ.ซม.') : k === 3 ? strip('💧 น้ำ 1,000 ลิตร') : k === 4 ? strip('1 ลบ.ม. = 1,000 ลิตร') : '')) },
+  { t: 'แผนผังจำง่าย', sub: 'ใหญ่ไปเล็กคูณ เล็กไปใหญ่หาร',
+    lines: ['เรียงจากหน่วยใหญ่ลงมาหน่วยเล็ก ห่างกันขั้นละ 1,000', `${B('ใหญ่ → เล็ก ให้คูณ 1,000')} ตัวเลขจะมากขึ้น`, `${B('เล็ก → ใหญ่ ให้หาร 1,000')} ตัวเลขจะน้อยลง`, `มล. กับ ลบ.ซม. อยู่ขั้นเดียวกัน ${B('ตัวเลขไม่เปลี่ยน')}`],
+    fig: chart },
+  ex('ตัวอย่าง: ลบ.ม. เป็นลิตร', 'ใหญ่ไปเล็ก ใช้คูณ', 'm3_l', { name: 'น้ำเต็มถังมีปริมาตร', e: '🛢️', v: 6e6 }),
+  ex('ตัวอย่าง: ลบ.ซม. เป็นลิตร', 'เล็กไปใหญ่ ใช้หาร', 'cc_l', { name: 'กล่องใบหนึ่งมีความจุ', e: '📦', v: 3000 }),
+  ex('ตัวอย่าง: มีจุดทศนิยม', 'คูณ 1,000 เลื่อนจุดไปทางขวา 3 ตำแหน่ง', 'l_cc', { name: 'น้ำผลไม้', e: '🍊', v: 2750 }),
+  ex('ตัวอย่าง: หารแล้วได้ทศนิยม', 'หาร 1,000 เลื่อนจุดไปทางซ้าย 3 ตำแหน่ง', 'ml_l', { name: 'น้ำยางดิบ', e: '🌳', v: 13600 }),
+  ex('ตัวอย่าง: หน่วยที่เท่ากัน', 'ลบ.ซม. กับ มล.', 'cc_ml', { name: 'นมสด', e: '🥛', v: 630 }),
+  ex('ตัวอย่าง: ตรวจว่าถูกหรือผิด', 'แปลงให้เป็นหน่วยเดียวกันก่อน แล้วค่อยเทียบ', 'tf', { name: 'น้ำดื่ม', e: '💧', a: 'l', b: 'cc', v: 35000, w: 3500 }),
+  ex('ตัวอย่าง: ความจุของกล่อง', 'หา ลบ.ซม. ก่อน แล้วแปลงเป็นลิตร', 'box', { w: 30, d: 20, h: 15 })
+];
+TeachPage(slides);
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

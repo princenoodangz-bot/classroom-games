@@ -1,0 +1,27 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:'Kanit',Thonburi,sans-serif;background:linear-gradient(180deg,#f3ecff,#e3eeff);color:#3b4260;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px 4px 64px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,3vw,30px);flex:1;min-width:200px}
+header a{font-weight:800;color:#5a48b0;background:#fff;border-radius:99px;padding:5px 14px;text-decoration:none;font-size:15px;box-shadow:0 3px 8px rgba(120,100,170,.15)}
+.dots{display:flex;gap:6px;padding:2px 14px 6px 64px;flex-wrap:wrap}
+.dots button{border:0;border-radius:99px;min-width:34px;height:34px;padding:0 10px;font:800 15px Kanit,sans-serif;background:#fff;color:#7a74a0;box-shadow:0 2px 6px rgba(120,100,170,.18)}
+.dots button.on{background:#7a3fd0;color:#fff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:14px;padding:6px 14px}
+.fig{background:#fff;border-radius:26px;box-shadow:0 10px 26px rgba(120,100,170,.18);padding:8px;display:flex;align-items:center;justify-content:center;min-height:0}
+.fig svg{width:100%;height:100%;max-height:100%}
+.side{display:flex;flex-direction:column;min-height:0;gap:8px}
+.side h2{margin:0;font-size:clamp(22px,3.2vw,38px);color:#7a3fd0;line-height:1.2}
+.side h2 small{display:block;font-size:.5em;color:#8a86ad;font-weight:600}
+ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;overflow:auto;counter-reset:n}
+li{counter-increment:n;background:#fff;border-radius:16px;padding:10px 14px 10px 50px;position:relative;font-size:clamp(17px,2.35vw,30px);line-height:1.4;font-weight:600;box-shadow:0 4px 12px rgba(120,100,170,.14);animation:pop .35s both}
+li:before{content:counter(n);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#ffd36b;color:#6a4a00;font-weight:800;font-size:.7em;display:flex;align-items:center;justify-content:center}
+li.cur{outline:3px solid #7a3fd0}
+li b{color:#e0743a}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px 12px}
+nav button{border:0;border-radius:99px;font:800 clamp(17px,2.4vw,26px) Kanit,sans-serif;padding:10px 26px;background:#fff;color:#5a48b0;box-shadow:0 4px 12px rgba(120,100,170,.22)}
+nav button.go{background:#7a3fd0;color:#fff}
+nav button:disabled{opacity:.35}
+nav span{font-weight:800;color:#6a6f94;min-width:70px;text-align:center}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:42% 1fr}}
