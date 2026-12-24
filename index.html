@@ -32,7 +32,15 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 .play{margin-top:auto;text-align:center;font-weight:800;font-size:18px;padding:10px;border-radius:14px;background:linear-gradient(90deg,#a8e6cf,#9fd8f0);color:#2f4a55}
 .soon{opacity:.55;border-style:dashed;align-items:center;justify-content:center;text-align:center;min-height:240px;gap:6px;padding:20px}
 .soon .ic{font-size:48px}
-.tabs{position:sticky;top:0;z-index:10;display:flex;gap:10px;overflow-x:auto;padding:10px 4px;margin:0 -4px 6px;background:rgba(243,236,255,.9);backdrop-filter:blur(8px)}
+.nav{position:sticky;top:0;z-index:10;margin:0 -4px 6px;background:rgba(243,236,255,.94);backdrop-filter:blur(8px);border-radius:0 0 18px 18px}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:10px 4px}
+.subs{display:flex;flex-wrap:wrap;gap:8px;padding:2px 4px 12px}
+.sb{flex:0 0 auto;font:inherit;font-weight:600;font-size:17px;min-height:44px;padding:6px 16px;border-radius:14px;border:2px solid #f3c6da;background:#fff;color:#a04570;cursor:pointer}
+.sb.on{background:#d9538f;border-color:#d9538f;color:#fff}
+.sb small{opacity:.75;margin-left:5px;font-size:.78em}
+.top{margin:26px 0 12px;font-size:clamp(19px,3vw,25px);font-weight:800;color:#a04570}
+.top small{font-size:15px;font-weight:600;opacity:.75;margin-left:6px}
+@media(max-width:600px){.subs{flex-wrap:nowrap;overflow-x:auto}}
 .tab{flex:0 0 auto;font:inherit;font-weight:800;font-size:clamp(16px,2.6vw,20px);padding:10px 22px;border-radius:99px;border:3px solid #fff;background:#fff;color:#6a6f94;box-shadow:0 6px 14px rgba(120,100,170,.18);cursor:pointer}
 .tab.on{background:linear-gradient(90deg,#b49cff,#8fc4ff);color:#fff;text-shadow:0 1px 3px rgba(60,40,120,.4)}
 .tab small{font-weight:600;opacity:.8;margin-left:4px;font-size:.75em}
@@ -50,7 +58,7 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
   <a class="gear" href="covers_admin.html" title="ตั้งค่า (สำหรับครู)">⚙️</a>
   <h1>🏫 เกมในห้องเรียน</h1>
   <p class="sub">เล่นคนเดียวฝึกฝีมือ หรือวาง iPad ไว้ตรงกลางแล้วแข่งกัน 2–4 คน — เลือกเกมได้เลย</p>
-  <div class="tabs" id="tabs"></div>
+  <div class="nav"><div class="tabs" id="tabs"></div><div class="subs" id="subs"></div></div>
   <div id="cats"></div>
 </div>
 <script src="games-list.js"></script>
@@ -58,7 +66,12 @@ h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800}
 /* รายชื่อเกมอยู่ใน games-list.js — จัดกลุ่มตามหมวด (subject) อัตโนมัติ; หน้านี้ไม่มีลิงก์ไป SchoolQuest */
 /* เพิ่มหมวดใหม่ (เช่น ภาษาอังกฤษ) แค่เพิ่มบรรทัดในนี้ แล้วใส่ subject ให้ตรงใน games-list.js — แท็บจะโผล่เองเมื่อมีเกมในหมวด */
 const CATS=[['คณิตศาสตร์','🧮','คณิตศาสตร์'],['วิทยาศาสตร์','🔬','วิทยาศาสตร์'],['สุขศึกษา-พลศึกษา','🏃','สุขศึกษา-พละ'],['ภาษาอังกฤษ','🔤','ภาษาอังกฤษ'],['ภาษาไทย','📖','ภาษาไทย'],['ทั่วไป','🎲','ทั่วไป']];
-const wrap=document.getElementById('cats'), tabs=document.getElementById('tabs');
+/* แท็บย่อยของแต่ละหมวด: [topic ใน games-list.js, ไอคอน, ชื่อที่แสดง] — เพิ่มเรื่องใหม่แค่เพิ่ม 1 คู่ในนี้ */
+const TOPICS={'คณิตศาสตร์':[['มุม','📐','มุม'],['เส้นขนาน','🛤️','เส้นขนาน'],['รูปสี่เหลี่ยม-พื้นที่','🟦','รูปสี่เหลี่ยม · พื้นที่'],['ปริมาตร','🧊','ปริมาตร'],['ร้อยละ-โจทย์ปัญหา','🛒','ร้อยละ · โจทย์ปัญหา'],['คิดเร็ว','⚡','คิดเร็ว · รวม']]};
+const groups=(sub,list)=>{const T=TOPICS[sub];if(!T)return null;
+  const known=T.map(t=>t[0]), g=T.map(t=>[...t,list.filter(x=>x.topic===t[0])]);
+  g.push(['อื่นๆ','🎲','อื่นๆ',list.filter(x=>!known.includes(x.topic))]); return g.filter(t=>t[3].length);};
+const wrap=document.getElementById('cats'), tabs=document.getElementById('tabs'), subs=document.getElementById('subs');
 let COV={};
 function card(g){
   const k=g.url.replace(/\.html.*$/,''),o=COV[k],cov=o?o.f+'?v='+o.t:g.cover;
@@ -73,21 +86,34 @@ function build(){
 CATS.forEach(([sub,ic,name])=>{
   const list=GAMES.filter(g=>g.subject===sub && g.players>=1 && g.url); if(!list.length) return;
   const sec=document.createElement('section'); sec.id='cat-'+sub;
-  sec.innerHTML=`<h2 class="cat ${sub==='คณิตศาสตร์'?'math':'sci'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2><div class="grid"></div>`;
-  list.forEach(g=>sec.querySelector('.grid').appendChild(card(g))); wrap.appendChild(sec);
-  const t=document.createElement('button'); t.className='tab'; t.dataset.k=sub; t.innerHTML=`${ic} ${name}<small>${list.length}</small>`; t.onclick=()=>show(sub); tabs.appendChild(t);
+  sec.innerHTML=`<h2 class="cat ${sub==='คณิตศาสตร์'?'math':'sci'}">${ic} หมวด${name} <small>${list.length} เกม</small></h2>`;
+  const gs=groups(sub,list);
+  (gs||[['','','',list]]).forEach(([k,i,n,l])=>{
+    const d=document.createElement('div'); d.className='tp'; d.dataset.t=k;
+    d.innerHTML=(gs?`<h3 class="top">${i} ${n}<small>${l.length} เกม</small></h3>`:'')+'<div class="grid"></div>';
+    l.forEach(g=>d.querySelector('.grid').appendChild(card(g))); sec.appendChild(d);
+  });
+  wrap.appendChild(sec);
+  if(gs) [['','📚','ทุกเรื่อง',list],...gs].forEach(([k,i,n,l])=>{const b=document.createElement('button');b.className='sb';b.dataset.s=sub;b.dataset.t=k;
+    b.innerHTML=`${i} ${n}<small>${l.length}</small>`;b.onclick=()=>{show(sub,k);scrollTo(0,0);};subs.appendChild(b);});
+  const t=document.createElement('button'); t.className='tab'; t.dataset.k=sub; t.innerHTML=`${ic} ${name}<small>${list.length}</small>`; t.onclick=()=>{show(sub);scrollTo(0,0);}; tabs.appendChild(t);
 });
-const all=document.createElement('button'); all.className='tab'; all.dataset.k='all'; all.textContent='🏫 ทั้งหมด'; all.onclick=()=>show('all'); tabs.prepend(all);
-function show(k){
+const all=document.createElement('button'); all.className='tab'; all.dataset.k='all'; all.textContent='🏫 ทั้งหมด'; all.onclick=()=>{show('all');scrollTo(0,0);}; tabs.prepend(all);
+function show(k,tp=''){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
   wrap.querySelectorAll('section').forEach(s=>s.style.display=(k==='all'||s.id==='cat-'+k)?'':'none');
   wrap.querySelectorAll('h2.cat').forEach(e=>e.style.display=k==='all'?'':'none');
-  try{localStorage.setItem('cgTab',k)}catch(e){}
+  /* แถวเรื่องย่อย: เห็นในแท็บของหมวดนั้น และในแท็บทั้งหมด (กดแล้วเข้าไปที่เรื่องนั้นเลย) */
+  let any=false; subs.querySelectorAll('.sb').forEach(b=>{const v=b.dataset.s===k||(k==='all'&&b.dataset.t); b.style.display=v?'':'none'; any=any||v; b.classList.toggle('on',b.dataset.s===k&&b.dataset.t===tp);});
+  subs.style.display=any?'':'none';
+  const on=subs.querySelector('.sb.on'); if(on) subs.scrollLeft=on.offsetLeft-subs.offsetLeft-60;
+  wrap.querySelectorAll('.tp').forEach(d=>d.style.display=(!tp||d.dataset.t===tp)?'':'none');
+  try{localStorage.setItem('cgTab',k);localStorage.setItem('cgTopic',tp)}catch(e){}
 }
 const soon=document.createElement('div'); soon.className='card soon';
 soon.innerHTML='<div class="ic">🛠️</div><h2>เกมใหม่เร็วๆ นี้</h2><p>กำลังสร้างเกมถัดไป</p>';
-const last=wrap.lastElementChild; if(last) last.querySelector('.grid').appendChild(soon);
-let k0='all'; try{k0=localStorage.getItem('cgTab')||'all'}catch(e){} if(!document.querySelector('.tab[data-k="'+k0+'"]')) k0='all'; show(k0);
+const last=wrap.lastElementChild; if(last) [...last.querySelectorAll('.grid')].pop().appendChild(soon);
+let k0='all',t0=''; try{k0=localStorage.getItem('cgTab')||'all';t0=localStorage.getItem('cgTopic')||''}catch(e){} if(!document.querySelector('.tab[data-k="'+k0+'"]')) k0='all'; if(![...subs.children].some(b=>b.dataset.s===k0&&b.dataset.t===t0)) t0=''; show(k0,t0);
 }
 fetch('covers/ai/covers.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{COV=j||{};build();});
 </script>
