@@ -74,5 +74,29 @@
  "tug_math": {
   "f": "covers/ai/tug_math.jpg",
   "t": 1796284275234
+ },
+ "area_duel": {
+  "f": "covers/ai/area_duel.jpg",
+  "t": 1798117320614
+ },
+ "area_teach": {
+  "f": "covers/ai/area_teach.jpg",
+  "t": 1798117320614
+ },
+ "area_set": {
+  "f": "covers/ai/area_set.jpg",
+  "t": 1798117320614
+ },
+ "vol_duel": {
+  "f": "covers/ai/vol_duel.jpg",
+  "t": 1798117320614
+ },
+ "vol_teach": {
+  "f": "covers/ai/vol_teach.jpg",
+  "t": 1798117320614
+ },
+ "vol_set": {
+  "f": "covers/ai/vol_set.jpg",
+  "t": 1798117320614
  }
 }
