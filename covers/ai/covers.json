@@ -98,5 +98,17 @@
  "vol_set": {
   "f": "covers/ai/vol_set.jpg",
   "t": 1798117320614
+ },
+ "trio_duel": {
+  "f": "covers/ai/trio_duel.jpg",
+  "t": 1798598592390
+ },
+ "trio_teach": {
+  "f": "covers/ai/trio_teach.jpg",
+  "t": 1798598592832
+ },
+ "trio_set": {
+  "f": "covers/ai/trio_set.jpg",
+  "t": 1798598593282
  }
 }

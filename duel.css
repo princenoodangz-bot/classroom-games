@@ -121,6 +121,12 @@ body.notimer .skip{display:inline-block}
 .frac{vertical-align:middle}
 
 .sbox .adm.guide{right:auto;left:14px}
-.exfig{width:calc(var(--u)*34)}
+.exfig{width:calc(var(--u)*58);background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1)}
+.side.wide .exfig{width:calc(var(--u)*88)}
+/* เฉลยที่มีภาพ: ย่อหัวข้อและตัวหนังสือลงนิด ให้ภาพใหญ่พออ่าน */
+.ov.exp:has(.exfig){gap:calc(var(--u)*.8);padding:calc(var(--u)*1.5)}
+.ov.exp:has(.exfig) h1{font-size:calc(var(--u)*5);margin:0}
+.ov.exp:has(.exfig) .st{gap:calc(var(--u)*.6)}.ov.exp:has(.exfig) .st li{font-size:calc(var(--u)*4.2)}
+.ov.exp:has(.exfig) button{padding-top:calc(var(--u)*1.2);padding-bottom:calc(var(--u)*1.2)}
 .exfig svg{width:100%;height:auto;display:block}
 body.solo .hud{padding-left:34px}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ชุดข้อสอบบัญญัติไตรยางศ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="set_page.css">
+</head>
+<body>
+<div class="top" id="top"></div>
+<main id="mn"></main>
+<script src="trio_bank.js"></script>
+<script src="set_page.js"></script>
+<script>
+SetPage({ bank: Trio, key: 'trio_sets', title: 'ชุดข้อสอบบัญญัติไตรยางศ์', teach: 'trio_teach.html', duel: 'trio_duel.html', col: 'เรื่อง',
+  mins: [5, 10, 15, 20], note: 'เขียนวิธีคิดลงสมุด แล้วตอบพร้อมหน่วย',
+  hint: '✍️ หา 1 หน่วยก่อน · น้อยลงให้หาร มากขึ้นให้คูณ',
+  unit: q => q.unitHint, ans: q => q.ansText });
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

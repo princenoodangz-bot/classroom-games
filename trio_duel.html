@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ศึกบัญญัติไตรยางศ์</title>
+<link rel="stylesheet" href="duel.css">
+</head>
+<body>
+<script src="duel.js"></script>
+<script src="trio_bank.js"></script>
+<script>
+Duel.init({
+  title: 'ศึกบัญญัติไตรยางศ์', icon: '⚖️', blurb: 'หาค่าของ 1 หน่วย หาค่าทั้งหมด หาจำนวน และบัญญัติไตรยางศ์ 2 ขั้น มีโหมดเฉลยวิธีคิด',
+  build: Trio.build, explain: true,
+  guideUrl: 'trio_teach.html', guideLabel: '📘 โหมดสอน',
+  adminUrl: 'trio_set.html', adminLabel: '📝 ชุดข้อสอบ',
+  modes: [
+    ['🤔 คูณหรือหาร?', [['op']]],
+    ['1️⃣ หาค่าของ 1 หน่วย', [['unit']]],
+    ['🧺 หาค่าทั้งหมด · หาจำนวน', [['total', 'group']]],
+    ['⚖️ บัญญัติไตรยางศ์ 2 ขั้น', [['trio']]],
+    ['🎲 ผสมทุกแบบ', [['unit', 'total', 'group', 'trio', 'op']]]
+  ],
+  tiers: [['unit']]
+});
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>

@@ -45,6 +45,12 @@ const GAMES = [
     subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'vol_teach.html', topic:'ปริมาตร', cover:'covers/vol_teach.svg', score:false, tag:'เครื่องมือสอน · ฉายทีวี' },
   { title:'ชุดข้อสอบแปลงหน่วยปริมาตร', desc:'โจทย์ในหนังสือครบทุกข้อ และชุดที่ 1, 2, 3… ชุดละ 5 ข้อ จับเวลา/ไม่จับเวลา แล้วดูเฉลยทีละข้อบนทีวี',
     subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'vol_set.html', topic:'ปริมาตร', cover:'covers/vol_set.svg', score:false, tag:'ฉายทีวี · ชุดข้อสอบ' },
+  { title:'ศึกบัญญัติไตรยางศ์', desc:'หาค่าของ 1 หน่วย ค่าทั้งหมด จำนวน และบัญญัติไตรยางศ์ 2 ขั้น 5 โหมด มีโหมดเฉลยวิธีคิด',
+    subject:'คณิตศาสตร์', grade:'ป.5', players:2, url:'trio_duel.html', topic:'บัญญัติไตรยางศ์', cover:'covers/ai/trio_duel.jpg', score:false },
+  { title:'สอนบัญญัติไตรยางศ์', desc:'เครื่องมือสอนฉายทีวี 12 หัวข้อ ทีละขั้น: คูณหรือหารดูตรงไหน วิธีคิดแบบฝึกหัดหน้า 3 ครบ 7 ข้อ และคิด 2 ขั้น',
+    subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'trio_teach.html', topic:'บัญญัติไตรยางศ์', cover:'covers/ai/trio_teach.jpg', score:false, tag:'เครื่องมือสอน · ฉายทีวี' },
+  { title:'ชุดข้อสอบบัญญัติไตรยางศ์', desc:'แบบฝึกหัดหน้า 3 ครบ 7 ข้อ และชุดที่ 1, 2, 3… ชุดละ 5 ข้อ จับเวลา/ไม่จับเวลา แล้วดูเฉลยทีละข้อบนทีวี',
+    subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'trio_set.html', topic:'บัญญัติไตรยางศ์', cover:'covers/ai/trio_set.jpg', score:false, tag:'ฉายทีวี · ชุดข้อสอบ' },
   { title:'สร้างเส้นขนาน (มุมแย้ง)', desc:'เครื่องมือสอน: ทำตามขั้นที่ 1–4 ในหนังสือ ลากนิ้วสร้างมุมแย้งให้เท่ากัน แล้วได้เส้นขนาน',
     subject:'คณิตศาสตร์', grade:'ป.5', players:1, url:'parallel_build.html', topic:'เส้นขนาน', cover:'covers/parallel_build.svg', score:false, tag:'เครื่องมือสอน · ลากนิ้ว' },
   /* ---------- วิทยาศาสตร์ (เกม AR: ใช้กล้องจับมือ หรือเมาส์/ทัช เล่นคนเดียว) ---------- */

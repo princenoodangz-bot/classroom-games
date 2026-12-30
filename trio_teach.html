@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="classroom-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>โหมดสอน: บัญญัติไตรยางศ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="teach_page.css">
+</head>
+<body>
+<header><h1>📘 โหมดสอน: บัญญัติไตรยางศ์</h1><a href="trio_duel.html">⚔️ เกมฝึก</a><a href="trio_set.html">📝 ชุดข้อสอบ</a></header>
+<div class="dots" id="dots"></div>
+<main><div class="fig" id="fig"></div><div class="side"><h2 id="ttl"></h2><ol id="ls"></ol></div></main>
+<nav><button id="pv">‹ ย้อน</button><span id="pg"></span><button id="nx" class="go">ถัดไป ›</button></nav>
+<script src="trio_bank.js"></script>
+<script src="teach_page.js"></script>
+<script>
+const B = t => `<b>${t}</b>`, G = '#fff', T = Trio.table;
+/* แสดงภาพเฉลยเมื่อถึงขั้นคำนวณ */
+const ex = (t, sub, type, P, at) => { const q = Trio.make(type, P); return { t, sub, lines: ['โจทย์: ' + q.ask].concat(q.steps), fig: k => q.fig ? q.fig(Math.max(0, k - 1)) : q.svg(k >= 3) }; };
+const bk = Trio.books[0].items, book = (i, t, sub) => ex(t, sub, bk[i].type, bk[i].P);
+const slides = [
+  { t: 'บัญญัติไตรยางศ์คืออะไร', sub: 'วิธีคิด 3 บรรทัด ผ่าน 1 หน่วย',
+    lines: [`บรรทัดที่ 1 เขียน ${B('สิ่งที่โจทย์บอก')} ปากกา 8 ด้าม ราคา 96 บาท`, `บรรทัดที่ 2 หา ${B('1 หน่วย')} ปากกา 1 ด้าม = 96 ÷ 8 = 12 บาท`, `บรรทัดที่ 3 หา ${B('สิ่งที่โจทย์ถาม')} ปากกา 5 ด้าม = 12 × 5 = 60 บาท`],
+    fig: k => Trio.make('trio', { c: 0, u: 12, n: 8, b: 5, who: '' }).fig(k) },
+  { t: 'คูณหรือหาร ดูตรงไหน', sub: 'ดูว่าจำนวนมากขึ้นหรือน้อยลง',
+    lines: [`จากหลายหน่วยไป 1 หน่วย ค่า ${B('น้อยลง ให้หาร')}`, `จาก 1 หน่วยไปหลายหน่วย ค่า ${B('มากขึ้น ให้คูณ')}`, `รู้ค่าทั้งหมด อยากรู้ว่ามีกี่หน่วย ${B('ให้หาร')} ด้วยค่าของ 1 หน่วย`],
+    fig: k => [['unit', 8], ['total', 5], ['group', 6]].map(([y, n]) => Trio.make(y, { c: 0, u: 12, n, who: 'มะลิ' }).svg(true))[k] },
+  book(0, 'ข้อ 1: ราคาต่อด้าม', 'รู้หลายด้าม หา 1 ด้าม ใช้หาร'),
+  book(1, 'ข้อ 2: ระยะทางต่อชั่วโมง', 'คำว่า เฉลี่ยชั่วโมงละ คือหา 1 ชั่วโมง'),
+  book(2, 'ข้อ 3: ระยะทางทั้งหมด', 'รู้ 1 รอบ หา 8 รอบ ใช้คูณ'),
+  book(3, 'ข้อ 4: ใช้ถุงกี่ถุง', 'รู้ถุงละเท่าไร หาจำนวนถุง ใช้หาร'),
+  book(4, 'ข้อ 5: คูณทศนิยม', '75 × 6 = 450 แล้วใส่จุดทศนิยม 2 ตำแหน่ง'),
+  book(5, 'ข้อ 6: ราคาต่อกระป๋อง', '1 แพ็คมี 5 กระป๋อง ใช้ 5 เป็นตัวหาร'),
+  book(6, 'ข้อ 7: จำนวนใหญ่ ๆ', '15 × 4 = 60 แล้วเติม 0 อีก 4 ตัว'),
+  ex('ขั้นต่อไป: คิด 2 ขั้น', 'ไม่บอก 1 หน่วย ต้องหาเองก่อน', 'trio', { c: 8, u: 15, n: 3, b: 5, who: 'อารี' }),
+  ex('ลองอีกข้อ', 'หารก่อน แล้วค่อยคูณ', 'trio', { c: 3, u: 17, n: 5, b: 12, who: 'มะลิ' }),
+  { t: 'สรุป 4 ขั้น', sub: 'ทำแบบนี้ได้ทุกข้อ',
+    lines: [`${B('อ่าน')} โจทย์บอกอะไร ถามอะไร`, `${B('หา 1 หน่วย')} ด้วยการหาร`, `${B('คูณ')} ด้วยจำนวนที่โจทย์ถาม`, `${B('ตรวจ')} ถามมากขึ้น คำตอบต้องมากขึ้น ถามน้อยลง คำตอบต้องน้อยลง แล้วใส่หน่วย`],
+    fig: k => Trio.make('trio', { c: 5, u: 40, n: 3, b: 7, who: '' }).fig(Math.min(k, 2)) }
+];
+TeachPage(slides);
+</script>
+<script src="exit_btn.js"></script>
+</body>
+</html>
